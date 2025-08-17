@@ -1,11 +1,17 @@
 <?php
 
+use App\Http\Controllers\AdminProfileController;
 use App\Http\Controllers\Auth\AdminLoginController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\Web\CountryController;
 use App\Http\Controllers\Web\GovernorateController;
+use App\Http\Controllers\Web\NotificationController;
 use App\Http\Controllers\Web\ParentController;
+use App\Http\Controllers\Web\PrivacyPolicyController;
 use App\Http\Controllers\Web\StudentController;
+use App\Http\Controllers\Web\TermsAndConditionController;
+use App\Http\Controllers\Web\WebAboutUsController;
+use App\Http\Controllers\Web\WebCategoryController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
@@ -14,7 +20,7 @@ use Mcamara\LaravelLocalization\Facades\LaravelLocalization;
 
 Route::group(
     [
-        'prefix' => LaravelLocalization::setLocale(),
+        'prefix' => LaravelLocalization::setLocale() . '/dashboard',
         'middleware' => ['localeSessionRedirect', 'localizationRedirect', 'localeViewPath']
     ],
     function () {
@@ -47,7 +53,7 @@ Route::group(
 
 
 
-        Route::middleware('auth:admin')->group(function () {
+        Route::middleware(['auth:admin'])->group(function () {
             // countries
             Route::prefix('countries')->group(function () {
                 Route::get('index', [CountryController::class, 'index'])->name('countries.index');
@@ -65,7 +71,7 @@ Route::group(
                 Route::post('/store', [GovernorateController::class, 'store'])->name('governorates.store');
                 Route::get('/edit/{id}', [GovernorateController::class, 'edit'])->name('governorates.edit');
                 Route::put('/governorates/update/{id}', [GovernorateController::class, 'update'])->name('governorates.update');
-                Route::get('/governorates/{id}', [GovernorateController::class, 'destroy'])->name('governorates.delete');
+                Route::delete('/governorates/{id}', [GovernorateController::class, 'destroy'])->name('governorates.delete');
             });
 
             // students
@@ -76,10 +82,8 @@ Route::group(
                 Route::get('/edit/{id}', [StudentController::class, 'edit'])->name('students.edit');
                 Route::put('/students/update/{id}', [StudentController::class, 'update'])->name('students.update');
                 Route::get('/students/{id}', [StudentController::class, 'destroy'])->name('students.delete');
-
                 Route::get('waiting', [StudentController::class, 'waiting'])->name('students.waiting');
                 Route::get('rejected', [StudentController::class, 'rejected'])->name('students.rejected');
-
                 Route::put('change-status/{id}', [StudentController::class, 'changeStatus'])->name('students.changeStatus');
             });
 
@@ -91,6 +95,54 @@ Route::group(
                 Route::get('/edit/{id}', [ParentController::class, 'edit'])->name('parents.edit');
                 Route::put('/parents/update/{id}', [ParentController::class, 'update'])->name('parents.update');
                 Route::get('/parents/{id}', [ParentController::class, 'destroy'])->name('parents.delete');
+                Route::get('waiting', [ParentController::class, 'waiting'])->name('parents.waiting');
+                Route::get('rejected', [ParentController::class, 'rejected'])->name('parents.rejected');
+                Route::put('change-status/{id}', [ParentController::class, 'changeStatus'])->name('parents.changeStatus');
+            });
+
+
+            // Privacy Policy
+            Route::prefix('privacy_policies')->group(function () {
+                Route::get('/', [PrivacyPolicyController::class, 'show'])->name('privacy_policies.show');
+                Route::get('edit', [PrivacyPolicyController::class, 'edit'])->name('privacy_policies.edit');
+                Route::post('update', [PrivacyPolicyController::class, 'update'])->name('privacy_policies.update');
+            });
+
+            // About Us
+            Route::prefix('about_us')->group(function () {
+                Route::get('/', [WebAboutUsController::class, 'show'])->name('about_us.show');
+                Route::get('edit', [WebAboutUsController::class, 'edit'])->name('about_us.edit');
+                Route::post('update', [WebAboutUsController::class, 'update'])->name('about_us.update');
+            });
+
+            // TermsAndConditions
+            Route::prefix('terms_and_conditions')->group(function () {
+                Route::get('/', [TermsAndConditionController::class, 'index'])->name('terms_and_conditions.index');
+                Route::get('edit', [TermsAndConditionController::class, 'edit'])->name('terms_and_conditions.edit');
+                Route::post('update', [TermsAndConditionController::class, 'update'])->name('terms_and_conditions.update');
+            });
+
+            // Notifications
+            Route::prefix('notifications')->middleware(['auth', 'check.notification'])->group(function () {
+                Route::post('/mark-as-read', [NotificationController::class, 'markAsRead'])->name('Admin.notifications.markAsRead');
+                Route::get('/mark-all-read', [NotificationController::class, 'ReadAll'])->name('Admin.notifications.markAllRead');
+                Route::get('/', [NotificationController::class, 'getNotifications'])->name('Admin.notifications');
+                Route::delete('/{id}', [NotificationController::class, 'destroy'])->name('Admin.notifications.delete');
+                Route::delete('/', [NotificationController::class, 'delete'])->name('Admin.notifications.deleteAll');
+            });
+
+            Route::prefix('categories')->group(function () {
+                Route::get('parent-categories', [WebCategoryController::class, 'index'])->name('categories.index');
+                Route::get('categories/create', [WebCategoryController::class, 'create'])->name('categories.create');
+                Route::post('categories', [WebCategoryController::class, 'store'])->name('categories.store');
+                Route::get('categories/{id}/edit', [WebCategoryController::class, 'edit'])->name('categories.edit');
+                Route::put('categories/{id}', [WebCategoryController::class, 'update'])->name('categories.update');
+                Route::delete('categories/{id}', [WebCategoryController::class, 'destroy'])->name('categories.destroy');
+            });
+
+            Route::prefix('admins')->group(function () {
+                Route::get('profile', [AdminProfileController::class, 'profile'])->name('admin.profile');
+                Route::post('/updateProfile', [AdminProfileController::class, 'updateProfile'])->name('admin.updateProfile');
             });
         });
     }

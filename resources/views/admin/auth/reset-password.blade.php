@@ -1,4 +1,4 @@
-@extends('Admin.layouts.app')
+@extends('admin.layouts.app')
 
 @section('content')
     <div class="container-xxl">
@@ -9,7 +9,7 @@
                         <!-- Logo -->
                         <div class="app-brand justify-content-center mb-3">
                             <a href="#" class="app-brand-link gap-2">
-                                <span class="app-brand-text demo text-body fw-bolder">ERP System</span>
+                                <span class="app-brand-text demo text-body fw-bolder">{{ __('dashboard.StudyLMS') }}</span>
                             </a>
                         </div>
                         <!-- /Logo -->

@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\AboutUsController;
 use App\Http\Controllers\Api\CountryController;
+use App\Http\Controllers\Api\NotificationController;
 use App\Http\Controllers\Auth\DeleteAccountController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\LogoutController;
@@ -66,4 +67,9 @@ Route::prefix('categories')->group(function () {
     Route::get('{id}', [AboutUsController::class, 'oneCategory']);
 });
 
-Route::middleware(['auth:sanctum'])->group(function () {});
+Route::middleware(['auth:sanctum'])->group(function () {
+    // Notifications
+    Route::prefix('notifications')->group(function () {
+        Route::get('/', [NotificationController::class, 'index']);
+    });
+});

@@ -59,13 +59,17 @@
             <div class="card">
                 <div class="card-body">
 
-                    <div class="d-flex justify-content-between align-items-center mb-4">
-                        <h4 class="content-title mb-0 text-white">{{ __('dashboard.Students') }}</h4>
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <!-- Left: Search -->
+                        <form method="GET" action="{{ route('students.index') }}" id="searchForm" class="d-flex"
+                            style="gap: 10px;">
+                            <input type="text" name="search" id="searchInput" class="form-control bg-light text-dark"
+                                placeholder="{{ __('dashboard.Search by Students Name') }}" value="{{ request('search') }}"
+                                style="width: 250px;">
+                        </form>
 
+                        <!-- Right: Buttons -->
                         <div class="d-flex" style="gap: 10px;">
-                            <input type="text" id="StudentsSearch" class="form-control bg-dark text-white"
-                                placeholder="{{ __('dashboard.Search by Students Name') }}" style="width: 250px">
-
                             <a href="{{ route('students.waiting') }}"
                                 class="btn btn-outline-warning d-flex align-items-center gap-1">
                                 <i class="fa fa-clock"></i>
@@ -78,6 +82,7 @@
                             </a>
                         </div>
                     </div>
+
 
 
                     <div class="table-responsive text-nowrap">
@@ -151,7 +156,7 @@
 </script>
 <script>
     document.addEventListener("DOMContentLoaded", function() {
-        const searchInput = document.getElementById("StudentsSearch");
+        const searchInput = document.getElementById("searchInput");
         const tableRows = document.querySelectorAll("table tbody tr");
 
         searchInput.addEventListener("keyup", function() {

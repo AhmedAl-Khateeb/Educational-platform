@@ -8,8 +8,6 @@ enum UserStatusEnum: int
     case APPROVED = 2;
     case REJECTED = 3;
 
-
-
     public static function labels(): array
     {
         return [
@@ -21,10 +19,12 @@ enum UserStatusEnum: int
 
     public function label(): string
     {
-        return self::labels()[$this->value];
+        return match ($this) {
+            self::WAITING  => __('dashboard.Waiting'),
+            self::APPROVED => __('dashboard.Approved'),
+            self::REJECTED => __('dashboard.Rejected'),
+        };
     }
-
-
 
     public static function getAvailable()
     {

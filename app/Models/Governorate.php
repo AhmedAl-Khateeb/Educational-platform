@@ -9,6 +9,8 @@ class Governorate extends Model
 {
     use HasTranslations;
 
+    protected $fillable = ['country_id', 'name', 'code'];
+
     public $translatable = ['name'];
 
     public function country()

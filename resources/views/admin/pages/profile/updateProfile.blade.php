@@ -1,5 +1,5 @@
-@extends('Admin.layouts.app')
-
+@extends('admin.layouts.app')
+@section('profile_active', 'active')
 @section('content')
     <style>
         .center-wrapper {
@@ -47,15 +47,6 @@
                     </div>
 
                     <div class="mb-3">
-                        <label class="form-label">{{ __('dashboard.Address') }}</label>
-                        <input type="text" name="address" class="form-control"
-                            value="{{ old('address', $user->address) }}" placeholder="{{ __('Enter your address') }}">
-                        @error('address')
-                            <small class="text-danger">{{ $message }}</small>
-                        @enderror
-                    </div>
-
-                    <div class="mb-3">
                         <label class="form-label">{{ __('dashboard.Email') }}</label>
                         <input type="email" name="email" class="form-control" value="{{ old('email', $user->email) }}"
                             placeholder="{{ __('Enter your email') }}">
@@ -64,14 +55,6 @@
                         @enderror
                     </div>
 
-                    <div class="mb-3">
-                        <label class="form-label">{{ __('dashboard.Phone') }}</label>
-                        <input type="text" name="phone" class="form-control" value="{{ old('phone', $user->phone) }}"
-                            placeholder="{{ __('Enter your phone number') }}">
-                        @error('phone')
-                            <small class="text-danger">{{ $message }}</small>
-                        @enderror
-                    </div>
 
                     <div class="mb-3">
                         <label class="form-label">{{ __('dashboard.Image') }}</label>
@@ -81,7 +64,7 @@
                         <!-- مكان عرض الصورة المختارة -->
                         <div class="mt-2">
                             <img id="previewImage"
-                                src="{{ $user->getFirstMediaUrl(\App\Enums\UserPhoto::IMAGE) ?: 'https://via.placeholder.com/120' }}"
+                                src="{{ $user->getFirstMediaUrl(\App\Enums\StudentPhotoEnum::IMAGE) ?: 'https://via.placeholder.com/120' }}"
                                 alt="User Image" width="120" height="120" class="rounded" style="object-fit: cover;">
                         </div>
 

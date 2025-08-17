@@ -11,7 +11,7 @@ class GovernorateRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return false;
+        return true;
     }
 
     /**
@@ -22,7 +22,9 @@ class GovernorateRequest extends FormRequest
     public function rules(): array
     {
         return [
-            //
+            'name.ar' => 'required|string|max:255',
+            'name.en' => 'required|string|max:255',
+            'country_id' => 'required|exists:countries,id',
         ];
     }
 }

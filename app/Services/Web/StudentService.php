@@ -6,6 +6,7 @@ namespace App\Services\Web;
 use App\Enums\AuthTypeEnum;
 use App\Enums\UserStatusEnum;
 use App\Models\User;
+use App\Notifications\UserStatusChangedNotification;
 use Illuminate\Http\Request;
 
 class StudentService
@@ -56,6 +57,12 @@ class StudentService
         $student = User::findOrFail($id);
         $student->is_active = $is_active;
         $student->save();
+
+        if ($student->email) {
+            $student->notify(new UserStatusChangedNotification($is_active));
+        } else {
+            $student->notify(new UserStatusChangedNotification($is_active));
+        }
 
         return $student;
     }
