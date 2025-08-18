@@ -158,4 +158,13 @@ return
         'Category Deleted Successfully' => 'تم حذف الفئة بنجاح',
         'Update Category' => 'تحديث الفئه',
         'Are you sure you want to delete this item?' => 'هل انت متاكد من حذف هذا العنصر؟',
+        'Section' => 'الحصة',
+        'monthly' => 'شهري',
+        'TERM' => 'سنوي',
+        'PENDING' => 'قيد الانتظار',
+        'ACTIVE' => 'مفعل',
+        'EXPIRED' => 'منتهي',
+        'CANCELED' => 'ملغي',
+        'Section' => 'الحصة',
+        'monthly' => 'شهري',
     ];

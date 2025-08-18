@@ -10,6 +10,7 @@ class DatabaseSeeder extends Seeder
     {
         $this->call([
             AdminSeeder::class,
+            UserSeeder::class,
             CountrySeeder::class,
             GovernoratesTableSeeder::class,
             AboutUsSeed::class,
@@ -17,6 +18,8 @@ class DatabaseSeeder extends Seeder
             TermsAndConditionSeed::class,
             ContactUsSeeder::class,
             CategorySeeder::class,
+            PackageSeeder::class,
+            SubscriptionSeeder::class,
         ]);
     }
 }

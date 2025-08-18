@@ -67,7 +67,20 @@ Route::prefix('categories')->group(function () {
     Route::get('{id}', [AboutUsController::class, 'oneCategory']);
 });
 
+// packages
+Route::prefix('packages')->group(function () {
+    Route::get('/', [AboutUsController::class, 'package']);
+});
+
+
+
 Route::middleware(['auth:sanctum'])->group(function () {
+
+    // subscriptions
+    Route::prefix('sub_scriptions')->group(function () {
+        Route::get('/', [AboutUsController::class, 'mySubscription']);
+    });
+
     // Notifications
     Route::prefix('notifications')->group(function () {
         Route::get('/', [NotificationController::class, 'index']);

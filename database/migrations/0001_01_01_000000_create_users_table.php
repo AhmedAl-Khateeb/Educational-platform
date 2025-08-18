@@ -20,7 +20,7 @@ return new class extends Migration
             $table->string('phone')->nullable();
             $table->string('email')->unique()->nullable();
             $table->tinyInteger('type')->default(AuthTypeEnum::STUDENT); // 'student' أو 'father'
-            $table->tinyInteger('class')->default(ClassEnum::FIRST_PREPARATORY);        //  الصف الدراسى لللطالب
+            $table->tinyInteger('class')->default(ClassEnum::FIRST_PREPARATORY)->nullable();        //  الصف الدراسى لللطالب
             $table->string('child_code')->nullable()->unique();   //  كود الطفل للوالد
             $table->string('password');
             $table->timestamp('email_verified_at')->nullable();

@@ -162,4 +162,13 @@ return
         'Category Deleted Successfully' => 'Category Deleted Successfully',
         'Update Category' => 'Update Category',
         'Are you sure you want to delete this item?' => 'Are you sure you want to delete this item?',
+        'TERM' => 'TERM',
+        'MONTHLY' => 'MONTHLY',
+        'SECTION' => 'SECTION',
+        'CANCELED' => 'CANCELED',
+        'PENDING' => 'PENDING',
+        'ACTIVE' => 'ACTIVE',
+        'EXPIRED' => 'EXPIRED',
+        'monthly' => 'monthly',
+        'Section' => 'Section',
     ];

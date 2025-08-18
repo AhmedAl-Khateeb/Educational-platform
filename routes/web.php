@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AdminProfileController;
 use App\Http\Controllers\Auth\AdminLoginController;
+use App\Http\Controllers\Web\CourseController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\Web\CountryController;
 use App\Http\Controllers\Web\GovernorateController;
@@ -138,6 +139,16 @@ Route::group(
                 Route::get('categories/{id}/edit', [WebCategoryController::class, 'edit'])->name('categories.edit');
                 Route::put('categories/{id}', [WebCategoryController::class, 'update'])->name('categories.update');
                 Route::delete('categories/{id}', [WebCategoryController::class, 'destroy'])->name('categories.destroy');
+            });
+
+            Route::prefix('courses')->group(function () {
+                Route::get('/', [CourseController::class, 'index'])->name('course.index');
+                Route::get('course/create', [CourseController::class, 'create'])->name('course.create');
+                Route::post('course', [CourseController::class, 'store'])->name('course.store');
+                Route::get('course/{id}/show', [CourseController::class, 'show'])->name('course.show');
+                Route::get('course/{id}/edit', [CourseController::class, 'edit'])->name('course.edit');
+                Route::put('course/{id}', [CourseController::class, 'update'])->name('course.update');
+                Route::delete('course/{id}', [CourseController::class, 'destroy'])->name('course.destroy');
             });
 
             Route::prefix('admins')->group(function () {

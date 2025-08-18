@@ -1,4 +1,5 @@
 @extends('admin.layouts.app')
+@section('parent_active', 'active')
 
 @section('content')
     {{-- Edit (Update) Message --}}

@@ -1,4 +1,5 @@
 @extends('admin.layouts.app')
+@section('student_active', 'active')
 
 @section('content')
     {{-- Edit (Update) Message --}}

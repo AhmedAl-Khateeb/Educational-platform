@@ -61,6 +61,14 @@
             </a>
         </li>
 
+        {{-- Courses --}}
+        <li class="menu-item @yield('courses_active')">
+            <a href="{{ route('course.index') }}" class="menu-link">
+                <i class="fa-solid fa-list text-secondary me-2"></i> {{-- أيقونة قائمة --}}
+                <div data-i18n="Analytics">{{ __('dashboard.Courses') }}</div>
+            </a>
+        </li>
+
         {{-- Notifications --}}
         <li class="menu-item @yield('notifications_active')">
             <a href="{{ route('Admin.notifications') }}" class="menu-link">

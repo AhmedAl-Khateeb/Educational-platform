@@ -79,4 +79,9 @@ class User extends Authenticatable  implements HasMedia
     {
         return $this->belongsTo(Governorate::class, 'governorate_id');
     }
+
+    public function subscriptions()
+    {
+        return $this->hasMany(SubScription::class);
+    }
 }
