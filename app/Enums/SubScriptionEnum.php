@@ -2,33 +2,31 @@
 
 namespace App\Enums;
 
-enum SubScriptionEnum
+enum SubScriptionEnum: int
 {
+    case PENDING  = 1;
+    case ACTIVE   = 2;
+    case CANCELED = 3;
+    case EXPIRED  = 4;
 
-    const PENDING = 1;
-    const ACTIVE = 2;
-    const EXPIRED = 3;
-    const CANCELED = 4;
-
-
-    public static function getLabel($type)
-    {
-        $types = [
-            self::PENDING =>  __('dashboard.PENDING'),
-            self::ACTIVE => __('dashboard.ACTIVE'),
-            self::EXPIRED => __('dashboard.EXPIRED'),
-            self::CANCELED => __('dashboard.CANCELED'),
-        ];
-        return $types[$type] ?? 'Unknown';
-    }
-
-    public static function getAvailable()
+    public static function getAvailable(): array
     {
         return [
-            self::PENDING,
-            self::ACTIVE,
-            self::EXPIRED,
-            self::CANCELED,
+            self::ACTIVE->value,
+            self::PENDING->value,
+            self::CANCELED->value,
+            self::EXPIRED->value,
         ];
+    }
+
+    public static function getLabel(int $status): string
+    {
+        return match ($status) {
+            self::ACTIVE->value   => __('dashboard.Active'),
+            self::PENDING->value  => __('dashboard.Pending'),
+            self::CANCELED->value => __('dashboard.Canceled'),
+            self::EXPIRED->value  => __('dashboard.Expired'),
+            default => __('dashboard.Unknown'),
+        };
     }
 }

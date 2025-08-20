@@ -27,7 +27,8 @@ class User extends Authenticatable  implements HasMedia
         'type',
         'governorate_id',
         'country_id',
-        'class',
+        'grade_id',
+        'section_id',
         'child_code',
         'password',
         'is_active',
@@ -83,5 +84,15 @@ class User extends Authenticatable  implements HasMedia
     public function subscriptions()
     {
         return $this->hasMany(SubScription::class);
+    }
+
+    public function grade()
+    {
+        return $this->belongsTo(Grade::class);
+    }
+
+    public function section()
+    {
+        return $this->belongsTo(Section::class);
     }
 }

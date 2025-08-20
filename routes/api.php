@@ -1,8 +1,12 @@
 <?php
 
 use App\Http\Controllers\Api\AboutUsController;
+use App\Http\Controllers\Api\CommentController;
 use App\Http\Controllers\Api\CountryController;
+use App\Http\Controllers\Api\CourseController;
+use App\Http\Controllers\Api\LessonController;
 use App\Http\Controllers\Api\NotificationController;
+use App\Http\Controllers\Api\RatingController;
 use App\Http\Controllers\Auth\DeleteAccountController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\LogoutController;
@@ -73,16 +77,50 @@ Route::prefix('packages')->group(function () {
 });
 
 
+Route::prefix('courses')->group(function () {
+    Route::get('/', [CourseController::class, 'index']);
+});
+
+Route::prefix('grades')->group(function () {
+    Route::get('/', [AboutUsController::class, 'grade']);
+});
+
+Route::prefix('sections')->group(function () {
+    Route::get('/grade_id/{grade_id}', [AboutUsController::class, 'section']);
+});
+
 
 Route::middleware(['auth:sanctum'])->group(function () {
+
+    Route::prefix('courses')->group(function () {
+        Route::get('{id}', [CourseController::class, 'show'])->middleware('check.subscription');
+    });
 
     // subscriptions
     Route::prefix('sub_scriptions')->group(function () {
         Route::get('/', [AboutUsController::class, 'mySubscription']);
+        Route::post('/subscriptions/{courseId?}', [CourseController::class, 'subscribe']);
     });
 
+
+    Route::prefix('lessons')->group(function () {
+        Route::get('/files', [LessonController::class, 'filePDF']);
+        Route::get('/videos', [LessonController::class, 'videos']);
+    });
+
+    Route::prefix('ratings')->group(function () {
+        Route::get('', [RatingController::class, 'rateStore']);
+    });
     // Notifications
     Route::prefix('notifications')->group(function () {
         Route::get('/', [NotificationController::class, 'index']);
+    });
+
+    // Comments
+    Route::prefix('comments')->group(function () {
+        Route::get('/{courseId?}', [CommentController::class, 'index']);
+        Route::post('store', [CommentController::class, 'store']);
+        Route::post('{comment}', [CommentController::class, 'update']);
+        Route::delete('{id}', [CommentController::class, 'destroy']);
     });
 });

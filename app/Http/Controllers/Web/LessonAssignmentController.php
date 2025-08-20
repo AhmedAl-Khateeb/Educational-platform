@@ -8,21 +8,24 @@ use Illuminate\Http\Request;
 
 class LessonAssignmentController extends Controller
 {
-    public function store(Request $request, $lessonId)
+    public function create(Lesson $lesson)
     {
-        $request->validate([
-            'title' => 'required|string',
-            'description' => 'nullable|string',
-            'deadline' => 'nullable|date'
-        ]);
+        $questions = Question::all(); // بنك الأسئلة
+        return view('admin.pages.assignments.create', compact('lesson', 'questions'));
+    }
 
-        LessonAssignment::create([
-            'lesson_id' => $lessonId,
+    public function store(Request $request, Lesson $lesson)
+    {
+        $assignment = $lesson->assignments()->create([
             'title' => $request->title,
             'description' => $request->description,
             'deadline' => $request->deadline,
         ]);
 
-        return back()->with('success', 'تم إضافة الواجب');
+        if ($request->questions) {
+            $assignment->questions()->attach($request->questions);
+        }
+
+        return redirect()->route('course.show', $lesson->course_id)->with('success', 'تم إضافة الواجب');
     }
 }

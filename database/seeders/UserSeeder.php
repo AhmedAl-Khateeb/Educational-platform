@@ -21,7 +21,8 @@ class UserSeeder extends Seeder
                 'password' => Hash::make('password123'),
                 'is_active' => true,
                 'child_code' => null,
-                'class' => rand(1, 6), // رقم صف عشوائي بين 1 و 6
+                'grade_id' => rand(1, GradeSeeder::$count),
+                'section_id' => rand(1, 6),
             ]);
         }
 
@@ -34,7 +35,8 @@ class UserSeeder extends Seeder
                 'password' => Hash::make('password123'),
                 'is_active' => true,
                 'child_code' => $student ? $student->phone : null, // ربط برقم هاتف الطالب
-                'class' => null,  // الأب ليس له صف
+                'grade_id' => null,
+                'section_id' => null,
             ]);
         }
     }

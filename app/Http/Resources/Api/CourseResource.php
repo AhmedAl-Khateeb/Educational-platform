@@ -1,0 +1,62 @@
+<?php
+
+namespace App\Http\Resources\Api;
+
+use App\Enums\StudentPhotoEnum;
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\JsonResource;
+
+class CourseResource extends JsonResource
+{
+    public function toArray(Request $request): array
+    {
+        $subscription = $this->subscriptions()
+            ->where('user_id', auth('sanctum')->id())
+            ->where('course_id', $this->id)
+            ->orWhere('course_id', null)
+            ->first();
+
+        return [
+            'id' => $this->id,
+            'name' => $this->getTranslation('name', app()->getLocale()),
+            'description' => $this->getTranslation('description', app()->getLocale()),
+            'price' => $this->price,
+            'image' => $this->image,
+            'teacher' => $this->admin->name,
+            'teacher_image' => $this->admin?->getFirstMediaUrl(StudentPhotoEnum::IMAGE) ?: '',
+            'comments_count' => $this->comments()->count(),
+            'category_id' => $this->category_id,
+            'category' => $this->category->name,
+            'grade' => $this->grade->name,
+            'section' => $this->section->name,
+            'views' => $this->views,
+            'subscriber' => $subscription ? (int) $subscription->subscriber : 0,
+            'average_rating' => round($this->averageRating(), 2),
+            'lessons' => $this->lessons->map(function ($lesson) {
+                return [
+                    'videos' => [$lesson->video_url ? (str_starts_with($lesson->video_url, 'http') ? $lesson->video_url : url($lesson->video_url)) : null],
+                    'files' => $lesson->files->map(function ($file) {
+                        return [
+                            'id' => $file->id,
+                            'file_path' => $file->file_path,
+                        ];
+                    }),
+                    'exams' => $lesson->exams->map(function ($exam) {
+                        return [
+                            'id' => $exam->id,
+                            'title' => $exam->title,
+                            'file' => $exam->file_path,
+                        ];
+                    }),
+                    'assignments' => $lesson->assignments->map(function ($assignment) {
+                        return [
+                            'id' => $assignment->id,
+                            'title' => $assignment->title,
+                            'file' => $assignment->file_path,
+                        ];
+                    }),
+                ];
+            }),
+        ];
+    }
+}

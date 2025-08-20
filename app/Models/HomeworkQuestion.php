@@ -4,9 +4,12 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
-class LessonAssignment extends Model
+class HomeworkQuestion extends Model
 {
-    protected $fillable = ['lesson_id', 'title', 'description', 'deadline'];
+    protected $fillable = [
+        'homework_id',
+        'question_id'
+    ];
 
     public function lesson()
     {

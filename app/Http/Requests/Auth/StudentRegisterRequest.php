@@ -30,12 +30,8 @@ class StudentRegisterRequest extends FormRequest
             'email' => 'nullable|email|unique:users,email',
             'country_id' => 'required|exists:countries,id',
             'governorate_id' => 'required|exists:governorates,id',
-            'class' => ValidationRuleHelper::enumRules(
-                ClassEnum::getAvailable(),
-                [
-                    'required' => 'sometimes',
-                ]
-            ),
+            'grade_id' => 'required|exists:grades,id',
+            'section_id' => 'required|exists:sections,id',
             'password' => 'required|string|min:6|confirmed',
         ];
     }

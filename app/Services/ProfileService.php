@@ -2,11 +2,8 @@
 
 namespace App\Services;
 
-use App\Enums\StudentPhotoEnum;
-use App\Helpers\MediaHelper;
-use Illuminate\Support\Arr;
+use App\Helpers\ImageManger;
 use Illuminate\Support\Facades\Log;
-use Modules\Auth\Enum\UserPhoto;
 
 class ProfileService
 {
@@ -34,8 +31,11 @@ class ProfileService
     public function updateProfile($data)
     {
         $user = auth('sanctum')->user();
-        MediaHelper::uploadMedia($user, $data['image'] ?? null, StudentPhotoEnum::IMAGE);
-        $user->update(Arr::except($data, ['image']));
+        if (isset($data['image'])) {
+            $imageManager = new ImageManger();
+            $imagePath = $imageManager->uploadImage('users', $data['image'], 'public');
+            $user->update(['image' => $imagePath]);
+        }
         return $user;
     }
 }

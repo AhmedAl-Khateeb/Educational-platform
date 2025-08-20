@@ -21,6 +21,23 @@
             </a>
         </li>
 
+        {{-- Grades --}}
+        <li class="menu-item @yield('grade_active')">
+            <a href="{{ route('grade.index') }}" class="menu-link">
+                <i class="fa-solid fa-school me-2"></i>
+                <div data-i18n="Analytics">{{ __('dashboard.Grade') }}</div>
+            </a>
+        </li>
+
+        {{-- Sections --}}
+        <li class="menu-item @yield('section_active')">
+            <a href="{{ route('section.index') }}" class="menu-link">
+                <i class="fa-solid fa-layer-group me-2"></i> {{-- أيقونة مختلفة للفصل --}}
+                <div data-i18n="Analytics">{{ __('dashboard.Sections') }}</div>
+            </a>
+        </li>
+
+
         {{-- Students --}}
         <li class="menu-item @yield('student_active')">
             <a href="{{ route('students.index') }}" class="menu-link">
@@ -64,10 +81,51 @@
         {{-- Courses --}}
         <li class="menu-item @yield('courses_active')">
             <a href="{{ route('course.index') }}" class="menu-link">
-                <i class="fa-solid fa-list text-secondary me-2"></i> {{-- أيقونة قائمة --}}
+                <i class="fa-solid fa-book-open text-secondary me-2"></i> {{-- أيقونة كتاب مفتوح --}}
                 <div data-i18n="Analytics">{{ __('dashboard.Courses') }}</div>
             </a>
         </li>
+
+        {{-- Lessons --}}
+        <li class="menu-item @yield('lesson_active')">
+            <a href="{{ route('lesson.index') }}" class="menu-link">
+                <i class="fa-solid fa-video text-secondary me-2"></i> {{-- أيقونة فيديو --}}
+                <div data-i18n="Analytics">{{ __('dashboard.Videos') }}</div>
+            </a>
+        </li>
+
+        {{-- Questions --}}
+        <li class="menu-item @yield('questions_active')">
+            <a href="{{ route('question.index') }}" class="menu-link">
+                <i class="fa-solid fa-question-circle text-secondary me-2"></i> {{-- أيقونة سؤال --}}
+                <div data-i18n="Analytics">{{ __('dashboard.Questions') }}</div>
+            </a>
+        </li>
+
+        {{-- Exam --}}
+        {{-- <li class="menu-item @yield('exam_active')">
+            <a href="{{ route('exam.create') }}" class="menu-link">
+                <i class="fa-solid fa-list text-secondary me-2"></i> 
+                <div data-i18n="Analytics">{{ __('dashboard.Exam') }}</div>
+            </a>
+        </li> --}}
+
+        {{-- Packages --}}
+        <li class="menu-item @yield('packages_active')">
+            <a href="{{ route('package.index') }}" class="menu-link">
+                <i class="fa-solid fa-box text-secondary me-2"></i> {{-- أيقونة صندوق --}}
+                <div data-i18n="Analytics">{{ __('dashboard.Packages') }}</div>
+            </a>
+        </li>
+
+        {{-- Subscriptions --}}
+        <li class="menu-item @yield('subscription_active')">
+            <a href="{{ route('subscriptions.index') }}" class="menu-link d-flex align-items-center">
+                <i class="fa-solid fa-box-open text-secondary me-2"></i>
+                <span>{{ __('dashboard.Subscriptions') }}</span>
+            </a>
+        </li>
+
 
         {{-- Notifications --}}
         <li class="menu-item @yield('notifications_active')">

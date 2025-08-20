@@ -2,7 +2,7 @@
 
 namespace App\Services\Web;
 
-use App\Models\Cource;
+use App\Models\Course;
 use Illuminate\Support\Facades\DB;
 
 class CourseService
@@ -11,47 +11,83 @@ class CourseService
     {
         return DB::transaction(function () use ($data) {
 
-            // 1. إنشاء كورس
-            $course = Cource::create([
-                'name'        => $data['name'],
-                'description' => $data['description'] ?? null,
-                'price'       => $data['price'] ?? 0,
+            // رفع صورة الكورس
+            $imagePath = isset($data['image']) ? $data['image']->store('courses', 'public') : 'default.png';
+
+            // إنشاء الكورس
+            $course = Course::create([
+                'name' => $data['name'],
+                'description' => $data['description'],
+                'price' => $data['price'] ?? 0,
                 'category_id' => $data['category_id'],
-                'admin_id'    => auth()->id(), // الادمن الحالي
+                'admin_id' => auth('admin')->id(),
+                'image' => $imagePath,
+                'class' => $data['class'],
             ]);
 
-            // 2. إنشاء دروس (لو موجودة)
+            // إضافة الدروس
             if (!empty($data['lessons'])) {
                 foreach ($data['lessons'] as $lessonData) {
+
                     $lesson = $course->lessons()->create([
                         'video_url' => $lessonData['video_url'] ?? null,
                     ]);
 
-                    // 3. ملفات
+                    // رفع ملفات الدرس
                     if (!empty($lessonData['files'])) {
-                        foreach ($lessonData['files'] as $filePath) {
-                            $lesson->files()->create(['file_path' => $filePath]);
+                        foreach ($lessonData['files'] as $file) {
+                            $path = $file->store('lessons', 'public');
+                            $lesson->files()->create(['file_path' => $path]);
                         }
                     }
+                }
+            }
 
-                    // 4. امتحانات
-                    if (!empty($lessonData['exams'])) {
-                        foreach ($lessonData['exams'] as $examData) {
-                            $lesson->exams()->create([
-                                'title'        => $examData['title'],
-                                'instructions' => $examData['instructions'] ?? null,
-                            ]);
+            return $course;
+        });
+    }
+
+
+    public function updateCourseWithLessons($course, array $data)
+    {
+        return DB::transaction(function () use ($course, $data) {
+
+            // تحديث صورة الكورس إذا تم رفع جديدة
+            if (isset($data['image'])) {
+                $imagePath = $data['image']->store('courses', 'public');
+                $course->update(['image' => $imagePath]);
+            }
+
+            // تحديث بيانات الكورس الأساسية
+            $course->update([
+                'name' => $data['name'],
+                'description' => $data['description'],
+                'price' => $data['price'] ?? 0,
+                'category_id' => $data['category_id'],
+                'class' => $data['class'],
+            ]);
+
+            // تحديث الدروس
+            if (!empty($data['lessons'])) {
+                foreach ($data['lessons'] as $lessonData) {
+
+                    // إذا كان هناك id موجود، حدث الدرس، وإلا أنشئ درس جديد
+                    if (!empty($lessonData['id'])) {
+                        $lesson = $course->lessons()->find($lessonData['id']);
+                        if ($lesson) {
+                            $lesson->update(['video_url' => $lessonData['video_url'] ?? null]);
                         }
+                    } else {
+                        $lesson = $course->lessons()->create([
+                            'video_url' => $lessonData['video_url'] ?? null,
+                        ]);
                     }
 
-                    // 5. واجبات
-                    if (!empty($lessonData['assignments'])) {
-                        foreach ($lessonData['assignments'] as $assignData) {
-                            $lesson->assignments()->create([
-                                'title'       => $assignData['title'],
-                                'description' => $assignData['description'] ?? null,
-                                'deadline'    => $assignData['deadline'] ?? null,
-                            ]);
+                    // رفع ملفات جديدة للدرس
+                    if (!empty($lessonData['files'])) {
+                        foreach ($lessonData['files'] as $file) {
+                            $path = $file->store('lessons', 'public');
+                            $lesson->files()->create(['file_path' => $path]);
                         }
                     }
                 }

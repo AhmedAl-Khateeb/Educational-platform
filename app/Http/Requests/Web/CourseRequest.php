@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Web;
 
+use App\Enums\ClassEnum;
 use App\Helpers\ValidationRuleHelper;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -33,6 +34,10 @@ class CourseRequest extends FormRequest
 
             'price' => 'nullable|numeric',
             'category_id' => 'required|exists:categories,id',
+            'grade_id' => 'required|exists:grades,id',
+            'section_id' => 'required|exists:sections,id',
+
+            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
         ];
     }
 }

@@ -6,10 +6,19 @@ use App\Http\Controllers\Web\CourseController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\Web\CountryController;
 use App\Http\Controllers\Web\GovernorateController;
+use App\Http\Controllers\Web\GradeController;
+use App\Http\Controllers\Web\LessonAssignmentController;
+use App\Http\Controllers\Web\LessonController;
+use App\Http\Controllers\Web\LessonExamController;
 use App\Http\Controllers\Web\NotificationController;
+use App\Http\Controllers\Web\PackageController;
 use App\Http\Controllers\Web\ParentController;
 use App\Http\Controllers\Web\PrivacyPolicyController;
+use App\Http\Controllers\Web\QuestionController;
+use App\Http\Controllers\Web\QuestionOptionController;
+use App\Http\Controllers\Web\SectionController;
 use App\Http\Controllers\Web\StudentController;
+use App\Http\Controllers\Web\SubscriptionController;
 use App\Http\Controllers\Web\TermsAndConditionController;
 use App\Http\Controllers\Web\WebAboutUsController;
 use App\Http\Controllers\Web\WebCategoryController;
@@ -21,7 +30,7 @@ use Mcamara\LaravelLocalization\Facades\LaravelLocalization;
 
 Route::group(
     [
-        'prefix' => LaravelLocalization::setLocale() . '/dashboard',
+        'prefix' => LaravelLocalization::setLocale(),
         'middleware' => ['localeSessionRedirect', 'localizationRedirect', 'localeViewPath']
     ],
     function () {
@@ -101,6 +110,15 @@ Route::group(
                 Route::put('change-status/{id}', [ParentController::class, 'changeStatus'])->name('parents.changeStatus');
             });
 
+            // SubScription
+            Route::prefix('subscriptions')->group(function () {
+                Route::get('index', [SubscriptionController::class, 'index'])->name('subscriptions.index');
+                Route::get('waiting', [SubscriptionController::class, 'waiting'])->name('subscriptions.waiting');
+                Route::get('rejected', [SubscriptionController::class, 'rejected'])->name('subscriptions.rejected');
+                Route::get('/subscriptions/{id}', [SubscriptionController::class, 'destroy'])->name('subscriptions.delete');
+                Route::put('change-status/{id}', [SubscriptionController::class, 'changeStatus'])->name('subscriptions.changeStatus');
+            });
+
 
             // Privacy Policy
             Route::prefix('privacy_policies')->group(function () {
@@ -143,12 +161,80 @@ Route::group(
 
             Route::prefix('courses')->group(function () {
                 Route::get('/', [CourseController::class, 'index'])->name('course.index');
-                Route::get('course/create', [CourseController::class, 'create'])->name('course.create');
+                Route::get('/create', [CourseController::class, 'create'])->name('course.create');
                 Route::post('course', [CourseController::class, 'store'])->name('course.store');
-                Route::get('course/{id}/show', [CourseController::class, 'show'])->name('course.show');
-                Route::get('course/{id}/edit', [CourseController::class, 'edit'])->name('course.edit');
-                Route::put('course/{id}', [CourseController::class, 'update'])->name('course.update');
-                Route::delete('course/{id}', [CourseController::class, 'destroy'])->name('course.destroy');
+                Route::get('course/{course}/show', [CourseController::class, 'show'])->name('course.show');
+                Route::get('course/{course}/edit', [CourseController::class, 'edit'])->name('course.edit');
+                Route::put('course/{course}', [CourseController::class, 'update'])->name('course.update');
+                Route::delete('course/{course}', [CourseController::class, 'destroy'])->name('course.destroy');
+
+                Route::get('course/subscription/{subscription}/approve', [CourseController::class, 'approveSubscription'])->name('course.subscription.approve');
+            });
+
+            Route::prefix('lessons')->group(function () {
+                Route::get('/', [LessonController::class, 'index'])->name('lesson.index');
+                Route::get('/create', [LessonController::class, 'create'])->name('lesson.create');
+                Route::post('/store', [LessonController::class, 'store'])->name('lesson.store');
+                Route::get('/{id}/edit', [LessonController::class, 'edit'])->name('lesson.edit');
+                Route::put('/{id}/update', [LessonController::class, 'update'])->name('lesson.update');
+                Route::delete('lessons/{id}', [LessonController::class, 'destroy'])->name('lesson.delete');
+            });
+
+            Route::prefix('questions')->group(function () {
+                Route::get('/', [QuestionController::class, 'index'])->name('question.index');
+                Route::get('/create', [QuestionController::class, 'create'])->name('question.create');
+                Route::post('/store', [QuestionController::class, 'store'])->name('question.store');
+                Route::get('/{question}/edit', [QuestionController::class, 'edit'])->name('question.edit');
+                Route::put('/{question}/update', [QuestionController::class, 'update'])->name('question.update');
+                Route::delete('/{id}', [QuestionController::class, 'destroy'])->name('question.delete');
+            });
+
+            Route::prefix('questions/{question}/options')->group(function () {
+                Route::get('/', [QuestionOptionController::class, 'index'])->name('question-options.index');
+                Route::get('/create', [QuestionOptionController::class, 'create'])->name('question-options.create');
+                Route::post('/', [QuestionOptionController::class, 'store'])->name('question-options.store');
+                Route::get('/{option}/edit', [QuestionOptionController::class, 'edit'])->name('question-options.edit');
+                Route::put('/{option}', [QuestionOptionController::class, 'update'])->name('question-options.update');
+                Route::delete('/{option}', [QuestionOptionController::class, 'destroy'])->name('question-options.destroy');
+            });
+
+
+            Route::prefix('packages')->group(function () {
+                Route::get('/', [PackageController::class, 'index'])->name('package.index');
+                Route::get('/create', [PackageController::class, 'create'])->name('package.create');
+                Route::post('/store', [PackageController::class, 'store'])->name('package.store');
+                Route::get('/{id}/edit', [PackageController::class, 'edit'])->name('package.edit');
+                Route::put('/{id}/update', [PackageController::class, 'update'])->name('package.update');
+                Route::delete('package/{id}', [PackageController::class, 'destroy'])->name('package.delete');
+            });
+
+            Route::prefix('grader')->group(function () {
+                Route::get('/', [GradeController::class, 'index'])->name('grade.index');
+                Route::get('/create', [GradeController::class, 'create'])->name('grade.create');
+                Route::post('/store', [GradeController::class, 'store'])->name('grade.store');
+                Route::get('/{id}/edit', [GradeController::class, 'edit'])->name('grade.edit');
+                Route::put('/{id}/update', [GradeController::class, 'update'])->name('grade.update');
+                Route::delete('grade/{id}', [GradeController::class, 'destroy'])->name('grade.delete');
+            });
+
+            Route::prefix('sections')->group(function () {
+                Route::get('/', [SectionController::class, 'index'])->name('section.index');
+                Route::get('/create', [SectionController::class, 'create'])->name('section.create');
+                Route::post('/store', [SectionController::class, 'store'])->name('section.store');
+                Route::get('/{id}/edit', [SectionController::class, 'edit'])->name('section.edit');
+                Route::put('/{id}/update', [SectionController::class, 'update'])->name('section.update');
+                Route::delete('section/{id}', [SectionController::class, 'destroy'])->name('section.delete');
+            });
+
+
+            Route::prefix('exams')->group(function () {
+                Route::get('/create', [LessonExamController::class, 'create'])->name('exam.create');
+                Route::post('/store', [LessonExamController::class, 'store'])->name('exam.store');
+            });
+
+            Route::prefix('assignments')->group(function () {
+                Route::get('/lessons/{lesson}/assignments/create', [LessonAssignmentController::class, 'create'])->name('assignment.create');
+                Route::post('/lessons/{lesson}/assignments', [LessonAssignmentController::class, 'store'])->name('assignment.store');
             });
 
             Route::prefix('admins')->group(function () {

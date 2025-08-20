@@ -26,13 +26,8 @@ class ProfileRequest extends FormRequest
             'governorate_id' =>  ValidationRuleHelper::foreignKeyRules([
                 'required' => $inUpdate ? 'sometimes' : 'required',
             ]),
-            'class' => ValidationRuleHelper::enumRules(
-                ClassEnum::getAvailable(),
-                [
-                    'required' => 'sometimes',
-                ]
-            ),
-
+            'grade_id' => 'nullable|exists:grades,id',
+            'section_id' => 'nullable|exists:sections,id',
         ];
     }
 

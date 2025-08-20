@@ -3,24 +3,23 @@
 namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
-use App\Models\LessonExam;
+use App\Models\Lesson;
 use Illuminate\Http\Request;
 
 class LessonExamController extends Controller
 {
-    public function store(Request $request, $lessonId)
+    public function create(Lesson $lesson)
     {
-        $request->validate([
-            'title' => 'required|string',
-            'instructions' => 'nullable|string',
-        ]);
+        return view('admin.pages.courses.exam.create', compact('lesson'));
+    }
 
-        LessonExam::create([
-            'lesson_id' => $lessonId,
+    public function store(Request $request, Lesson $lesson)
+    {
+        $lesson->exams()->create([
             'title' => $request->title,
-            'instructions' => $request->instructions,
+            'instructions' => $request->instructions ?? null,
         ]);
 
-        return back()->with('success', 'تم إضافة الامتحان');
+        return redirect()->route('course.show', $lesson->course_id)->with('success', 'تم إضافة الامتحان');
     }
 }

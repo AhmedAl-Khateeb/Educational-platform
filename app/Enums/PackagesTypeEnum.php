@@ -4,22 +4,26 @@ namespace App\Enums;
 
 enum PackagesTypeEnum: int
 {
-    const SECTION = 1;
-    const MONTHLY = 2;
-    const TERM = 3;
-
-    public static function getLabel($type)
-    {
-        $types = [
-            self::SECTION =>  __('dashboard.Section'),
-            self::MONTHLY => __('dashboard.monthly'),
-            self::TERM => __('dashboard.TERM'),
-        ];
-        return $types[$type] ?? 'Unknown';
-    }
+    case SECTION = 1;
+    case MONTHLY = 2;
+    case TERM    = 3;
 
     public static function getAvailable(): array
     {
-        return [self::SECTION, self::MONTHLY, self::TERM];
+        return [
+            self::SECTION->value,
+            self::MONTHLY->value,
+            self::TERM->value,
+        ];
+    }
+
+    public static function getLabel(int $type): string
+    {
+        return match ($type) {
+            self::SECTION->value => __('dashboard.Section'),
+            self::MONTHLY->value => __('dashboard.Monthly'),
+            self::TERM->value    => __('dashboard.Term'),
+            default => __('dashboard.Unknown'),
+        };
     }
 }

@@ -20,7 +20,6 @@ return new class extends Migration
             $table->string('phone')->nullable();
             $table->string('email')->unique()->nullable();
             $table->tinyInteger('type')->default(AuthTypeEnum::STUDENT); // 'student' أو 'father'
-            $table->tinyInteger('class')->default(ClassEnum::FIRST_PREPARATORY)->nullable();        //  الصف الدراسى لللطالب
             $table->string('child_code')->nullable()->unique();   //  كود الطفل للوالد
             $table->string('password');
             $table->timestamp('email_verified_at')->nullable();
@@ -29,6 +28,7 @@ return new class extends Migration
             $table->foreignId('country_id')->nullable()->constrained('countries')->cascadeOnDelete();
             $table->timestamp('last_login_time')->nullable();
             $table->timestamp('last_login_at')->nullable();
+            $table->string('image')->nullable();
             $table->rememberToken();
             $table->timestamps();
         });

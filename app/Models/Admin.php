@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Enums\StudentPhotoEnum;
+use App\Helpers\MediaHelper;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -47,5 +49,15 @@ class Admin extends Authenticatable  implements HasMedia
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
         ];
+    }
+
+    public function registerMediaCollections(): void
+    {
+        $this->addMediaCollection(StudentPhotoEnum::IMAGE)->singleFile();
+    }
+
+    public function image()
+    {
+        return MediaHelper::mediaRelationship($this, 'image');
     }
 }

@@ -65,6 +65,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'check.notification' => \App\Http\Middleware\CheckNotification::class,
             'must_be_verified' => MustBeVerified::class,
             'redirect.login' => \App\Http\Middleware\RedirectToLoginBasedOnRoute::class,
+            'check.subscription' => \App\Http\Middleware\CheckSubscription::class,
             'localize'                => \Mcamara\LaravelLocalization\Middleware\LaravelLocalizationRoutes::class,
             'localizationRedirect'    => \Mcamara\LaravelLocalization\Middleware\LaravelLocalizationRedirectFilter::class,
             'localeSessionRedirect'   => \Mcamara\LaravelLocalization\Middleware\LocaleSessionRedirect::class,

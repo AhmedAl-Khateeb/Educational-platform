@@ -21,6 +21,8 @@ class SubScription extends Model
         'end_date',
         'remaining_sessions',
         'status',
+        'course_id',
+        'subscriber',
     ];
 
 
@@ -49,4 +51,9 @@ class SubScription extends Model
             }
         }
     }
+
+    protected $casts = [
+        'start_date' => 'datetime',
+        'end_date' => 'datetime',
+    ];
 }

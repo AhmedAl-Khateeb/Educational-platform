@@ -1,0 +1,142 @@
+@extends('admin.layouts.app')
+
+@section('questions_active', 'active')
+
+@section('content')
+    <div class="content-wrapper">
+        <div class="container-xxl flex-grow-1 container-p-y">
+
+            <h4 class="text-center mb-4">
+                {{ __('dashboard.Edit Question') }}
+            </h4>
+
+            <div class="col">
+                <div class="card">
+                    <div class="card-header d-flex align-items-center justify-content-between">
+                        {{ __('dashboard.Edit Question') }}
+                    </div>
+                    <div class="card-body">
+                        <form method="POST" action="{{ route('question.update', $question) }}">
+                            @csrf
+                            @method('PUT')
+
+                            {{-- Lesson --}}
+                            <div class="mb-3">
+                                <label>{{ __('dashboard.Lesson') }}</label>
+                                <select name="lesson_id" class="form-control" required>
+                                    <option value="">-- {{ __('dashboard.Select Lesson') }} --</option>
+                                    @foreach ($lessons as $lesson)
+                                        <option value="{{ $lesson->id }}"
+                                            {{ old('lesson_id', $question->lesson_id) == $lesson->id ? 'selected' : '' }}>
+                                            {{ $lesson->title }} (Course: {{ $lesson->course->name }})
+                                        </option>
+                                    @endforeach
+                                </select>
+                            </div>
+
+                            {{-- Question Text --}}
+                            <div class="mb-3">
+                                <label>{{ __('dashboard.Question') }}</label>
+                                <input type="text" name="question" class="form-control"
+                                    value="{{ old('question', $question->question) }}" required>
+                            </div>
+
+                            {{-- Question Format --}}
+                            <div class="mb-3">
+                                <label>{{ __('dashboard.Format') }}</label>
+                                <select name="format" id="format" class="form-control" required>
+                                    <option value="">-- {{ __('dashboard.Select Format') }} --</option>
+                                    <option value="{{ \App\Enums\FormatQuestionEnum::MCQ }}"
+                                        {{ old('format', $question->format) == \App\Enums\FormatQuestionEnum::MCQ ? 'selected' : '' }}>
+                                       {{ __('dashboard. Multiple Choice') }}
+                                    </option>
+                                    <option value="{{ \App\Enums\FormatQuestionEnum::TRUE_FALSE }}"
+                                        {{ old('format', $question->format) == \App\Enums\FormatQuestionEnum::TRUE_FALSE ? 'selected' : '' }}>
+                                        {{ __('dashboard.True / False') }}
+                                    </option>
+                                    <option value="{{ \App\Enums\FormatQuestionEnum::TEXT }}"
+                                        {{ old('format', $question->format) == \App\Enums\FormatQuestionEnum::TEXT ? 'selected' : '' }}>
+                                       {{ __('dashboard.Text Answer') }}
+                                    </option>
+                                </select>
+                            </div>
+
+                            {{-- Dynamic Fields --}}
+                            <div id="options-wrapper" class="mb-3" style="display:none;">
+                                <h5>{{ __('dashboard.Options') }}</h5>
+                                @foreach ($question->options as $i => $opt)
+                                    <div class="d-flex mb-2">
+                                        <input type="text" name="options[{{ $i }}][option_text]"
+                                            class="form-control me-2"
+                                            value="{{ old('options.' . $i . '.option_text', $opt->option_text) }}"
+                                            placeholder="Option text">
+                                        <input type="checkbox" name="options[{{ $i }}][is_correct]"
+                                            {{ old('options.' . $i . '.is_correct', $opt->is_correct) ? 'checked' : '' }}>
+                                        {{ __('dashboard.Correct') }}
+                                    </div>
+                                @endforeach
+                                <button type="button" id="add-option" class="btn btn-secondary btn-sm"> {{ __('dashboard.Add Option+') }}</button>
+                            </div>
+
+                            <div id="true-false-wrapper" class="mb-3" style="display:none;">
+                                <h5>{{ __('dashboard.Answer') }}</h5>
+                                <select name="options[0][is_correct]" class="form-control">
+                                    <option value="1"
+                                        {{ old('options.0.is_correct', $question->options->first()->is_correct ?? null) == 1 ? 'selected' : '' }}>
+                                        {{ __('dashboard.True') }}</option>
+                                    <option value="0"
+                                        {{ old('options.0.is_correct', $question->options->first()->is_correct ?? null) == 0 ? 'selected' : '' }}>
+                                        {{ __('dashboard.False') }}</option>
+                                </select>
+                            </div>
+
+                            <div id="text-wrapper" class="mb-3" style="display:none;">
+                                <h5>{{ __('dashboard.Expected Answer') }}</h5>
+                                <textarea name="answer_text" class="form-control">{{ old('answer_text', $question->answer_text) }}</textarea>
+                            </div>
+
+                            <div class="d-flex gap-2 mt-3">
+                                <button type="submit" class="btn btn-success">{{ __('dashboard.Update') }}</button>
+                                <a href="{{ route('question.index') }}"
+                                    class="btn btn-secondary">{{ __('dashboard.Back') }}</a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <script>
+        function toggleFields() {
+            let format = document.getElementById('format').value;
+            document.getElementById('options-wrapper').style.display = 'none';
+            document.getElementById('true-false-wrapper').style.display = 'none';
+            document.getElementById('text-wrapper').style.display = 'none';
+
+            if (format == "{{ \App\Enums\FormatQuestionEnum::MCQ }}") {
+                document.getElementById('options-wrapper').style.display = 'block';
+            } else if (format == "{{ \App\Enums\FormatQuestionEnum::TRUE_FALSE }}") {
+                document.getElementById('true-false-wrapper').style.display = 'block';
+            } else if (format == "{{ \App\Enums\FormatQuestionEnum::TEXT }}") {
+                document.getElementById('text-wrapper').style.display = 'block';
+            }
+        }
+
+        document.getElementById('format').addEventListener('change', toggleFields);
+        window.onload = toggleFields;
+
+        // Add Option Button
+        document.getElementById('add-option')?.addEventListener('click', function() {
+            let wrapper = document.getElementById('options-wrapper');
+            let index = wrapper.querySelectorAll('input[type="text"]').length;
+            let div = document.createElement('div');
+            div.classList.add('d-flex', 'mb-2');
+            div.innerHTML = `
+                <input type="text" name="options[${index}][option_text]" class="form-control me-2" placeholder="Option text">
+                <input type="checkbox" name="options[${index}][is_correct]"> Correct`;
+            wrapper.insertBefore(div, this);
+        });
+    </script>
+@endsection

@@ -2,9 +2,14 @@
 
 namespace App\Http\Controllers\Web;
 
+use App\Enums\SubScriptionEnum;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Web\CourseRequest;
-use App\Models\Cource;
+use App\Models\Category;
+use App\Models\Course;
+use App\Models\Grade;
+use App\Models\Section;
+use App\Models\SubScription;
 use App\Services\Web\CourseService;
 use Illuminate\Http\Request;
 
@@ -17,52 +22,84 @@ class CourseController extends Controller
         $this->courseService = $courseService;
     }
 
-    # عرض كل الكورسات
-    public function index()
+    public function index(Request $request)
     {
-        $courses = Cource::with('lessons')->latest()->paginate(10);
-        return view('admin.pages.courses.index', compact('courses'));
+        $categories = Category::all();
+        $query = Course::with('lessons', 'category', 'grade', 'section');
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->where(function ($q) use ($search) {
+                $q->where('name->ar', 'like', "%{$search}%")
+                    ->orWhere('name->en', 'like', "%{$search}%");
+            });
+        }
+        if ($request->filled('category_id')) {
+            $query->where('category_id', $request->category_id);
+        }
+        $courses = $query->latest()->paginate(10)->withQueryString();
+        return view('admin.pages.courses.index', compact('courses', 'categories'));
     }
 
-    # صفحة إنشاء كورس
+
+
     public function create()
     {
-        return view('admin.pages.courses.create');
+        $gardes = Grade::all();
+        $sections = Section::all();
+        $categories = Category::all();
+        return view('admin.pages.courses.create', compact('categories', 'gardes', 'sections'));
     }
 
-    # تخزين كورس جديد
     public function store(CourseRequest $request)
     {
-        $data = $request->validate();
+        $data = $request->validated();
         $this->courseService->createCourseWithLessons($data);
-        return redirect()->route('course.index')->with('success', 'تم إنشاء الكورس بنجاح');
+        return redirect()->route('course.index')->with('Add', 'تم إنشاء الكورس بنجاح');
     }
 
-    # عرض تفاصيل كورس واحد
-    public function show(Cource $course)
+    public function show(Course $course)
     {
         $course->load(['lessons.files', 'lessons.exams', 'lessons.assignments']);
         return view('admin.pages.courses.show', compact('course'));
     }
 
-    # صفحة تعديل كورس
-    public function edit(Cource $course)
+    public function edit(Course $course)
     {
-        return view('admin.pages.courses.update', compact('course'));
+        $categories = Category::all();
+        $gardes = Grade::all();
+        $sections = Section::all();
+        $course->load('lessons.files'); // لجلب الدروس والملفات
+        return view('admin.pages.courses.update', compact('course', 'categories', 'gardes', 'sections'));
     }
 
-    # تحديث كورس
-    public function update(CourseRequest $request, Cource $course)
+    public function update(CourseRequest $request, Course $course)
     {
-        $data = $request->validate();
-        $course->update($data);
-        return redirect()->route('course.index')->with('success', 'تم تعديل الكورس بنجاح');
+        $data = $request->validated();
+        $this->courseService->updateCourseWithLessons($course, $data);
+        return redirect()->route('course.index')->with('edit', 'تم تحديث الكورس والدروس بنجاح');
     }
 
-    # حذف كورس
-    public function destroy(Cource $course)
+
+    public function destroy(Course $course)
     {
         $course->delete();
-        return redirect()->route('course.index')->with('success', 'تم حذف الكورس بنجاح');
+        return redirect()->route('course.index')->with('delete', 'تم حذف الكورس بنجاح');
+    }
+
+
+
+    public function approveSubscription($subscriptionId)
+    {
+        $subscription = SubScription::findOrFail($subscriptionId);
+
+        $subscription->update([
+            'status' => SubScriptionEnum::ACTIVE,
+        ]);
+
+        // تحديث حقل subscriber للـ user
+        $user = $subscription->user;
+        $user->update(['subscriber' => true]);
+
+        return redirect()->route('course.index')->with('edit', 'تم تحديث الاشتراك  بنجاح');
     }
 }

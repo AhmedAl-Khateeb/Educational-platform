@@ -3,7 +3,6 @@
 namespace App\Http\Resources\Auth;
 
 use App\Enums\AuthTypeEnum;
-use App\Enums\ClassEnum;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 class StudentResource extends JsonResource
@@ -16,7 +15,8 @@ class StudentResource extends JsonResource
             'phone' => $this->phone,
             'email' => $this->email,
             'type'  => AuthTypeEnum::alphaTypes()[$this->type] ?? $this->type,
-            'class'       => ClassEnum::labels()[$this->class] ?? $this->class,
+            'grade' => $this->grade->name,
+            'section' => $this->section->name,
             'country' => $this->country->name,
             'governorate' => $this->governorate->name,
             'child_code' => $this->child_code,
