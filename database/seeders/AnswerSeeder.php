@@ -15,14 +15,13 @@ class AnswerSeeder extends Seeder
     {
         Answer::create([
             'question_id' => 1,
-            'option_id' => 1,
-            'user_id' => 1,
             'answer' => 'A PHP Framework',
+            'is_correct' => true,
         ]);
 
         Answer::create([
             'question_id' => 2,
-            'user_id' => 2,
+            'is_correct' => true,
             'answer' => 'Model View Controller is a software design pattern.',
         ]);
     }

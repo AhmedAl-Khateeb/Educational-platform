@@ -20,8 +20,7 @@ class LoginStudantResource extends JsonResource
             'grade_id'    => $this->grade_id,
             'grade'       => $this->grade?->name,
             'section_id'  => $this->section_id,
-            'section'     => $this->section
-                ? $this->section->getTranslation('name', app()->getLocale()) : null,
+            'section'     => $this->section->name,
             'country_id'  => $this->country_id,
             'country'     => $this->country?->name,
             'governorate_id' => $this->governorate_id,

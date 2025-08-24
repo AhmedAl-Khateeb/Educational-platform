@@ -22,7 +22,7 @@ class CourseResource extends JsonResource
             'description' => $this->getTranslation('description', app()->getLocale()),
             'price' => $this->price,
             'image' => $this->image,
-            'teacher' => $this->admin->name,
+            // 'teacher' => $this->admin->name,
             'teacher_image' => $this->admin?->getFirstMediaUrl(StudentPhotoEnum::IMAGE) ?: '',
             'comments_count' => $this->comments()->count(),
             'category_id' => $this->category_id,
@@ -34,27 +34,36 @@ class CourseResource extends JsonResource
             'average_rating' => round($this->averageRating(), 2),
             'lessons' => $this->lessons->map(function ($lesson) {
                 return [
-                    'videos' => [$lesson->video_url ? (str_starts_with($lesson->video_url, 'http') ? $lesson->video_url : url($lesson->video_url)) : null],
+                    'videos' => $lesson->video_url ? [
+                        [
+                            'id' => $lesson->id,
+                            'title' => $lesson->title,
+                            'video_path' => str_starts_with($lesson->video_url, 'http') ? $lesson->video_url : url($lesson->video_url)
+                        ]
+                    ] : [],
                     'files' => $lesson->files->map(function ($file) {
                         return [
                             'id' => $file->id,
+                            'title' => $file->title,
                             'file_path' => $file->file_path,
                         ];
                     }),
-                    'exams' => $lesson->exams->map(function ($exam) {
+                    'homeworks' => $lesson->homeworks->map(function ($homework) {
                         return [
-                            'id' => $exam->id,
-                            'title' => $exam->title,
-                            'file' => $exam->file_path,
+                            'id' => $homework->id,
+                            'name' => $homework->name,
+                            'degree' => $homework->degree,
+                            'status' => $homework->status,
                         ];
                     }),
-                    'assignments' => $lesson->assignments->map(function ($assignment) {
-                        return [
-                            'id' => $assignment->id,
-                            'title' => $assignment->title,
-                            'file' => $assignment->file_path,
-                        ];
-                    }),
+                    // 'exams' => $lesson->exams->map(function ($exam) {
+                    //     return [
+                    //         'id' => $exam->id,
+                    //         'title' => $exam->title,
+                    //         'file' => $exam->file_path,
+                    //     ];
+                    // }),
+
                 ];
             }),
         ];

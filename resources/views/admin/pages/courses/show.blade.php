@@ -1,96 +1,166 @@
 @extends('admin.layouts.app')
 
+@section('courses_active', 'active')
+
 @section('content')
-    <div class="container">
+    <div class="content-wrapper">
+        <!-- Content -->
+        <div class="container-xxl flex-grow-1 container-p-y">
+            <h4 class="fw-bold py-3 mb-4 text-center">{{ __('dashboard.Course Details') }}</h4>
 
-        <h2 class="text-center">{{ __('dashboard.Details') }} : {{ $course->getTranslation('name', 'ar') }}</h2>
-        <p>{{ $course->getTranslation('description', 'ar') }}</p>
-
-        <p><strong>{{ __('dashboard.Price') }} : </strong> {{ $course->price }}</p>
-
-        <h4>{{ __('dashboard.Lessons') }}</h4>
-
-        @forelse($course->lessons as $lesson)
-            <div class="card mb-3">
+            <!-- بيانات الكورس -->
+            <div class="card mb-4">
                 <div class="card-body">
-                    <h5>درس رقم {{ $loop->iteration }}</h5>
-
-                    {{-- عرض الفيديو --}}
-                    @if ($lesson->video_url)
-                        @php
-                            $youtube_id = null;
-                            $vimeo_id = null;
-
-                            if (
-                                strpos($lesson->video_url, 'youtube.com') !== false ||
-                                strpos($lesson->video_url, 'youtu.be') !== false
-                            ) {
-                                preg_match('/(youtu\.be\/|v=)([a-zA-Z0-9_-]+)/', $lesson->video_url, $matches);
-                                $youtube_id = $matches[2] ?? null;
-                            } elseif (strpos($lesson->video_url, 'vimeo.com') !== false) {
-                                preg_match('/vimeo\.com\/([0-9]+)/', $lesson->video_url, $matches);
-                                $vimeo_id = $matches[1] ?? null;
-                            }
-                        @endphp
-
-                        @if ($youtube_id)
-                            <iframe width="560" height="315" src="https://www.youtube.com/embed/{{ $youtube_id }}"
-                                frameborder="0" allowfullscreen></iframe>
-                        @elseif($vimeo_id)
-                            <iframe src="https://player.vimeo.com/video/{{ $vimeo_id }}" width="560" height="315"
-                                frameborder="0" allowfullscreen></iframe>
-                        @endif
-                    @endif
-
-                    {{-- عرض الملفات --}}
-                    <h6>📂 الملفات</h6>
-                    <ul>
-                        @forelse($lesson->files as $file)
-                            <li>
-                                <a href="{{ asset('storage/' . $file->file_path) }}" target="_blank">
-                                    {{ basename($file->file_path) }}
-                                </a>
-
-                                {{-- إذا كان الملف صورة، اعرضها --}}
-                                @if (in_array(pathinfo($file->file_path, PATHINFO_EXTENSION), ['jpg', 'jpeg', 'png', 'gif', 'svg']))
-                                    <div class="mt-2">
-                                        <img src="{{ asset('storage/' . $file->file_path) }}" alt="image"
-                                            style="max-width: 200px;">
-                                    </div>
-                                @endif
-                            </li>
-                        @empty
-                            <li>لا توجد ملفات لهذا الدرس</li>
-                        @endforelse
-                    </ul>
-
-                    {{-- عرض الامتحانات --}}
-                    <h6>📝 الامتحانات</h6>
-                    <ul>
-                        @forelse($lesson->exams as $exam)
-                            <li>{{ $exam->title }} - {{ $exam->instructions }}</li>
-                        @empty
-                            <li>لا توجد امتحانات لهذا الدرس</li>
-                        @endforelse
-                    </ul>
-
-                    {{-- عرض الواجبات --}}
-                    <h6>📖 الواجبات</h6>
-                    <ul>
-                        @forelse($lesson->assignments as $assign)
-                            <li>{{ $assign->title }} - {{ $assign->deadline }}</li>
-                        @empty
-                            <li>لا توجد واجبات لهذا الدرس</li>
-                        @endforelse
-                    </ul>
+                    <div class="table-responsive text-nowrap">
+                        <table class="table table-striped text-black text-center">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>{{ __('dashboard.Name') }}</th>
+                                    <th>{{ __('dashboard.Price') }}</th>
+                                    <th>{{ __('dashboard.Category') }}</th>
+                                    <th>{{ __('dashboard.Lessons Count') }}</th>
+                                    <th>{{ __('dashboard.Grade') }}</th>
+                                    <th>{{ __('dashboard.Sections') }}</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>1</td>
+                                    <td>{{ $course->getTranslation('name', 'ar') }}</td>
+                                    <td>{{ $course->price }}</td>
+                                    <td>{{ $course->category->name ?? '-' }}</td>
+                                    <td>{{ $course->lessons->count() }}</td>
+                                    <td>{{ $course->grade->name ?? '-' }}</td>
+                                    <td>{{ $course->section->name ?? '-' }}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
             </div>
-        @empty
-            <p>لا توجد دروس لهذا الكورس بعد.</p>
-        @endforelse
 
-        <div class="d-flex gap-2 mt-3">
-            <a href="{{ route('course.index') }}" class="btn btn-secondary">{{ __('dashboard.Back') }}</a>
+            <!-- الدروس -->
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="mb-3 text-center">{{ __('dashboard.Lessons') }}</h5>
+
+                    @forelse($course->lessons as $lessonIndex => $lesson)
+                        <div class="mb-4 border p-3 rounded">
+                            <h6 class="mb-3">
+                                الدرس رقم ({{ $lessonIndex + 1 }}) : {{ $lesson->title }}
+                            </h6>
+
+                            <div class="table-responsive">
+                                <table class="table table-bordered text-center">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>{{ __('dashboard.Video') }}</th>
+                                            <th>{{ __('dashboard.Image') }}</th>
+                                            <th>{{ __('dashboard.Status') }}</th>
+                                            <th>{{ __('dashboard.Action') }}</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>
+                                                @if ($lesson->video_url)
+                                                    <a href="{{ $lesson->video_url }}" target="_blank"
+                                                        class="btn btn-sm btn-success">
+                                                        عرض الفيديو
+                                                    </a>
+                                                @else
+                                                    <span class="text-muted">لا يوجد</span>
+                                                @endif
+                                            </td>
+                                            <td>
+                                                @if ($lesson->image)
+                                                    <img src="{{ asset('storage/' . $lesson->image) }}" alt="lesson image"
+                                                        style="max-width: 120px;" class="rounded shadow-sm">
+                                                @else
+                                                    <span class="text-muted">لا يوجد</span>
+                                                @endif
+                                            </td>
+                                            <td>
+                                                <span class="badge bg-{{ $lesson->status ? 'success' : 'danger' }}">
+                                                    {{ $lesson->status ? 'مفعل' : 'غير مفعل' }}
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <form action="{{ route('lesson.toggleStatus', $lesson->id) }}"
+                                                    method="POST" class="d-inline-block">
+                                                    @csrf
+                                                    <button type="submit"
+                                                        class="btn btn-sm {{ $lesson->status ? 'btn-warning' : 'btn-success' }}">
+                                                        {{ $lesson->status ? __('dashboard.Deactivate') : __('dashboard.Activate') }}
+                                                    </button>
+                                                </form>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            {{-- ملفات الدرس --}}
+                            @if ($lesson->files->count())
+                                <h6 class="mt-3 text-center">{{ __('dashboard.Lesson Files') }}</h6>
+                                <div class="table-responsive">
+                                    <table class="table table-bordered text-center">
+                                        <thead class="table-light">
+                                            <tr>
+                                                <th>#</th>
+                                                <th>{{ __('dashboard.File Title') }}</th>
+                                                <th>{{ __('dashboard.File Path') }}</th>
+                                                <th>{{ __('dashboard.Status') }}</th>
+                                                <th>{{ __('dashboard.Action') }}</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach ($lesson->files as $fileIndex => $file)
+                                                <tr>
+                                                    <td>{{ $fileIndex + 1 }}</td>
+                                                    <td>{{ $file->title ?? '-' }}</td>
+                                                    <td>
+                                                        <a href="{{ asset($file->file_path) }}" target="_blank"
+                                                            class="btn btn-sm btn-primary">
+                                                            {{ __('dashboard.View File') }}
+                                                        </a>
+                                                    </td>
+                                                    <td>
+                                                        <span class="badge bg-{{ $file->status ? 'success' : 'danger' }}">
+                                                            {{ $file->status ? __('dashboard.Active') : __('dashboard.Inactive') }}
+                                                        </span>
+                                                    </td>
+                                                    <td>
+                                                        <form action="{{ route('lesson_file.toggleStatus', $file->id) }}"
+                                                            method="POST" class="d-inline-block">
+                                                            @csrf
+                                                            <button type="submit"
+                                                                class="btn btn-sm {{ $file->status ? 'btn-warning' : 'btn-success' }}">
+                                                                {{ $file->status ? __('dashboard.Deactivate') : __('dashboard.Activate') }}
+                                                            </button>
+                                                        </form>
+                                                    </td>
+                                                </tr>
+                                            @endforeach
+                                        </tbody>
+                                    </table>
+                                </div>
+                            @else
+                                <p class="text-muted">{{ __('dashboard.No Files Found') }}</p>
+                            @endif
+                        </div>
+                    @empty
+                        <p class="text-center text-muted">{{ __('dashboard.No Lessons Found') }}</p>
+                    @endforelse
+                </div>
+            </div>
+
+
+
+            <div class="d-flex gap-2 mt-3">
+                <a href="{{ route('course.index') }}" class="btn btn-secondary">{{ __('dashboard.Back') }}</a>
+            </div>
         </div>
     </div>
 @endsection

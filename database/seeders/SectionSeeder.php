@@ -10,27 +10,20 @@ class SectionSeeder extends Seeder
     public function run(): void
     {
         $sections = [
-            1 => [
-                ['ar' => 'أولى إعدادي', 'en' => '1st Preparatory'],
-                ['ar' => 'ثانية إعدادي', 'en' => '2nd Preparatory'],
-                ['ar' => 'ثالثة إعدادي', 'en' => '3rd Preparatory'],
-            ],
-            2 => [
-                ['ar' => 'أولى ثانوي', 'en' => '1st Secondary'],
-                ['ar' => 'ثانية ثانوي', 'en' => '2nd Secondary'],
-                ['ar' => 'ثالثة ثانوي', 'en' => '3rd Secondary'],
-            ],
+            ['name' => ['en' =>  '1st Preparatory', 'ar' => 'أولى إعدادي'], 'grade_id' => 1],
+            ['name' => ['en' => '2nd Preparatory', 'ar' => 'ثانية إعدادي'], 'grade_id' => 1],
+            ['name' => ['en' => '3rd Preparatory', 'ar' => 'ثالثة إعدادي'], 'grade_id' => 1],
+
+            ['name' => ['en' => '1st Secondary', 'ar' => 'أولى ثانوي'], 'grade_id' => 2,],
+            ['name' => ['en' => '2nd Secondary', 'ar' => 'ثانية ثانوي'], 'grade_id' => 2],
+            ['name' => ['en' => '3rd Secondary', 'ar' => 'ثالثة ثانوي'], 'grade_id' => 2],
         ];
-        foreach ($sections as $grade_id => $names) {
-            foreach ($names as $name) {
-                Section::create([
-                    'name' => [
-                        'ar' => $name,
-                        'en' => $name,
-                    ],
-                    'grade_id' => $grade_id
-                ]);
-            }
+
+        foreach ($sections as $section) {
+            Section::create([
+                'name' => $section['name'],
+                'grade_id' => $section['grade_id'],
+            ]);
         }
     }
 }

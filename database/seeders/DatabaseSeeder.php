@@ -29,6 +29,11 @@ class DatabaseSeeder extends Seeder
             QuestionSeeder::class,
             QuestionOptionSeeder::class,
             AnswerSeeder::class,
+            HomeworkSeeder::class,
+            HomeworkQuestionSeeder::class,
+            StudentHomeworkAnswerSeeder::class,
+            TestSeeder::class,
+            TestQuestionSeeder::class,
         ]);
     }
 }

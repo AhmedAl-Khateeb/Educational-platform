@@ -32,7 +32,7 @@
         {{-- Sections --}}
         <li class="menu-item @yield('section_active')">
             <a href="{{ route('section.index') }}" class="menu-link">
-                <i class="fa-solid fa-layer-group me-2"></i> {{-- أيقونة مختلفة للفصل --}}
+                <i class="fa-solid fa-layer-group me-2"></i>
                 <div data-i18n="Analytics">{{ __('dashboard.Sections') }}</div>
             </a>
         </li>
@@ -90,7 +90,15 @@
         <li class="menu-item @yield('lesson_active')">
             <a href="{{ route('lesson.index') }}" class="menu-link">
                 <i class="fa-solid fa-video text-secondary me-2"></i> {{-- أيقونة فيديو --}}
-                <div data-i18n="Analytics">{{ __('dashboard.Videos') }}</div>
+                <div data-i18n="Analytics">{{ __('dashboard.Lessons') }}</div>
+            </a>
+        </li>
+
+        {{-- Lessons_file --}}
+        <li class="menu-item @yield('lesson_file_active')">
+            <a href="{{ route('lesson_file.index') }}" class="menu-link">
+                <i class="fa-solid fa-video text-secondary me-2"></i> {{-- أيقونة فيديو --}}
+                <div data-i18n="Analytics">{{ __('dashboard.Lessons Files') }}</div>
             </a>
         </li>
 
@@ -99,6 +107,14 @@
             <a href="{{ route('question.index') }}" class="menu-link">
                 <i class="fa-solid fa-question-circle text-secondary me-2"></i> {{-- أيقونة سؤال --}}
                 <div data-i18n="Analytics">{{ __('dashboard.Questions') }}</div>
+            </a>
+        </li>
+
+        {{-- HomeWork Questions --}}
+        <li class="menu-item @yield('homeworks_active')">
+            <a href="{{ route('homeworks.index') }}" class="menu-link">
+                <i class="fa-solid fa-question-circle text-secondary me-2"></i> {{-- أيقونة سؤال --}}
+                <div data-i18n="Analytics">{{ __('dashboard.HomeWork') }}</div>
             </a>
         </li>
 

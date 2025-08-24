@@ -2,15 +2,15 @@
 
 namespace App\Http\Controllers\Web;
 
+use App\Helpers\ImageManger;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Web\LessonRequest;
 use App\Models\Course;
 use App\Models\Lesson;
 use Illuminate\Http\Request;
 
 class LessonController extends Controller
 {
-
-
     public function index()
     {
         $lessons = Lesson::with('course')->latest()->paginate(10);
@@ -23,23 +23,27 @@ class LessonController extends Controller
         return view('admin.pages.courses.lessons.createLesson', compact('courses'));
     }
 
-    public function store(Request $request)
+
+    public function store(LessonRequest $request)
     {
+        $request->validated();
+        $imageManager = new ImageManger();
+        $imagePath = $imageManager->uploadImage('lessons', $request->file('image'));
         $lesson = Lesson::create([
+            'title' => $request->title,
             'course_id' => $request->course_id,
-            'video_url' => $request->video_url
+            'video_url' => $request->video_url,
+            'image' => $imagePath,
         ]);
 
-        if ($request->hasFile('files')) {
-            foreach ($request->file('files') as $file) {
-                $path = $file->store('lessons', 'public');
-                $lesson->files()->create(['file_path' => $path]);
-            }
-        }
-
-        return redirect()->back()->with('Add', 'تم إضافة الدرس والملفات');
+        return redirect()->back()->with('Add', 'تم إضافة الدرس والصورة بنجاح');
     }
 
+    public function show($id)
+    {
+        $lesson = Lesson::with('files')->findOrFail($id);
+        return view('admin.pages.courses.lessons.show', compact('lesson'));
+    }
 
     public function edit($id)
     {
@@ -48,22 +52,24 @@ class LessonController extends Controller
         return view('admin.pages.courses.lessons.update', compact('lesson', 'courses'));
     }
 
-    public function update(Request $request, $id)
-    {
-        $lesson = Lesson::find($id);
-        $lesson->update([
-            'course_id' => $request->course_id,
-            'video_url' => $request->video_url
-        ]);
 
-        if ($request->hasFile('files')) {
-            foreach ($request->file('files') as $file) {
-                $path = $file->store('lessons', 'public');
-                $lesson->files()->create(['file_path' => $path]);
-            }
+    public function update(LessonRequest $request, $id)
+    {
+        $request->validated();
+        $lesson = Lesson::findOrFail($id);
+        $data = [
+            'title' => $request->title,
+            'course_id' => $request->course_id,
+            'video_url' => $request->video_url,
+        ];
+        $imageManager = new ImageManger();
+        if ($request->hasFile('image')) {
+            $imageManager->deleteImage($lesson->image);
+            $data['image'] = $imageManager->uploadImage('lessons', $request->file('image'));
         }
 
-        return redirect()->route('lesson.index')->with('edit', 'تم التحديث');
+        $lesson->update($data);
+        return redirect()->route('lesson.index')->with('edit', 'تم تحديث الدرس بنجاح');
     }
 
 
@@ -72,5 +78,15 @@ class LessonController extends Controller
         $lesson = Lesson::find($id);
         $lesson->delete();
         return redirect()->route('lesson.index')->with('delete', 'تم الحذف');
+    }
+
+    public function toggleStatus($id)
+    {
+        $lesson = Lesson::findOrFail($id);
+        $lesson->status = !$lesson->status; // عكس الحالة الحالية
+        $lesson->save();
+
+        $message = $lesson->status ? 'تم تفعيل الدرس بنجاح' : 'تم إلغاء تفعيل الدرس بنجاح';
+        return redirect()->back()->with('edit', $message);
     }
 }

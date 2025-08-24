@@ -38,6 +38,8 @@ class CourseRequest extends FormRequest
             'section_id' => 'required|exists:sections,id',
 
             'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
+            'status' => 'required|in:1,0',
+            'video_url' => 'nullable|url',
         ];
     }
 }

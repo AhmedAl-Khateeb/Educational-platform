@@ -16,6 +16,7 @@ class LessonFileResource extends JsonResource
     {
         return [
             'id' => $this->id,
+            'title' => $this->title,
             'course_id' => $this->lesson?->course_id,
             'file_path' => url($this->file_path),
         ];

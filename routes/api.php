@@ -4,9 +4,13 @@ use App\Http\Controllers\Api\AboutUsController;
 use App\Http\Controllers\Api\CommentController;
 use App\Http\Controllers\Api\CountryController;
 use App\Http\Controllers\Api\CourseController;
+use App\Http\Controllers\Api\HomeworkController;
 use App\Http\Controllers\Api\LessonController;
+use App\Http\Controllers\Api\MessageController;
 use App\Http\Controllers\Api\NotificationController;
 use App\Http\Controllers\Api\RatingController;
+use App\Http\Controllers\Api\StudentAnswerController;
+use App\Http\Controllers\Api\TestController;
 use App\Http\Controllers\Auth\DeleteAccountController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\LogoutController;
@@ -89,6 +93,10 @@ Route::prefix('sections')->group(function () {
     Route::get('/grade_id/{grade_id}', [AboutUsController::class, 'section']);
 });
 
+Route::prefix('messages')->group(function () {
+    Route::post('/', [MessageController::class, 'store']);
+});
+
 
 Route::middleware(['auth:sanctum'])->group(function () {
 
@@ -109,7 +117,7 @@ Route::middleware(['auth:sanctum'])->group(function () {
     });
 
     Route::prefix('ratings')->group(function () {
-        Route::get('', [RatingController::class, 'rateStore']);
+        Route::post('', [RatingController::class, 'rateStore']);
     });
     // Notifications
     Route::prefix('notifications')->group(function () {
@@ -122,5 +130,20 @@ Route::middleware(['auth:sanctum'])->group(function () {
         Route::post('store', [CommentController::class, 'store']);
         Route::post('{comment}', [CommentController::class, 'update']);
         Route::delete('{id}', [CommentController::class, 'destroy']);
+    });
+
+
+    Route::prefix('homeworks')->group(function () {
+        Route::get('/', [HomeworkController::class, 'index']);
+        Route::get('/answers', [StudentAnswerController::class, 'studentAnswers']);
+        Route::get('/{id}', [HomeworkController::class, 'show']);
+        Route::post('/{id}/answers', [StudentAnswerController::class, 'submitAnswer']);
+    });
+
+    Route::prefix('tests')->group(function () {
+        Route::get('{testId}/questions', [TestController::class, 'testQuestions']);
+        Route::get('question/{testQuestionId}', [TestController::class, 'singleQuestion']);
+        Route::post('question/{testQuestionId}/answer', [TestController::class, 'submitAnswer']);
+        Route::get('{testId}/answers', [TestController::class, 'studentAnswers']);
     });
 });

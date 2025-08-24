@@ -6,7 +6,12 @@ use Illuminate\Database\Eloquent\Model;
 
 class LessonFile extends Model
 {
-    protected $fillable = ['lesson_id', 'file_path'];
+    protected $fillable = [
+        'lesson_id',
+        'file_path',
+        'title',
+        'status',
+    ];
 
     public function lesson()
     {

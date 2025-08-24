@@ -33,12 +33,12 @@ class QuestionController extends Controller
     public function edit(Question $question)
     {
         $lessons = Lesson::with('course')->get();
-        $question->load('options');
         return view('admin.pages.questions.update', compact('question', 'lessons'));
     }
 
     public function update(QuestionRequest $request, Question $question)
     {
+        // return 'ggggg';
         $this->questionService->update($question, $request->validated());
         return redirect()->route('question.index')->with('edit', __('dashboard.Question updated successfully.'));
     }
@@ -47,5 +47,22 @@ class QuestionController extends Controller
     {
         Question::findOrFail($id)->delete();
         return redirect()->route('question.index')->with('delete', __('dashboard.Question deleted successfully.'));
+    }
+
+
+    public function toggleStatus(Question $question)
+    {
+        $question->status = !$question->status;
+        $question->save();
+
+        return back()->with('edit', 'Status updated successfully');
+    }
+
+    public function toggleBank(Question $question)
+    {
+        $question->bank = !$question->bank;
+        $question->save();
+
+        return back()->with('edit', 'Bank status updated successfully');
     }
 }

@@ -1,15 +1,18 @@
 <?php
 
 use App\Http\Controllers\AdminProfileController;
+use App\Http\Controllers\Api\HomeworkController;
 use App\Http\Controllers\Auth\AdminLoginController;
 use App\Http\Controllers\Web\CourseController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\Web\CountryController;
 use App\Http\Controllers\Web\GovernorateController;
 use App\Http\Controllers\Web\GradeController;
+use App\Http\Controllers\Web\HomeworkController as WebHomeworkController;
 use App\Http\Controllers\Web\LessonAssignmentController;
 use App\Http\Controllers\Web\LessonController;
 use App\Http\Controllers\Web\LessonExamController;
+use App\Http\Controllers\Web\LessonFileController;
 use App\Http\Controllers\Web\NotificationController;
 use App\Http\Controllers\Web\PackageController;
 use App\Http\Controllers\Web\ParentController;
@@ -175,27 +178,33 @@ Route::group(
                 Route::get('/', [LessonController::class, 'index'])->name('lesson.index');
                 Route::get('/create', [LessonController::class, 'create'])->name('lesson.create');
                 Route::post('/store', [LessonController::class, 'store'])->name('lesson.store');
+                Route::get('lesson/{lesson}/show', [LessonController::class, 'show'])->name('lesson.show');
                 Route::get('/{id}/edit', [LessonController::class, 'edit'])->name('lesson.edit');
                 Route::put('/{id}/update', [LessonController::class, 'update'])->name('lesson.update');
                 Route::delete('lessons/{id}', [LessonController::class, 'destroy'])->name('lesson.delete');
+                Route::post('lesson/{lesson}/toggle-status', [LessonController::class, 'toggleStatus'])->name('lesson.toggleStatus');
+            });
+
+
+            Route::prefix('lesson_files')->group(function () {
+                Route::get('/', [LessonFileController::class, 'index'])->name('lesson_file.index');
+                Route::get('/create', [LessonFileController::class, 'create'])->name('lesson_file.create');
+                Route::post('/store', [LessonFileController::class, 'store'])->name('lesson_file.store');
+                Route::get('/{id}/edit', [LessonFileController::class, 'edit'])->name('lesson_file.edit');
+                Route::put('/{id}/update', [LessonFileController::class, 'update'])->name('lesson_file.update');
+                Route::delete('lessons/{id}', [LessonFileController::class, 'destroy'])->name('lesson_file.delete');
+                Route::post('lesson/{lesson}/toggle-status', [LessonFileController::class, 'toggleStatus'])->name('lesson_file.toggleStatus');
             });
 
             Route::prefix('questions')->group(function () {
                 Route::get('/', [QuestionController::class, 'index'])->name('question.index');
                 Route::get('/create', [QuestionController::class, 'create'])->name('question.create');
-                Route::post('/store', [QuestionController::class, 'store'])->name('question.store');
+                Route::post('/', [QuestionController::class, 'store'])->name('question.store');
                 Route::get('/{question}/edit', [QuestionController::class, 'edit'])->name('question.edit');
-                Route::put('/{question}/update', [QuestionController::class, 'update'])->name('question.update');
+                Route::put('/{question}', [QuestionController::class, 'update'])->name('question.update');
                 Route::delete('/{id}', [QuestionController::class, 'destroy'])->name('question.delete');
-            });
-
-            Route::prefix('questions/{question}/options')->group(function () {
-                Route::get('/', [QuestionOptionController::class, 'index'])->name('question-options.index');
-                Route::get('/create', [QuestionOptionController::class, 'create'])->name('question-options.create');
-                Route::post('/', [QuestionOptionController::class, 'store'])->name('question-options.store');
-                Route::get('/{option}/edit', [QuestionOptionController::class, 'edit'])->name('question-options.edit');
-                Route::put('/{option}', [QuestionOptionController::class, 'update'])->name('question-options.update');
-                Route::delete('/{option}', [QuestionOptionController::class, 'destroy'])->name('question-options.destroy');
+                Route::post('/{question}/toggle-status', [QuestionController::class, 'toggleStatus'])->name('question.toggleStatus');
+                Route::post('/{question}/toggle-bank', [QuestionController::class, 'toggleBank'])->name('question.toggleBank');
             });
 
 
@@ -226,6 +235,17 @@ Route::group(
                 Route::delete('section/{id}', [SectionController::class, 'destroy'])->name('section.delete');
             });
 
+            Route::prefix('homeworks')->group(function () {
+                Route::get('/', [WebHomeworkController::class, 'index'])->name('homeworks.index');
+                Route::get('/create', [WebHomeworkController::class, 'create'])->name('homeworks.create');
+                Route::post('/store', [WebHomeworkController::class, 'store'])->name('homeworks.store');
+                Route::get('homeworks/{id}/show', [WebHomeworkController::class, 'show'])->name('homeworks.show');
+                Route::get('/{id}/edit', [WebHomeworkController::class, 'edit'])->name('homeworks.edit');
+                Route::put('/{id}/update', [WebHomeworkController::class, 'update'])->name('homeworks.update');
+                Route::delete('homeworks/{id}', [WebHomeworkController::class, 'destroy'])->name('homeworks.delete');
+                Route::post('/{homework}/toggle-status', [WebHomeworkController::class, 'toggleStatus'])->name('homework.toggleStatus');
+            });
+
 
             Route::prefix('exams')->group(function () {
                 Route::get('/create', [LessonExamController::class, 'create'])->name('exam.create');
@@ -244,3 +264,13 @@ Route::group(
         });
     }
 );
+
+
+// Route::middleware(['auth:sanctum', 'isAdmin'])->prefix('homeworks')->group(function () {
+//     Route::post('/', [HomeworkController::class, 'store']);         // إنشاء واجب
+//     Route::put('/{id}', [HomeworkController::class, 'update']);    // تحديث واجب
+//     Route::delete('/{id}', [HomeworkController::class, 'destroy']); // حذف واجب
+
+//     // إضافة أسئلة للواجب
+//     Route::post('/{id}/questions', [HomeworkQuestionController::class, 'addQuestions']);
+// });

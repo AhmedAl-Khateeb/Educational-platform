@@ -18,7 +18,6 @@ class CourseService
             'grade',
             'section',
             'lessons.files',
-            'lessons.exams',
             'lessons.assignments',
             'subscriptions' => function ($q) {
                 $q->where('user_id', auth('sanctum')->id());
@@ -38,8 +37,7 @@ class CourseService
         $course = Course::query()
             ->with([
                 'lessons.files',
-                'lessons.exams',
-                'lessons.assignments',
+                'lessons.homeworks',
                 'admin',
                 'category',
                 'comments',
@@ -54,7 +52,7 @@ class CourseService
                 ->where('status', SubScriptionEnum::ACTIVE)
                 ->where(function ($q) use ($id) {
                     $q->where('course_id', $id)
-                        ->orWhereNull('course_id'); // الاشتراك الشهري/الترم
+                        ->orWhereNull('course_id');
                 })
                 ->first();
 

@@ -21,6 +21,7 @@ return new class extends Migration
             $table->date('end_date')->nullable();
             $table->integer('remaining_sessions')->nullable();
             $table->tinyInteger('status')->default(SubScriptionEnum::PENDING);
+            $table->boolean('subscriber')->default(false);
             $table->timestamps();
         });
     }

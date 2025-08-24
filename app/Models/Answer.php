@@ -10,19 +10,13 @@ class Answer extends Model
 
     protected $fillable = [
         'question_id',
-        'user_id',
         'answer',
-        'option_id',
+        'is_correct',
     ];
 
     public function question()
     {
         return $this->belongsTo(Question::class);
-    }
-
-    public function option()
-    {
-        return $this->belongsTo(QuestionOption::class);
     }
 
     public function user()

@@ -13,11 +13,10 @@ return new class extends Migration
     {
         Schema::create('homeworks', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('lesson_id')->constrained('lessons')->cascadeOnDelete(); // الدرس الخاص بالواجب
-            $table->string('name'); // اسم الواجب
-            $table->dateTime('start_time')->nullable(); // وقت البداية
-            $table->dateTime('end_time')->nullable();   // وقت النهاية
-            $table->integer('degree')->default(0); // الدرجة الكلية
+            $table->foreignId('lesson_id')->constrained('lessons')->cascadeOnDelete();
+            $table->string('name');
+            $table->integer('degree')->default(0);
+            $table->boolean('status')->default(true);
             $table->timestamps();
         });
     }

@@ -8,18 +8,26 @@ class Question extends Model
 {
     protected $fillable = [
         'question',
-        'type',
         'format',
-        'lesson_id'
+        'status',
+        'bank',
+        'lesson_id',
     ];
 
-    public function options()
+    public function answers()
     {
-        return $this->hasMany(QuestionOption::class);
+        return $this->hasMany(Answer::class);
     }
 
     public function lesson()
     {
         return $this->belongsTo(Lesson::class);
+    }
+
+    // Model Question
+    public function studentAnswer()
+    {
+        return $this->hasOne(StudentHomeworkAnswer::class)
+            ->where('user_id', auth()->id());
     }
 }

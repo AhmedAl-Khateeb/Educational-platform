@@ -44,4 +44,21 @@ class ImageManger
         }
         return $imagePaths;
     }   // ============== END METHOD ===========
+
+
+    public function uploadPdf($path, $file, $disk = 'public')
+    {
+        // التحقق أن الملف PDF
+        if ($file->getClientOriginalExtension() !== 'pdf') {
+            throw new \Exception('الملف المرفوع يجب أن يكون PDF فقط');
+        }
+
+        // إنشاء اسم مميز للملف
+        $fileName = time() . '_' . uniqid() . '.pdf';
+
+        // تخزين الملف
+        $file->storePubliclyAs($path, $fileName, $disk);
+
+        return $path . '/' . $fileName;
+    }
 }

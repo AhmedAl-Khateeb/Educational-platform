@@ -15,6 +15,7 @@ class LessoneResource extends JsonResource
     {
         return [
             'id' => $this->id,
+            'title' => $this->title,
             'course_id' => $this->course_id,
             'video_url' => str_starts_with($this->video_url, 'http') ? $this->video_url : url($this->video_url),
             'files' => LessonFileResource::collection($this->files),

@@ -31,11 +31,17 @@ class ProfileService
     public function updateProfile($data)
     {
         $user = auth('sanctum')->user();
+
+        // تحديث الصورة
         if (isset($data['image'])) {
             $imageManager = new ImageManger();
             $imagePath = $imageManager->uploadImage('users', $data['image'], 'public');
-            $user->update(['image' => $imagePath]);
+            $data['image'] = $imagePath;
         }
+
+        // تحديث باقي الحقول
+        $user->update($data);
+
         return $user;
     }
 }

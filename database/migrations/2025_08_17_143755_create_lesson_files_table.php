@@ -13,8 +13,10 @@ return new class extends Migration
     {
         Schema::create('lesson_files', function (Blueprint $table) {
             $table->id();
+            $table->string('title')->nullable();
             $table->foreignId('lesson_id')->constrained('lessons')->cascadeOnDelete();
             $table->string('file_path');
+            $table->boolean('status')->default(true);
             $table->timestamps();
         });
     }

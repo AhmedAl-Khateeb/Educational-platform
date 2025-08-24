@@ -54,14 +54,14 @@
             <div class="card">
                 <div class="card-body">
 
-                    <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div class="d-flex justify-content-end align-items-center mb-3">
 
 
                         <!-- Right: Add Button -->
                         <div>
-                            {{-- <a href="{{ route('lesson.create') }}" class="btn btn-primary">
+                            <a href="{{ route('lesson.create') }}" class="btn btn-primary">
                                 <i class="bi bi-plus-circle"></i> {{ __('dashboard.Add Lesson+') }}
-                            </a> --}}
+                            </a>
                         </div>
                     </div>
 
@@ -70,70 +70,70 @@
                             <thead>
                                 <tr>
                                     <th>#</th>
+                                    <th>{{ __('dashboard.Title') }}</th>
                                     <th>{{ __('dashboard.Course') }}</th>
-                                    <th>{{ __('dashboard.Video URL') }}</th>
                                     <th>{{ __('dashboard.Video') }}</th>
-                                    <th>{{ __('dashboard.Files') }}</th>
+                                    <th>{{ __('dashboard.Image') }}</th>
+                                    <th>{{ __('dashboard.Status') }}</th>
                                     <th>{{ __('dashboard.Action') }}</th>
                                 </tr>
                             </thead>
                             <tbody>
-                                @forelse($lessons as $item)
+                                @forelse($lessons as $lesson)
                                     <tr>
                                         <td>{{ $loop->iteration }}</td>
-                                        <td>{{ $item->course->name ?? 'بدون كورس' }}</td>
-                                        <td>{{ $item->video_url }}</td>
+                                        <td>{{ $lesson->title }}</td>
+                                        <td>{{ $lesson->course->name ?? '-' }}</td>
                                         <td>
-                                            @if ($item->video_url)
-                                                <a href="{{ $item->video_url }}" target="_blank"
-                                                    class="btn btn-sm btn-success">عرض الفيديو</a>
+                                            @if ($lesson->video_url)
+                                                <a href="{{ $lesson->video_url }}" target="_blank"
+                                                    class="btn btn-sm btn-success">
+                                                    عرض الفيديو
+                                                </a>
                                             @else
                                                 لا يوجد فيديو
                                             @endif
-
                                         </td>
-
                                         <td>
-                                            @if ($item->files->count())
-                                                <ul class="list-unstyled mb-0">
-                                                    @foreach ($item->files as $file)
-                                                        <li
-                                                            style="max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
-                                                            <a href="{{ asset('storage/' . $file->file_path) }}"
-                                                                target="_blank" title="{{ basename($file->file_path) }}">
-                                                                {{ basename($file->file_path) }}
-                                                            </a>
-                                                        </li>
-                                                    @endforeach
-                                                </ul>
+                                            @if ($lesson->image)
+                                                <img src="{{ asset('storage/' . $lesson->image) }}" alt="lesson image"
+                                                    style="max-width: 100px;">
                                             @else
-                                                لا توجد ملفات
+                                                -
                                             @endif
                                         </td>
-
+                                        <td>{{ $lesson->status ? __('dashboard.Active') : __('dashboard.Inactive') }}</td>
+                                        <td>
+                                            <form action="{{ route('lesson.toggleStatus', $lesson->id) }}" method="POST"
+                                                class="d-inline-block">
+                                                @csrf
+                                                <button type="submit"
+                                                    class="btn btn-sm {{ $lesson->status ? 'btn-warning' : 'btn-success' }}">
+                                                    {{ $lesson->status ? __('dashboard.Deactivate') : __('dashboard.Activate') }}
+                                                </button>
+                                            </form>
+                                        </td>
 
                                         <td>
-                                            <a href="{{ route('lesson.edit', $item->id) }}" class="btn btn-sm btn-primary">
-                                                تعديل
-                                            </a>
-                                            <form action="{{ route('lesson.delete', $item->id) }}" method="POST"
+                                            <a href="{{ route('lesson.show', $lesson->id) }}"
+                                                class="btn btn-info btn-sm">عرض</a>
+                                            <a href="{{ route('lesson.edit', $lesson->id) }}"
+                                                class="btn btn-sm btn-primary">تعديل</a>
+                                            <form action="{{ route('lesson.delete', $lesson->id) }}" method="POST"
                                                 class="d-inline-block">
                                                 @csrf
                                                 @method('DELETE')
                                                 <button onclick="return confirm('هل تريد الحذف؟')"
-                                                    class="btn btn-sm btn-danger">
-                                                    حذف
-                                                </button>
+                                                    class="btn btn-sm btn-danger">حذف</button>
                                             </form>
                                         </td>
                                     </tr>
                                 @empty
                                     <tr>
-                                        <td colspan="5" class="text-center">لا توجد بيانات</td>
+                                        <td colspan="7" class="text-center">لا توجد بيانات</td>
                                     </tr>
                                 @endforelse
                             </tbody>
-
                         </table>
                     </div>
 

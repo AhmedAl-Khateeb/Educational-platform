@@ -15,4 +15,25 @@ class StudentHomeworkAnswer extends Model
         'option_id',
         'answer',
     ];
+
+
+    public function question()
+    {
+        return $this->belongsTo(Question::class);
+    }
+
+    public function option()
+    {
+        return $this->belongsTo(QuestionOption::class);
+    }
+
+    public function homework()
+    {
+        return $this->belongsTo(Homework::class, 'homework_id');
+    }
+
+    public function student()
+    {
+        return $this->belongsTo(User::class, 'user_id');
+    }
 }

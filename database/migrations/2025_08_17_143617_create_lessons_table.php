@@ -13,8 +13,11 @@ return new class extends Migration
     {
         Schema::create('lessons', function (Blueprint $table) {
             $table->id();
+            $table->string('title');
             $table->foreignId('course_id')->constrained('courses')->cascadeOnDelete();
             $table->string('video_url');
+            $table->string('image');
+            $table->boolean('status')->default(true);
             $table->timestamps();
         });
     }

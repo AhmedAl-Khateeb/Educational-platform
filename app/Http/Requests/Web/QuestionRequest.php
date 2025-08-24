@@ -17,19 +17,29 @@ class QuestionRequest extends FormRequest
         return [
             'lesson_id'   => 'required|exists:lessons,id',
             'question'    => 'required|string',
-            'format'      => 'required|integer|in:' . implode(',', [
+            'format' => 'required|string|in:' . implode(',', [
                 FormatQuestionEnum::MCQ,
                 FormatQuestionEnum::TRUE_FALSE,
                 FormatQuestionEnum::TEXT,
+                FormatQuestionEnum::MATCHING,
             ]),
 
-            'options'     => 'required_if:format,' . FormatQuestionEnum::MCQ . '|array',
-            'options.*.option_text' => 'required_if:format,' . FormatQuestionEnum::MCQ . '|string|max:255',
-            'options.*.is_correct'  => 'nullable|boolean',
 
-            'options.0.is_correct' => 'required_if:format,' . FormatQuestionEnum::TRUE_FALSE . '|boolean',
+            // MCQ
+            'options'            => 'required_if:format,' . FormatQuestionEnum::MCQ . '|array',
+            'options.*.text'     => 'required_if:format,' . FormatQuestionEnum::MCQ . '|string|max:255',
+            'options.*.is_correct' => 'nullable|boolean',
 
-            'answer_text' => 'required_if:format,' . FormatQuestionEnum::TEXT . '|nullable|string',
+            // True/False
+            'answer' => 'required_if:format,' . FormatQuestionEnum::TRUE_FALSE . '|in:True,False',
+
+            // Text
+            'answer_text' => 'required_if:format,' . FormatQuestionEnum::TEXT . '|string',
+
+            // Matching
+            'pairs'         => 'required_if:format,' . FormatQuestionEnum::MATCHING . '|array',
+            'pairs.*.left'  => 'required_if:format,' . FormatQuestionEnum::MATCHING . '|string|max:255',
+            'pairs.*.right' => 'required_if:format,' . FormatQuestionEnum::MATCHING . '|string|max:255',
         ];
     }
 }

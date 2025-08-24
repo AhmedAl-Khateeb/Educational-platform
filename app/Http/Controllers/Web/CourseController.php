@@ -44,10 +44,10 @@ class CourseController extends Controller
 
     public function create()
     {
-        $gardes = Grade::all();
+        $grades = Grade::all();
         $sections = Section::all();
         $categories = Category::all();
-        return view('admin.pages.courses.create', compact('categories', 'gardes', 'sections'));
+        return view('admin.pages.courses.create', compact('categories', 'grades', 'sections'));
     }
 
     public function store(CourseRequest $request)
@@ -59,17 +59,17 @@ class CourseController extends Controller
 
     public function show(Course $course)
     {
-        $course->load(['lessons.files', 'lessons.exams', 'lessons.assignments']);
+        $course->load(['lessons.files',  'lessons.assignments']);
         return view('admin.pages.courses.show', compact('course'));
     }
 
     public function edit(Course $course)
     {
         $categories = Category::all();
-        $gardes = Grade::all();
+        $grades = Grade::all();
         $sections = Section::all();
         $course->load('lessons.files'); // لجلب الدروس والملفات
-        return view('admin.pages.courses.update', compact('course', 'categories', 'gardes', 'sections'));
+        return view('admin.pages.courses.update', compact('course', 'categories', 'grades', 'sections'));
     }
 
     public function update(CourseRequest $request, Course $course)

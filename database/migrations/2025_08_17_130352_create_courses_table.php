@@ -18,9 +18,10 @@ return new class extends Migration
             $table->json('description');
             $table->decimal('price', 10, 2);
             $table->string('image');
+            $table->string('video_url');
             $table->foreignId('category_id')->constrained('categories')->cascadeOnDelete();
-            $table->foreignId('admin_id')->constrained('admins')->cascadeOnDelete();
             $table->unsignedBigInteger('views')->default(0);
+            $table->boolean('status')->default(true);
             $table->timestamps();
         });
     }

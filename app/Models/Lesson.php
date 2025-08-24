@@ -6,7 +6,13 @@ use Illuminate\Database\Eloquent\Model;
 
 class Lesson extends Model
 {
-    protected $fillable = ['course_id', 'video_url'];
+    protected $fillable = [
+        'course_id',
+        'video_url',
+        'title',
+        'image',
+        'status',
+    ];
 
     public function course()
     {
@@ -18,15 +24,37 @@ class Lesson extends Model
         return $this->hasMany(LessonFile::class);
     }
 
-    public function exams()
+    public function homeworks()
     {
-        return $this->hasMany(LessonExam::class);
+        return $this->hasMany(Homework::class, 'lesson_id');
     }
 
-    public function assignments()
+
+    public function questions()
     {
-        return $this->hasMany(LessonAssignment::class);
+        return $this->hasMany(Question::class);
     }
+
+    public function answers()
+    {
+        return $this->hasMany(Answer::class);
+    }
+
+    public function questionOptions()
+    {
+        return $this->hasMany(QuestionOption::class);
+    }
+
+    public function homeworkQuestions()
+    {
+        return $this->hasMany(HomeworkQuestion::class);
+    }
+
+    public function studentHomeworkAnswers()
+    {
+        return $this->hasMany(StudentHomeworkAnswer::class);
+    }
+
 
     public function comments()
     {
