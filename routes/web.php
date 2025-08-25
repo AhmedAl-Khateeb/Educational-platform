@@ -248,8 +248,14 @@ Route::group(
 
 
             Route::prefix('exams')->group(function () {
+                Route::get('/', [LessonExamController::class, 'index'])->name('exam.index');
                 Route::get('/create', [LessonExamController::class, 'create'])->name('exam.create');
                 Route::post('/store', [LessonExamController::class, 'store'])->name('exam.store');
+                Route::get('exam/{id}/show', [LessonExamController::class, 'show'])->name('exam.show');
+                Route::get('/{id}/edit', [LessonExamController::class, 'edit'])->name('exam.edit');
+                Route::put('/{exam}', [LessonExamController::class, 'update'])->name('exam.update');
+                Route::delete('exam/{id}', [LessonExamController::class, 'destroy'])->name('exam.delete');
+                Route::post('/{exam}/toggle-status', [LessonExamController::class, 'toggleStatus'])->name('exam.toggleStatus');
             });
 
             Route::prefix('assignments')->group(function () {

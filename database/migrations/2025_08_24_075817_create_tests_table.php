@@ -15,6 +15,10 @@ return new class extends Migration
             $table->id();
             $table->string('name');
             $table->foreignId('lesson_id')->constrained('lessons')->cascadeOnDelete();
+            $table->boolean('status')->default(1);
+            $table->integer('degree')->default(0);
+            $table->dateTime('start_time');
+            $table->dateTime('end_time');
             $table->timestamps();
         });
     }

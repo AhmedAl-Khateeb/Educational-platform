@@ -119,12 +119,12 @@
         </li>
 
         {{-- Exam --}}
-        {{-- <li class="menu-item @yield('exam_active')">
-            <a href="{{ route('exam.create') }}" class="menu-link">
+        <li class="menu-item @yield('exam_active')">
+            <a href="{{ route('exam.index') }}" class="menu-link">
                 <i class="fa-solid fa-list text-secondary me-2"></i> 
-                <div data-i18n="Analytics">{{ __('dashboard.Exam') }}</div>
+                <div data-i18n="Analytics">{{ __('dashboard.Exams') }}</div>
             </a>
-        </li> --}}
+        </li>
 
         {{-- Packages --}}
         <li class="menu-item @yield('packages_active')">

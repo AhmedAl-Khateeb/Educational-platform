@@ -28,4 +28,14 @@ class Homework extends Model
     {
         return $this->hasMany(StudentHomeworkAnswer::class);
     }
+
+    public function questions()
+    {
+        return $this->belongsToMany(
+            Question::class,
+            'homework_questions',
+            'homework_id',
+            'question_id'
+        )->withTimestamps();
+    }
 }

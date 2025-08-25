@@ -103,8 +103,9 @@
                             </tbody>
                         </table>
                     </div>
+                    {{ $homeworks->links() }}
+                    <a href="{{ route('admin.home.index') }}" class="btn btn-secondary mt-3">{{ __('dashboard.Back') }}</a>
                 </div>
-                {{ $homeworks->links() }}
             </div>
         </div>
     </div>

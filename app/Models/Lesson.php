@@ -60,4 +60,9 @@ class Lesson extends Model
     {
         return $this->hasMany(Comment::class);
     }
+
+    public function tests()
+    {
+        return $this->hasMany(Test::class, 'lesson_id');
+    }
 }

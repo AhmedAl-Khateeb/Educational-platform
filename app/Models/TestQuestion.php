@@ -12,8 +12,6 @@ class TestQuestion extends Model
         'test_id',
         'question_id',
         'status',
-        'start_time',
-        'end_time',
     ];
 
     public function test()

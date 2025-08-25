@@ -59,7 +59,7 @@ class CourseController extends Controller
 
     public function show(Course $course)
     {
-        $course->load(['lessons.files',  'lessons.assignments']);
+        $course->load(['lessons.files',  'lessons.homeworks', 'lessons.tests']);
         return view('admin.pages.courses.show', compact('course'));
     }
 

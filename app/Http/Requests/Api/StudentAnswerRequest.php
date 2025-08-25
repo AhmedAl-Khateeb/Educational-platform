@@ -6,25 +6,31 @@ use Illuminate\Foundation\Http\FormRequest;
 
 class StudentAnswerRequest extends FormRequest
 {
-    /**
-     * Determine if the user is authorized to make this request.
-     */
     public function authorize(): bool
     {
         return true;
     }
 
-    /**
-     * Get the validation rules that apply to the request.
-     *
-     * @return array<string, \Illuminate\Contracts\Validation\ValidationRule|array<mixed>|string>
-     */
     public function rules(): array
     {
         return [
-            'question_id' => 'required|exists:questions,id',
-            'option_id' => 'nullable|exists:question_options,id',
-            'answer' => 'nullable|string'
+            'answers' => 'required|array',
+            'answers.*.question_id' => 'required|exists:questions,id',
+            'answers.*.format' => 'required|string|in:MCQ,TEXT,TRUE_FALSE,MATCHING',
+            'answers.*.answers' => 'required|array',
+
+            // MCQ
+            'answers.*.answers.*.selected_option' => 'nullable|exists:question_options,id',
+
+            // TEXT
+            'answers.*.answers.*.text' => 'nullable|string',
+
+            // TRUE_FALSE
+            'answers.*.answers.*.value' => 'nullable|boolean',
+
+            // MATCHING
+            'answers.*.answers.*.option_number' => 'nullable|integer',
+            'answers.*.answers.*.selected_real_id' => 'nullable|exists:question_options,id',
         ];
     }
 }

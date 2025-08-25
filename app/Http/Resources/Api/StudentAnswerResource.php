@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources\Api;
 
+use App\Enums\FormatQuestionEnum;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 class StudentAnswerResource extends JsonResource
@@ -13,11 +14,13 @@ class StudentAnswerResource extends JsonResource
             'question' => [
                 'id' => $this->question->id,
                 'text' => $this->question->question,
-                'type' => $this->question->type,
-                'answer' => [
-                    'option_id' => $this->option_id,
-                    'answer_text' => $this->answer,
-                ],
+                'type' => FormatQuestionEnum::getLabel($this->question->format),
+                'answers' => $this->answers->map(function ($ans) {
+                    return [
+                        'option_id' => $ans->option_id,
+                        'answer_text' => $ans->answer,
+                    ];
+                }),
             ],
         ];
     }

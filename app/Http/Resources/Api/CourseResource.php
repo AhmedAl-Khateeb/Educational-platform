@@ -56,14 +56,16 @@ class CourseResource extends JsonResource
                             'status' => $homework->status,
                         ];
                     }),
-                    // 'exams' => $lesson->exams->map(function ($exam) {
-                    //     return [
-                    //         'id' => $exam->id,
-                    //         'title' => $exam->title,
-                    //         'file' => $exam->file_path,
-                    //     ];
-                    // }),
-
+                    'tests' => $lesson->tests->map(function ($exam) {
+                        return [
+                            'id' => $exam->id,
+                            'name' => $exam->name,
+                            'degree' => $exam->degree,
+                            'start_time' => $exam->start_time,
+                            'end_time' => $exam->end_time,
+                            'status' => $exam->status,
+                        ];
+                    }),
                 ];
             }),
         ];

@@ -15,8 +15,6 @@ return new class extends Migration
             $table->id();
             $table->foreignId('test_id')->constrained('tests')->cascadeOnDelete();
             $table->foreignId('question_id')->constrained('questions')->cascadeOnDelete();
-            $table->dateTime('start_time');
-            $table->dateTime('end_time');
             $table->boolean('status')->default(true);
             $table->timestamps();
         });

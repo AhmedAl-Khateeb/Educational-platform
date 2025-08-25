@@ -17,10 +17,11 @@ class StudentAnswerController extends Controller
         $this->studentAnswerService = $service;
     }
 
-    public function submitAnswer(StudentAnswerRequest $request, $id)
+
+    public function submitAnswer(StudentAnswerRequest $request, $testId)
     {
         $data = $request->validated();
-        return $this->studentAnswerService->submitAnswer($data, $id);
+        return $this->studentAnswerService->submitAnswers($data['answers'], $testId);
     }
 
     public function studentAnswers(Request $request)
@@ -28,6 +29,6 @@ class StudentAnswerController extends Controller
         $userId = $request->user()->id;
         $answers = $this->studentAnswerService->studentAnswers($userId);
 
-        return StudentAnswerResource::collection($answers);
+        return response()->json(['data' => $answers]);
     }
 }

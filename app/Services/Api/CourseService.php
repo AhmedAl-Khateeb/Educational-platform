@@ -38,6 +38,7 @@ class CourseService
             ->with([
                 'lessons.files',
                 'lessons.homeworks',
+                'lessons.tests',
                 'admin',
                 'category',
                 'comments',

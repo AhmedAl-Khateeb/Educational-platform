@@ -149,14 +149,111 @@
                             @else
                                 <p class="text-muted">{{ __('dashboard.No Files Found') }}</p>
                             @endif
+
+                            <hr class="text-black">
+
+                            {{-- واجب الدرس  --}}
+                            @if ($lesson->homeworks->count())
+                                <h6 class="mt-3 text-center">{{ __('dashboard.Lesson Homeworks') }}</h6>
+                                <div class="table-responsive">
+                                    <table class="table table-bordered text-center">
+                                        <thead class="table-light">
+                                            <tr>
+                                                <th>#</th>
+                                                <th>{{ __('dashboard.Homework Title') }}</th>
+                                                <th>{{ __('dashboard.Status') }}</th>
+                                                <th>{{ __('dashboard.Action') }}</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach ($lesson->homeworks as $hwIndex => $homework)
+                                                <tr>
+                                                    <td>{{ $hwIndex + 1 }}</td>
+                                                    <td>{{ $homework->name ?? '-' }}</td>
+                                                    <td>
+                                                        <span
+                                                            class="badge bg-{{ $homework->status ? 'success' : 'danger' }}">
+                                                            {{ $homework->status ? __('dashboard.Active') : __('dashboard.Inactive') }}
+                                                        </span>
+                                                    </td>
+                                                    <td>
+                                                        <form action="{{ route('homework.toggleStatus', $homework->id) }}"
+                                                            method="POST" class="d-inline">
+                                                            @csrf
+                                                            <button type="submit"
+                                                                class="btn btn-sm {{ $homework->status ? 'btn-warning' : 'btn-success' }}">
+                                                                {{ $homework->status ? __('dashboard.Deactivate') : __('dashboard.Activate') }}
+                                                            </button>
+                                                        </form>
+                                                    </td>
+                                                </tr>
+                                            @endforeach
+                                        </tbody>
+                                    </table>
+                                </div>
+                            @else
+                                <p class="text-muted text-center text-black">{{ __('dashboard.No Homeworks Found') }}</p>
+                            @endif
+
+
+                            <hr class="text-black">
+
+                            {{-- امتحانات الدرس --}}
+                            @if ($lesson->tests->count())
+                                <h6 class="mt-3 text-center">{{ __('dashboard.Lesson Exams') }}</h6>
+                                <div class="table-responsive">
+                                    <table class="table table-bordered text-center">
+                                        <thead class="table-light">
+                                            <tr>
+                                                <th>#</th>
+                                                <th>{{ __('dashboard.Exam Name') }}</th>
+                                                <th>{{ __('dashboard.Degree') }}</th>
+                                                <th>{{ __('dashboard.Start Time') }}</th>
+                                                <th>{{ __('dashboard.End Time') }}</th>
+                                                <th>{{ __('dashboard.Status') }}</th>
+                                                <th>{{ __('dashboard.Action') }}</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach ($lesson->tests as $examIndex => $exam)
+                                                <tr>
+                                                    <td>{{ $examIndex + 1 }}</td>
+                                                    <td>{{ $exam->name }}</td>
+                                                    <td>{{ $exam->degree ?? '-' }}</td>
+                                                    <td>{{ $exam->start_time ?? '-' }}</td>
+                                                    <td>{{ $exam->end_time ?? '-' }}</td>
+                                                    <td>
+                                                        <span class="badge bg-{{ $exam->status ? 'success' : 'danger' }}">
+                                                            {{ $exam->status ? __('dashboard.Active') : __('dashboard.Inactive') }}
+                                                        </span>
+                                                    </td>
+                                                    <td>
+                                                        <form action="{{ route('exam.toggleStatus', $exam->id) }}"
+                                                            method="POST" class="d-inline">
+                                                            @csrf
+                                                            <button type="submit"
+                                                                class="btn btn-sm {{ $exam->status ? 'btn-warning' : 'btn-success' }}">
+                                                                {{ $exam->status ? __('dashboard.Deactivate') : __('dashboard.Activate') }}
+                                                            </button>
+                                                        </form>
+                                                    </td>
+                                                </tr>
+                                            @endforeach
+                                        </tbody>
+                                    </table>
+                                </div>
+                            @else
+                                <p class="text-muted text-center">{{ __('dashboard.No Exams Found') }}</p>
+                            @endif
+
+
+
                         </div>
                     @empty
                         <p class="text-center text-muted">{{ __('dashboard.No Lessons Found') }}</p>
                     @endforelse
                 </div>
             </div>
-
-
 
             <div class="d-flex gap-2 mt-3">
                 <a href="{{ route('course.index') }}" class="btn btn-secondary">{{ __('dashboard.Back') }}</a>

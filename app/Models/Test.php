@@ -11,6 +11,10 @@ class Test extends Model
     protected $fillable = [
         'name',
         'lesson_id',
+        'status',
+        'degree',
+        'start_time',
+        'end_time',
     ];
 
     public function tests()

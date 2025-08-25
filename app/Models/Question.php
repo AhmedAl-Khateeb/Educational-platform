@@ -24,6 +24,12 @@ class Question extends Model
         return $this->belongsTo(Lesson::class);
     }
 
+    public function options()
+    {
+        return $this->hasMany(QuestionOption::class);
+    }
+
+
     // Model Question
     public function studentAnswer()
     {
