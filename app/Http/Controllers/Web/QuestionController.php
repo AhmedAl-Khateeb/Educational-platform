@@ -21,13 +21,17 @@ class QuestionController extends Controller
     public function create()
     {
         $lessons = Lesson::with('course')->get();
-        return view('admin.pages.questions.create', compact('lessons'));
+        $question = null;
+        return view('admin.pages.questions.create', compact('lessons', 'question'));
     }
 
     public function store(QuestionRequest $request)
     {
-        $this->questionService->store($request->validated());
-        return redirect()->route('question.index')->with('Add', __('dashboard.Question created successfully.'));
+        $data = $request->validated();
+        $data += $request->only(['options', 'pairs', 'answer', 'answer_text']);
+        $this->questionService->store($data);
+        return redirect()->route('question.index')
+            ->with('Add', __('dashboard.Question created successfully.'));
     }
 
     public function edit(Question $question)
@@ -38,9 +42,11 @@ class QuestionController extends Controller
 
     public function update(QuestionRequest $request, Question $question)
     {
-        // return 'ggggg';
-        $this->questionService->update($question, $request->validated());
-        return redirect()->route('question.index')->with('edit', __('dashboard.Question updated successfully.'));
+        $data = $request->validated();
+        $data += $request->only(['options', 'pairs', 'answer', 'answer_text']);
+        $this->questionService->update($question, $data);
+        return redirect()->route('question.index')
+            ->with('edit', __('dashboard.Question updated successfully.'));
     }
 
     public function destroy($id)
@@ -54,7 +60,6 @@ class QuestionController extends Controller
     {
         $question->status = !$question->status;
         $question->save();
-
         return back()->with('edit', 'Status updated successfully');
     }
 
@@ -62,7 +67,6 @@ class QuestionController extends Controller
     {
         $question->bank = !$question->bank;
         $question->save();
-
         return back()->with('edit', 'Bank status updated successfully');
     }
 }

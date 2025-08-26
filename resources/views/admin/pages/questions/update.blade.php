@@ -1,4 +1,4 @@
- @extends('admin.layouts.app')
+@extends('admin.layouts.app')
 
 @section('questions_active', 'active')
 
@@ -31,20 +31,6 @@
                                 </select>
                             </div>
 
-                            {{-- Lesson --}}
-                            <div class="mb-3">
-                                <label>{{ __('dashboard.Lesson') }}</label>
-                                <select name="lesson_id" class="form-control" required>
-                                    <option value="">-- {{ __('dashboard.Select Lesson') }} --</option>
-                                    @foreach ($lessons as $lesson)
-                                        <option value="{{ $lesson->id }}"
-                                            {{ old('lesson_id', $question->lesson_id) == $lesson->id ? 'selected' : '' }}>
-                                            {{ $lesson->title }} (Course: {{ $lesson->course->name }})
-                                        </option>
-                                    @endforeach
-                                </select>
-                            </div>
-
                             {{-- Question Text --}}
                             <div class="mb-3">
                                 <label>{{ __('dashboard.Question') }}</label>
@@ -70,20 +56,20 @@
                                 $mcqOptions = old(
                                     'options',
                                     $question->answers
-                                        ->map(
-                                            fn($a) => [
-                                                'text' => $a->answer,
-                                                'is_correct' => $a->is_correct,
-                                            ],
-                                        )
+                                        ->map(fn($a) => [
+                                            'text' => $a->answer,
+                                            'is_correct' => $a->is_correct,
+                                        ])
                                         ->toArray(),
                                 );
 
                                 $firstAnswer = $question->answers->first();
-                                $pairs = old(
-                                    'pairs',
-                                    $question->answers->map(fn($a) => json_decode($a->answer, true))->toArray(),
-                                );
+
+                                // تصحيح عرض الـ Matching pairs
+                                $pairs = old('pairs', $question->answers->map(fn($a) => [
+                                    'left' => $a->answer,
+                                    'right' => $a->options,
+                                ])->toArray());
                             @endphp
 
                             {{-- MCQ --}}
@@ -162,7 +148,7 @@
             </div>
         </div>
     </div>
- @endsection
+@endsection
 
 <script>
     document.addEventListener("DOMContentLoaded", function() {
@@ -176,12 +162,11 @@
 
         function toggleWrappers() {
             Object.values(wrappers).forEach(el => el.style.display = 'none');
-            const val = formatSelect.value; // لا تستخدم parseInt
+            const val = formatSelect.value;
             if (val == '{{ \App\Enums\FormatQuestionEnum::MCQ }}') wrappers.mcq.style.display = 'block';
             if (val == '{{ \App\Enums\FormatQuestionEnum::TRUE_FALSE }}') wrappers.tf.style.display = 'block';
             if (val == '{{ \App\Enums\FormatQuestionEnum::TEXT }}') wrappers.text.style.display = 'block';
             if (val == '{{ \App\Enums\FormatQuestionEnum::MATCHING }}') wrappers.match.style.display = 'block';
-
         }
 
         formatSelect.addEventListener('change', toggleWrappers);
@@ -214,4 +199,4 @@
             container.appendChild(div);
         });
     });
-</script> 
+</script>

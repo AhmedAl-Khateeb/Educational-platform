@@ -27,7 +27,7 @@ class DatabaseSeeder extends Seeder
             LessonFileSeeder::class,
             CommentSeeder::class,
             QuestionSeeder::class,
-            QuestionOptionSeeder::class,
+            // QuestionOptionSeeder::class,
             AnswerSeeder::class,
             HomeworkSeeder::class,
             HomeworkQuestionSeeder::class,

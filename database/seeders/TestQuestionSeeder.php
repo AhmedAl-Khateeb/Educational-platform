@@ -20,8 +20,6 @@ class TestQuestionSeeder extends Seeder
             TestQuestion::create([
                 'test_id' => $testIds[array_rand($testIds)],
                 'question_id' => $questionIds[array_rand($questionIds)],
-                'start_time' => now()->addMinutes(rand(0, 60)),
-                'end_time' => now()->addMinutes(rand(61, 120)),
                 'status' => rand(0, 1),
             ]);
         }

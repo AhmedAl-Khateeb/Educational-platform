@@ -36,7 +36,6 @@ class StudentRequest extends FormRequest
             'governorate_id' => ValidationRuleHelper::foreignKeyRules([
                 'required' => !$inUpdate ? 'sometimes' : 'required',
             ]),
-            'class' => 'required|in:' . implode(',', array_keys(\App\Enums\ClassEnum::labels())),
         ];
     }
 }

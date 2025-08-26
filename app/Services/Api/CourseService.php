@@ -18,11 +18,12 @@ class CourseService
             'grade',
             'section',
             'lessons.files',
-            'lessons.assignments',
+            'lessons.homeworks',
+            'lessons.tests',
             'subscriptions' => function ($q) {
                 $q->where('user_id', auth('sanctum')->id());
             },
-        ])->latest()->paginate(10);
+        ])->where('status', true)->latest()->paginate(10);
 
         $courses->getCollection()->each(function ($course) {
             $course->increment('views');
@@ -54,14 +55,14 @@ class CourseService
                 ->where(function ($q) use ($id) {
                     $q->where('course_id', $id)
                         ->orWhereNull('course_id');
-                })
+                })->where('status', true)
                 ->first();
 
-            if (!$subscription) {
-                throw new \Illuminate\Auth\Access\AuthorizationException(
-                    'You must have an active subscription to access this course.'
-                );
-            }
+            // if (!$subscription) {
+            //     throw new \Illuminate\Auth\Access\AuthorizationException(
+            //         'You must have an active subscription to access this course.'
+            //     );
+            // }
         }
 
         return $course;

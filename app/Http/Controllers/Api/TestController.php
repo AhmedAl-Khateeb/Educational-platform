@@ -7,25 +7,24 @@ use App\Http\Requests\Api\StudentTestAnswerRequest;
 use App\Http\Resources\Api\StudentTestAnswerResource;
 use App\Http\Resources\Api\TestQuestionResource;
 use App\Models\StudentTestAnswer;
+use App\Models\Test;
 use App\Models\TestQuestion;
+use App\Services\Api\TestService;
 use Illuminate\Support\Facades\Auth;
 
 class TestController extends Controller
 {
-    public function submitAnswer(StudentTestAnswerRequest $request, $testQuestionId)
-    {
-        $testQuestion = TestQuestion::findOrFail($testQuestionId);
-        $data = $request->validated();
-        $data['test_question_id'] = $testQuestionId;
-        $data['user_id'] = auth()->id();
-        $data['question_id'] = $testQuestion->question_id;
-        $answer = StudentTestAnswer::updateOrCreate(
-            ['test_question_id' => $testQuestionId, 'user_id' => auth()->id()],
-            $data
-        );
 
-        return new StudentTestAnswerResource($answer);
+    public function __construct(private readonly TestService $testService) {}
+
+
+    public function submitTestAnswers(StudentTestAnswerRequest $request, $testId)
+    {
+        $data = $request->validated();
+        return $this->testService->submitTestAnswers($data['answers'], $testId);
     }
+
+
 
     // عرض إجابات الطالب مع الدرجة
     public function studentAnswers($testId)
@@ -43,20 +42,20 @@ class TestController extends Controller
     }
 
 
-    public function testQuestions($testId)
+    public function testQuestions($id)
     {
-        $questions = TestQuestion::with('question', 'studentAnswers')
-            ->where('test_id', $testId)
-            ->get();
+        $exam = Test::with(['tests.question.answers'])
+            ->where('status', 1)
+            ->findOrFail($id);
 
-        return TestQuestionResource::collection($questions);
+        return new TestQuestionResource($exam);
     }
+
 
     public function singleQuestion($testQuestionId)
     {
         $question = TestQuestion::with('question', 'studentAnswers')
             ->findOrFail($testQuestionId);
-
         return new TestQuestionResource($question);
     }
 }

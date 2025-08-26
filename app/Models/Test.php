@@ -15,6 +15,12 @@ class Test extends Model
         'degree',
         'start_time',
         'end_time',
+        'description'
+    ];
+
+    protected $casts = [
+        'start_time' => 'datetime',
+        'end_time' => 'datetime',
     ];
 
     public function tests()
@@ -25,5 +31,15 @@ class Test extends Model
     public function lesson()
     {
         return $this->belongsTo(Lesson::class);
+    }
+
+    public function questions()
+    {
+        return $this->belongsToMany(
+            Question::class,
+            'test_questions',
+            'test_id',
+            'question_id'
+        )->with('answers'); // لجلب الإجابات المرتبطة بكل سؤال
     }
 }

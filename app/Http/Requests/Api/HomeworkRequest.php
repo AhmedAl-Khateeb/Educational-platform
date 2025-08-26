@@ -17,6 +17,7 @@ class HomeworkRequest extends FormRequest
             'lesson_id' => 'required|exists:lessons,id',
             'name' => 'required|string',
             'degree' => 'required|integer',
+            'dateline' => 'required|date_format:Y-m-d\TH:i',
         ];
     }
 }

@@ -12,6 +12,7 @@ class Answer extends Model
         'question_id',
         'answer',
         'is_correct',
+        'options',
     ];
 
     public function question()

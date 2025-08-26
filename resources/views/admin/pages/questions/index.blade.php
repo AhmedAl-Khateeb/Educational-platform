@@ -163,6 +163,5 @@
         </div>
 
 
-        {{ $questions->links() }}
         </div>
     @endsection

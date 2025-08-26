@@ -16,7 +16,7 @@ return new class extends Migration
             $table->foreignId('test_question_id')->constrained('test_questions')->cascadeOnDelete();
             $table->foreignId('user_id')->constrained('users')->cascadeOnDelete();
             $table->foreignId('question_id')->constrained('questions')->cascadeOnDelete();
-            $table->foreignId('option_id')->nullable()->constrained('question_options')->cascadeOnDelete();
+            // $table->foreignId('option_id')->nullable()->constrained('question_options')->cascadeOnDelete();
             $table->text('answer')->nullable();
             $table->timestamps();
         });

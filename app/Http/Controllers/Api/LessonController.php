@@ -15,13 +15,13 @@ class LessonController extends Controller
 
     public function filePDF()
     {
-        $files = LessonFile::with('lesson')->latest()->get();
+        $files = LessonFile::with('lesson')->where('status', true)->latest()->get();
         return $this->successResponse(LessonFileResource::collection($files));
     }
 
     public function videos()
     {
-        $lessons = Lesson::whereNotNull('video_url')->latest()->get();
-        return LessoneResource::collection($lessons);
+        $lessons = Lesson::whereNotNull('video_url')->where('status', true)->latest()->get();
+        return $this->successResponse(LessoneResource::collection($lessons));
     }
 }

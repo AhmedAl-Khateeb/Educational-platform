@@ -19,7 +19,6 @@ return new class extends Migration
             $table->tinyInteger('format')->default(FormatQuestionEnum::MCQ);
             $table->boolean('status')->default(true);
             $table->boolean('bank')->default(false);
-            $table->foreignId('lesson_id')->nullable()->constrained()->cascadeOnDelete();
             $table->timestamps();
         });
     }

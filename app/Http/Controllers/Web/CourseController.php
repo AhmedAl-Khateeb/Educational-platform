@@ -102,4 +102,15 @@ class CourseController extends Controller
 
         return redirect()->route('course.index')->with('edit', 'تم تحديث الاشتراك  بنجاح');
     }
+
+
+    public function toggleStatus($id)
+    {
+        $course = Course::findOrFail($id);
+        $course->status = !$course->status;
+        $course->save();
+
+        $message = $course->status ? 'تم تفعيل الكورس بنجاح' : 'تم إلغاء تفعيل الكورس بنجاح';
+        return redirect()->back()->with('edit', $message);
+    }
 }

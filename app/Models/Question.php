@@ -11,23 +11,14 @@ class Question extends Model
         'format',
         'status',
         'bank',
-        'lesson_id',
     ];
+
 
     public function answers()
     {
         return $this->hasMany(Answer::class);
     }
 
-    public function lesson()
-    {
-        return $this->belongsTo(Lesson::class);
-    }
-
-    public function options()
-    {
-        return $this->hasMany(QuestionOption::class);
-    }
 
 
     // Model Question

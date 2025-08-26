@@ -12,7 +12,11 @@ class Homework extends Model
         'name',
         'status',
         'degree',
+        'dateline',
+        'description',
     ];
+
+    protected $dates = ['dateline'];
 
     public function lesson()
     {

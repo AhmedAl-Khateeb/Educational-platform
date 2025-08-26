@@ -170,6 +170,7 @@ Route::group(
                 Route::get('course/{course}/edit', [CourseController::class, 'edit'])->name('course.edit');
                 Route::put('course/{course}', [CourseController::class, 'update'])->name('course.update');
                 Route::delete('course/{course}', [CourseController::class, 'destroy'])->name('course.destroy');
+                Route::post('course/{course}/toggle-status', [CourseController::class, 'toggleStatus'])->name('course.toggleStatus');
 
                 Route::get('course/subscription/{subscription}/approve', [CourseController::class, 'approveSubscription'])->name('course.subscription.approve');
             });
@@ -258,10 +259,10 @@ Route::group(
                 Route::post('/{exam}/toggle-status', [LessonExamController::class, 'toggleStatus'])->name('exam.toggleStatus');
             });
 
-            Route::prefix('assignments')->group(function () {
-                Route::get('/lessons/{lesson}/assignments/create', [LessonAssignmentController::class, 'create'])->name('assignment.create');
-                Route::post('/lessons/{lesson}/assignments', [LessonAssignmentController::class, 'store'])->name('assignment.store');
-            });
+            // Route::prefix('assignments')->group(function () {
+            //     Route::get('/lessons/{lesson}/assignments/create', [LessonAssignmentController::class, 'create'])->name('assignment.create');
+            //     Route::post('/lessons/{lesson}/assignments', [LessonAssignmentController::class, 'store'])->name('assignment.store');
+            // });
 
             Route::prefix('admins')->group(function () {
                 Route::get('profile', [AdminProfileController::class, 'profile'])->name('admin.profile');

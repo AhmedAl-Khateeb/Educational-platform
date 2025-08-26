@@ -8,7 +8,7 @@ class HomeworkService
 {
     public function index()
     {
-        return Homework::with('questions')->paginate(10);
+        return Homework::with('questions.answers')->where('status', true)->paginate(10);
     }
 
     public function store(array $data)
@@ -18,7 +18,7 @@ class HomeworkService
 
     public function show($id)
     {
-        return Homework::with('questions')->findOrFail($id);
+        return Homework::with('questions.answers')->where('status', true)->findOrFail($id);
     }
 
     public function update(array $data, $id)

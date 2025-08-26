@@ -4,28 +4,29 @@ namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
 use App\Models\Homework;
+use Illuminate\Support\Facades\DB;
+use Carbon\Carbon;
 
 class HomeworkSeeder extends Seeder
 {
+    public static int $count = 25;
+
     public function run(): void
     {
-        Homework::insert([
-            [
-                'lesson_id' => 1,
-                'name' => 'Homework 1',
-                'status' => true,
-                'degree' => 20,
-                'created_at' => now(),
-                'updated_at' => now(),
-            ],
-            [
-                'lesson_id' => 2,
-                'name' => 'Homework 2',
-                'status' => true,
-                'degree' => 25,
-                'created_at' => now(),
-                'updated_at' => now(),
-            ],
-        ]);
+        $homeworks = [];
+
+        for ($i = 1; $i <= self::$count; $i++) {
+            $homeworks[] = [
+                'lesson_id'   => rand(1, LessonSeeder::$count),
+                'name'        => "Homework $i",
+                'status'      => true,
+                'degree'      => rand(5, 30),
+                'dateline'    => Carbon::now()->addDays(rand(1, 30)),
+                'created_at'  => now(),
+                'updated_at'  => now(),
+            ];
+        }
+
+        DB::table('homeworks')->insert($homeworks);
     }
 }

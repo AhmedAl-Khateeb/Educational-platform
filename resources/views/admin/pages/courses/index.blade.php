@@ -92,6 +92,7 @@
                                     <th> {{ __('dashboard.Lessons Count') }}</th>
                                     <th>{{ __('dashboard.Grade') }}</th>
                                     <th>{{ __('dashboard.Sections') }}</th>
+                                    <th>{{ __('dashboard.Status') }}</th>
                                     <th>{{ __('dashboard.Action') }}</th>
                                 </tr>
                             </thead>
@@ -105,6 +106,16 @@
                                         <td>{{ $course->lessons->count() }}</td>
                                         <td>{{ $course->grade->name ?? '' }}</td>
                                         <td>{{ $course->section->name ?? '' }}</td>
+                                        <td>
+                                            <form action="{{ route('course.toggleStatus', $course->id) }}" method="POST"
+                                                class="d-inline-block">
+                                                @csrf
+                                                <button type="submit"
+                                                    class="btn btn-sm {{ $course->status ? 'btn-warning' : 'btn-success' }}">
+                                                    {{ $course->status ? __('dashboard.Deactivate') : __('dashboard.Activate') }}
+                                                </button>
+                                            </form>
+                                        </td>
                                         <td>
                                             <a href="{{ route('course.show', $course->id) }}"
                                                 class="btn btn-info btn-sm">عرض</a>
@@ -124,7 +135,8 @@
 
                         {{ $courses->links() }}
                     </div>
-                    <a href="{{ route('admin.home.index') }}" class="btn btn-secondary mt-3">{{ __('dashboard.Back') }}</a>
+                    <a href="{{ route('admin.home.index') }}"
+                        class="btn btn-secondary mt-3">{{ __('dashboard.Back') }}</a>
 
                 </div>
             </div>

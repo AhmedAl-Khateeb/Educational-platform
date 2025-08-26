@@ -63,7 +63,7 @@ class CourseResource extends JsonResource
                             'degree' => $exam->degree,
                             'start_time' => $exam->start_time,
                             'end_time' => $exam->end_time,
-                            'status' => $exam->status,
+                            'status' => (int)$exam->status,
                         ];
                     }),
                 ];

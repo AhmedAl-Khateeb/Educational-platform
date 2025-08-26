@@ -7,23 +7,17 @@ use Illuminate\Database\Seeder;
 
 class LessonFileSeeder extends Seeder
 {
-    /**
-     * Run the database seeds.
-     */
+    public static int $count = 15;
+
     public function run(): void
     {
-        LessonFile::create([
-            'title' => 'Notes',
-            'status' => true,
-            'lesson_id' => 1,
-            'file_path' => 'files/lesson1-notes.pdf',
-        ]);
-
-        LessonFile::create([
-            'lesson_id' => 2,
-            'title' => 'Assignment',
-            'status' => true,
-            'file_path' => 'files/lesson2-assignment.docx',
-        ]);
+        for ($i = 0; $i < self::$count; $i++) {
+            LessonFile::create([
+                'title' => 'Notes',
+                'status' => true,
+                'lesson_id' => rand(1, LessonSeeder::$count),
+                'file_path' => 'files/lesson1-notes.pdf',
+            ]);
+        }
     }
 }

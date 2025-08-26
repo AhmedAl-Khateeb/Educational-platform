@@ -103,7 +103,10 @@
                             </tbody>
                         </table>
                     </div>
-                    {{ $homeworks->links() }}
+                    {{-- {{ $homeworks->links() }} --}}
+                     <div class="d-flex justify-content-center mt-3">
+                                {{ $homeworks->links('pagination::bootstrap-4') }}
+                            </div>
                     <a href="{{ route('admin.home.index') }}" class="btn btn-secondary mt-3">{{ __('dashboard.Back') }}</a>
                 </div>
             </div>

@@ -14,32 +14,34 @@ class QuestionRequest extends FormRequest
 
     public function rules(): array
     {
-        return [
-            'lesson_id'   => 'required|exists:lessons,id',
-            'question'    => 'required|string',
-            'format' => 'required|string|in:' . implode(',', [
-                FormatQuestionEnum::MCQ,
-                FormatQuestionEnum::TRUE_FALSE,
-                FormatQuestionEnum::TEXT,
-                FormatQuestionEnum::MATCHING,
-            ]),
-
-
-            // MCQ
-            'options'            => 'required_if:format,' . FormatQuestionEnum::MCQ . '|array',
-            'options.*.text'     => 'required_if:format,' . FormatQuestionEnum::MCQ . '|string|max:255',
-            'options.*.is_correct' => 'nullable|boolean',
-
-            // True/False
-            'answer' => 'required_if:format,' . FormatQuestionEnum::TRUE_FALSE . '|in:True,False',
-
-            // Text
-            'answer_text' => 'required_if:format,' . FormatQuestionEnum::TEXT . '|string',
-
-            // Matching
-            'pairs'         => 'required_if:format,' . FormatQuestionEnum::MATCHING . '|array',
-            'pairs.*.left'  => 'required_if:format,' . FormatQuestionEnum::MATCHING . '|string|max:255',
-            'pairs.*.right' => 'required_if:format,' . FormatQuestionEnum::MATCHING . '|string|max:255',
+        $rules = [
+            'question'  => 'required|string',
+            'format'    => 'required|in:' . implode(',', FormatQuestionEnum::getAvailable()),
+            'bank'      => 'nullable|in:0,1',
         ];
+
+        switch ((int) $this->input('format')) {
+            case FormatQuestionEnum::MCQ:
+                $rules['options'] = 'required|array|min:2';
+                $rules['options.*.text'] = 'required|string';
+                $rules['options.*.is_correct'] = 'required|in:0,1';
+                break;
+
+            case FormatQuestionEnum::TRUE_FALSE:
+                $rules['answer'] = 'required|in:0,1';
+                break;
+
+            case FormatQuestionEnum::TEXT:
+                $rules['answer_text'] = 'required|string';
+                break;
+
+            case FormatQuestionEnum::MATCHING:
+                $rules['pairs'] = 'required|array|min:1';
+                $rules['pairs.*.left'] = 'required|string';
+                $rules['pairs.*.right'] = 'required|string';
+                break;
+        }
+
+        return $rules;
     }
 }

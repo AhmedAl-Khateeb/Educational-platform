@@ -16,6 +16,8 @@ return new class extends Migration
             $table->foreignId('question_id')->constrained('questions')->cascadeOnDelete();
             $table->text('answer');
             $table->boolean('is_correct')->default(true);
+            // فى حالة التوصيل يكون requierd
+            $table->text('options')->nullable();
             $table->timestamps();
         });
     }

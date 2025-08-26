@@ -4,7 +4,6 @@ namespace App\Services\Web;
 
 use App\Enums\FormatQuestionEnum;
 use App\Models\Question;
-use App\Models\Answer;
 
 class QuestionService
 {
@@ -15,58 +14,51 @@ class QuestionService
 
     public function store(array $data): Question
     {
-        $questionData = collect($data)->only(['lesson_id', 'question', 'format', 'bank'])->toArray();
-
+        $questionData = collect($data)->only(['question', 'format', 'bank'])->toArray();
         $question = Question::create($questionData);
-
         $this->syncAnswers($question, $data);
-
         return $question;
     }
 
-
     public function update(Question $question, array $data): Question
     {
-        $questionData = collect($data)->only(['lesson_id', 'question', 'format', 'bank'])->toArray();
-
+        $questionData = collect($data)->only(['question', 'format', 'bank'])->toArray();
         $question->update($questionData);
-
         $this->syncAnswers($question, $data);
-
         return $question;
     }
 
     private function syncAnswers(Question $question, array $data): void
     {
-        // امسح القديم
         $question->answers()->delete();
 
         switch ($data['format']) {
             case FormatQuestionEnum::MCQ:
                 if (!empty($data['options'])) {
-                    foreach ($data['options'] as $option) {
+                    foreach ($data['options'] as $i => $opt) {
                         $question->answers()->create([
-                            'answer'     => $option['text'] ?? '',
-                            'is_correct' => !empty($option['is_correct']) ? 1 : 0,
+                            'answer'     => is_array($opt) ? ($opt['text'] ?? '') : $opt, // يدعم مصفوفة أو نص مباشر
+                            'is_correct' => in_array($i, $data['correct'] ?? []) ? 1 : 0, // تحقق من الـ checkbox
+                            'options'    => null,
                         ]);
                     }
                 }
                 break;
 
+
             case FormatQuestionEnum::TRUE_FALSE:
-                $correct = $data['answer'] ?? 'False';
-                foreach (['True', 'False'] as $val) {
-                    $question->answers()->create([
-                        'answer'     => $val,
-                        'is_correct' => $val === $correct ? 1 : 0,
-                    ]);
-                }
+                $question->answers()->create([
+                    'answer'     => $data['answer'] ?? 0,
+                    'is_correct' => 1,
+                    'options'    => null,
+                ]);
                 break;
 
             case FormatQuestionEnum::TEXT:
                 $question->answers()->create([
-                    'answer'     => $data['answer_text'] ?? '',
+                    'answer'     => $data['answer'] ?? '',
                     'is_correct' => 1,
+                    'options'    => null,
                 ]);
                 break;
 
@@ -74,18 +66,15 @@ class QuestionService
                 if (!empty($data['pairs'])) {
                     foreach ($data['pairs'] as $pair) {
                         $question->answers()->create([
-                            'answer'     => json_encode([
-                                'left'  => $pair['left'] ?? '',
-                                'right' => $pair['right'] ?? ''
-                            ]),
+                            'answer'     => $pair['left'] ?? '',
                             'is_correct' => 1,
+                            'options'    => $pair['right'] ?? '',
                         ]);
                     }
                 }
                 break;
         }
     }
-
 
 
     public function delete(Question $question)

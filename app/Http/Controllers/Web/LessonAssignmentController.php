@@ -3,7 +3,9 @@
 namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
+use App\Models\Lesson;
 use App\Models\LessonAssignment;
+use App\Models\Question;
 use Illuminate\Http\Request;
 
 class LessonAssignmentController extends Controller

@@ -21,6 +21,11 @@
                                 <input type="text" name="name" class="form-control" required>
                             </div>
 
+                            <div class="mb-3">
+                                <label class="form-label">{{ __('dashboard.Description') }}</label>
+                                <textarea name="description" class="form-control" placeholder="{{ __('dashboard.Optional') }}"></textarea>
+                            </div>
+
                             <!-- اختيار الدرس -->
                             <div class="mb-3">
                                 <label class="form-label">{{ __('dashboard.Select Lesson') }}</label>

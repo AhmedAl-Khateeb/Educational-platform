@@ -15,6 +15,17 @@
                         <form action="{{ route('homeworks.store') }}" method="POST">
                             @csrf
 
+                            <div class="mb-3">
+                                <label class="form-label">{{ __('dashboard.Homework Description') }}</label>
+                                <textarea name="description" class="form-control" placeholder="{{ __('dashboard.Optional') }}"></textarea>
+                            </div>
+
+
+                            <div class="mb-3">
+                                <label class="form-label">{{ __('dashboard.Homework Dateline') }}</label>
+                                <input type="datetime-local" name="dateline" class="form-control" required>
+                            </div>
+
                             <!-- الدرجة الواحدة للواجب -->
                             <div class="mb-3">
                                 <label class="form-label">{{ __('dashboard.Homework Degree') }}</label>
@@ -108,13 +119,15 @@
             <label class="form-label">{{ __('dashboard.Question Text') }}</label>
             <input type="text" name="new_questions[${index}][question]" class="form-control" required>
 
-            <label class="form-label mt-2">{{ __('dashboard.Question Type') }}</label>
-            <select name="new_questions[${index}][format]" class="form-select question-type-select" required>
-                <option value="1">{{ \App\Enums\FormatQuestionEnum::MCQ }}</option>
-                <option value="2">{{ \App\Enums\FormatQuestionEnum::TEXT }}</option>
-                <option value="3">{{ \App\Enums\FormatQuestionEnum::TRUE_FALSE }}</option>
-                <option value="4">{{ \App\Enums\FormatQuestionEnum::MATCHING }}</option>
-            </select>
+           <label class="form-label mt-2">{{ __('dashboard.Question Type') }}</label>
+<select name="new_questions[${index}][format]" class="form-select question-type-select" required>
+    <option value="">-- {{ __('dashboard.Select Format') }} --</option>
+    <option value="{{ \App\Enums\FormatQuestionEnum::MCQ }}">{{ __('dashboard.Multiple Choice') }}</option>
+    <option value="{{ \App\Enums\FormatQuestionEnum::TEXT }}">{{ __('dashboard.Text') }}</option>
+    <option value="{{ \App\Enums\FormatQuestionEnum::TRUE_FALSE }}">{{ __('dashboard.True / False') }}</option>
+    <option value="{{ \App\Enums\FormatQuestionEnum::MATCHING }}">{{ __('dashboard.Matching') }}</option>
+</select>
+
 
             <div class="question-content mt-2"></div>
         `;
