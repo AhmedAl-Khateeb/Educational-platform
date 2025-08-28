@@ -6,25 +6,61 @@ use App\Enums\PackagesTypeEnum;
 use App\Enums\SubScriptionEnum;
 use App\Models\Course;
 use App\Models\SubScription;
+use App\Models\User;
+use Illuminate\Support\Facades\Log;
 
 class CourseService
 {
-    public function index($userId = null)
+
+    public function allCourses()
     {
-        $courses = Course::with([
-            'category',
-            'admin',
-            'ratings',
-            'grade',
-            'section',
+        $query = Course::with([
             'lessons.files',
             'lessons.homeworks',
             'lessons.tests',
-            'subscriptions' => function ($q) {
-                $q->where('user_id', auth('sanctum')->id());
-            },
-        ])->where('status', true)->latest()->paginate(10);
+            'admin',
+            'category',
+            'comments',
+            'ratings'
+        ])->where('status', 1);
+        $courses = $query->latest()->paginate(10);
+        // زيادة المشاهدات لكل كورس
+        $courses->getCollection()->each(function ($course) {
+            $course->increment('views');
+        });
+        return $courses;
+    }
 
+
+    public function index($userId = null)
+    {
+        $query = Course::with([
+            'lessons.files',
+            'lessons.homeworks',
+            'lessons.tests',
+            'admin',
+            'category',
+            'comments',
+            'ratings'
+        ])->where('status', 1);
+
+        if ($userId) {
+            $user = User::findOrFail($userId);
+
+            Log::channel('stack')->info("User Debug", [
+                'id' => $user->id,
+                'grade_id' => $user->grade_id,
+                'section_id' => $user->section_id
+            ]);
+
+            // هنا بقى الفلترة
+            $query->where('grade_id', $user->grade_id)
+                ->where('section_id', $user->section_id);
+        }
+
+        $courses = $query->latest()->paginate(10);
+
+        // زيادة المشاهدات لكل كورس
         $courses->getCollection()->each(function ($course) {
             $course->increment('views');
         });
@@ -33,40 +69,47 @@ class CourseService
     }
 
 
+
     public function show($id, $userId = null)
     {
-        $course = Course::query()
-            ->with([
-                'lessons.files',
-                'lessons.homeworks',
-                'lessons.tests',
-                'admin',
-                'category',
-                'comments',
-                'ratings'
-            ])
-            ->findOrFail($id);
+        $query = Course::with([
+            'lessons.files',
+            'lessons.homeworks',
+            'lessons.tests',
+            'admin',
+            'category',
+            'comments',
+            'ratings'
+        ]);
+
+        if ($userId) {
+            $user = User::findOrFail($userId);
+            $query->where('grade_id', $user->grade_id)
+                ->where('section_id', $user->section_id);
+        }
+
+        $course = $query->findOrFail($id);
 
         $course->increment('views');
 
-        if ($userId) {
-            $subscription = SubScription::where('user_id', $userId)
-                ->where('status', SubScriptionEnum::ACTIVE)
-                ->where(function ($q) use ($id) {
-                    $q->where('course_id', $id)
-                        ->orWhereNull('course_id');
-                })->where('status', true)
-                ->first();
-
-            // if (!$subscription) {
-            //     throw new \Illuminate\Auth\Access\AuthorizationException(
-            //         'You must have an active subscription to access this course.'
-            //     );
-            // }
-        }
 
         return $course;
     }
+    // if ($userId) {
+    //     $subscription = SubScription::where('user_id', $userId)
+    //         ->where('status', SubScriptionEnum::ACTIVE)
+    //         ->where(function ($q) use ($id) {
+    //             $q->where('course_id', $id)
+    //                 ->orWhereNull('course_id');
+    //         })->where('status', true)
+    //         ->first();
+
+    //     // if (!$subscription) {
+    //     //     throw new \Illuminate\Auth\Access\AuthorizationException(
+    //     //         'You must have an active subscription to access this course.'
+    //     //     );
+    //     // }
+    // }
 
 
     public function subscribe($userId, $courseId, $packageId, $sessions = null)

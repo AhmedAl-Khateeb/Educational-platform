@@ -18,11 +18,18 @@ class CourseController extends Controller
     public function __construct(private readonly CourseService $courseService) {}
 
 
+    public function allCourses()
+    {
+        $courses = $this->courseService->allCourses();
+        // dd($userId);
+        return $this->paginatedResponse($courses, CourseResource::class);
+    }
+
     public function index()
     {
-        $courses = $this->courseService->index();
-
-        // dd($courses);
+        $userId = auth()->id();
+        $courses = $this->courseService->index($userId);
+        // dd($userId);
         return $this->paginatedResponse($courses, CourseResource::class);
     }
 

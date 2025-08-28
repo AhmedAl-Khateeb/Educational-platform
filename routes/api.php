@@ -82,7 +82,7 @@ Route::prefix('packages')->group(function () {
 
 
 Route::prefix('courses')->group(function () {
-    Route::get('/', [CourseController::class, 'index']);
+    Route::get('allCourses', [CourseController::class, 'allCourses']);
 });
 
 Route::prefix('grades')->group(function () {
@@ -99,6 +99,10 @@ Route::prefix('messages')->group(function () {
 
 
 Route::middleware(['auth:sanctum'])->group(function () {
+
+    Route::prefix('courses')->group(function () {
+        Route::get('/', [CourseController::class, 'index']);
+    });
 
     Route::prefix('courses')->group(function () {
         Route::get('{id}', [CourseController::class, 'show'])->middleware('check.subscription');

@@ -332,4 +332,7 @@ return
         'Right Text' => 'النص الأيمن',
         'Add Pair' => 'اضافة مجموعة جديدة',
         'Text' => 'نص',
+        'This homework has already been solved' => 'لقد تم حل هذا الواجب مسبقًا',
+        'Student Answers' => 'إجابات الطلاب',
+        'Answers saved successfully' => 'تم حفظ الإجابات بنجاح',
     ];

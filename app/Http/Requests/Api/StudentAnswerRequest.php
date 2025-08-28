@@ -20,17 +20,17 @@ class StudentAnswerRequest extends FormRequest
             'answers.*.answers' => 'required|array',
 
             // MCQ
-            'answers.*.answers.*.selected_option' => 'nullable|exists:question_options,id',
+            'answers.*.answers.*.selected_option' => 'nullable|integer',
 
-            // TEXT
-            'answers.*.answers.*.text' => 'nullable|string',
+            // TEXT 
+            'answers.*.answers.*.text' => 'nullable|integer',
 
-            // TRUE_FALSE
-            'answers.*.answers.*.value' => 'nullable|boolean',
+            // TRUE_FALSE 
+            'answers.*.answers.*.value' => 'nullable|integer',
 
             // MATCHING
-            'answers.*.answers.*.option_number' => 'nullable|integer',
-            'answers.*.answers.*.selected_real_id' => 'nullable|exists:question_options,id',
+            'answers.*.answers.*.left_id' => 'nullable|integer',
+            'answers.*.answers.*.right_id' => 'nullable|integer',
         ];
     }
 }

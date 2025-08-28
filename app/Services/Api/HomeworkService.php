@@ -3,23 +3,51 @@
 namespace App\Services\Api;
 
 use App\Models\Homework;
+use App\Models\User;
 
 class HomeworkService
 {
     public function index()
     {
-        return Homework::with('questions.answers')->where('status', true)->paginate(10);
+        $user = auth()->user();
+
+        $homeworks = Homework::with('questions.answers')
+            ->where('status', true)
+            ->whereHas('lesson', function ($q) use ($user) {
+                $q->whereHas('course', function ($q2) use ($user) {
+                    $q2->where('grade_id', $user->grade_id)
+                        ->where('section_id', $user->section_id)
+                        ->where('status', true);
+                })->where('status', true);
+            })
+            ->paginate(10);
+
+        return $homeworks;
     }
+
+
+    public function show($id, $userId)
+    {
+        $user = User::findOrFail($userId);
+
+        $homework = Homework::with('questions.answers')
+            ->where('status', true)
+            ->whereHas('lesson.course', function ($q) use ($user) {
+                $q->where('grade_id', $user->grade_id)
+                    ->where('section_id', $user->section_id)
+                    ->where('status', true);
+            })
+            ->findOrFail($id);
+
+        return $homework;
+    }
+
 
     public function store(array $data)
     {
         return Homework::create($data);
     }
 
-    public function show($id)
-    {
-        return Homework::with('questions.answers')->where('status', true)->findOrFail($id);
-    }
 
     public function update(array $data, $id)
     {

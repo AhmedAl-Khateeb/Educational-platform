@@ -16,7 +16,7 @@ class AdminSeeder extends Seeder
         DB::table('admins')->insert([
             'name' => 'Ahmed AlKhateeb',
             'email' => 'ahmed@gmail.com',
-            'password' => Hash::make('12345678'),
+            'password' => Hash::make('password123456789'),
         ]);
     }
 }

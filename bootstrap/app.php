@@ -11,6 +11,7 @@ use App\Http\Middleware\MustBeVerified;
 use App\Http\Middleware\RedirectIfAuthenticated;
 use App\Http\Middleware\SetDefaultLocale;
 use App\Http\Middleware\TrustProxies;
+use Illuminate\Auth\AuthenticationException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -25,6 +26,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 use Symfony\Component\HttpKernel\Exception\MethodNotAllowedHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -77,6 +79,15 @@ return Application::configure(basePath: dirname(__DIR__))
         $httpResponse = (new class
         {
             use \App\Traits\HttpResponse;
+        });
+
+        // علشان لو مش مسجل الدخول يظهر له رسالة مفادها بإنه لازم يسجل الدخول
+        $exceptions->renderable(function (AuthenticationException $e, $request) use ($httpResponse) {
+            return $httpResponse->errorResponse(
+                null,
+                Response::HTTP_UNAUTHORIZED,
+                'يجب تسجيل الدخول أولاً'
+            );
         });
 
         $exceptions->renderable(function (ValidationErrorsException $e) use ($httpResponse) {

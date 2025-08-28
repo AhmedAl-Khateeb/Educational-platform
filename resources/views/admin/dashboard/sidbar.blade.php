@@ -125,6 +125,14 @@
             </a>
         </li>
 
+        {{-- studentAnswers --}}
+        <li class="menu-item @yield('studentAnswers_active')">
+            <a href="{{ route('homework.studentAnswers') }}" class="menu-link">
+                <i class="fa-solid fa-list me-2"></i>
+                <div>{{ __('dashboard.Answer Homework') }}</div>
+            </a>
+        </li>
+
         {{-- Packages --}}
         <li class="menu-item @yield('packages_active')">
             <a href="{{ route('package.index') }}" class="menu-link">

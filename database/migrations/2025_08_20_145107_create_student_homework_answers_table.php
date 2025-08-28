@@ -16,8 +16,9 @@ return new class extends Migration
             $table->foreignId('homework_id')->constrained('homeworks')->cascadeOnDelete();
             $table->foreignId('user_id')->constrained('users')->cascadeOnDelete();
             $table->foreignId('question_id')->constrained('questions')->cascadeOnDelete();
-            // $table->foreignId('option_id')->nullable()->constrained('question_options')->cascadeOnDelete(); // في حالة MCQ
-            $table->text('answer')->nullable();
+
+            $table->text('answer_id')->nullable();
+            $table->unsignedBigInteger('is_correct_id')->nullable();
             $table->timestamps();
         });
     }

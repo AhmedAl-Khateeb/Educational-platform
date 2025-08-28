@@ -12,19 +12,13 @@ class StudentHomeworkAnswer extends Model
         'homework_id',
         'user_id',
         'question_id',
-        'option_id',
-        'answer',
+        'answer_id',
+        'is_correct_id',
     ];
-
 
     public function question()
     {
         return $this->belongsTo(Question::class);
-    }
-
-    public function option()
-    {
-        return $this->belongsTo(QuestionOption::class);
     }
 
     public function homework()
@@ -33,6 +27,11 @@ class StudentHomeworkAnswer extends Model
     }
 
     public function student()
+    {
+        return $this->belongsTo(User::class, 'user_id');
+    }
+
+    public function user()
     {
         return $this->belongsTo(User::class, 'user_id');
     }

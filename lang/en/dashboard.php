@@ -335,4 +335,7 @@ return
         'Right Text' => 'Right Text',
         'Add Pair' => 'Add Pair',
         'Text' => 'Text',
+        'This homework has already been solved' => 'This homework has already been solved',
+        'Student Answers' => 'Student Answers',
+        'Answers saved successfully' => 'Answers saved successfully',
     ];

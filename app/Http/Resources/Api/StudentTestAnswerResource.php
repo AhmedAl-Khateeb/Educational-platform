@@ -9,27 +9,21 @@ class StudentTestAnswerResource extends JsonResource
 {
     public function toArray($request): array
     {
+        $first = $this->first(); // أول إجابة عشان ناخد بيانات السؤال
+
         return [
-            'test_question_id' => $this->test_question_id,
-            'question_id' => $this->question->id,
-            'question_text' => $this->question->question,
-            'format' => FormatQuestionEnum::getLabel($this->question->format),
-            'student_answers' => $this->groupAnswers(),
+            'homework_id' => $first->homework_id,
+            'question' => [
+                'id'   => $first->question->id,
+                'text' => $first->question->question,
+                'type' => $first->question->format->label(),
+                'answers' => $this->map(function ($ans) {
+                    return collect([
+                        'option_id'   => $ans->option_id,
+                        'answer_text' => $ans->answer,
+                    ])->filter(fn($val) => !is_null($val))->all();
+                })->values(),
+            ],
         ];
-    }
-
-    private function groupAnswers(): array
-    {
-        $answers = [];
-
-        if ($this->option) {
-            $answers[] = $this->option->option_text;
-        }
-
-        if ($this->answer) {
-            $answers[] = $this->answer;
-        }
-
-        return $answers;
     }
 }

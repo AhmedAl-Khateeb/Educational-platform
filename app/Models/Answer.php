@@ -15,6 +15,10 @@ class Answer extends Model
         'options',
     ];
 
+    protected $casts = [
+        'options' => 'array',
+    ];
+
     public function question()
     {
         return $this->belongsTo(Question::class);

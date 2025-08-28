@@ -28,16 +28,11 @@ class HomeworkResource extends JsonResource
                         break;
 
                     case FormatQuestionEnum::MATCHING:
-                        $firstAnswer = $question->answers->first();
-                        if ($firstAnswer) {
-                            $answers = [
-                                'id'    => $firstAnswer->id,
-                                'left'  => $firstAnswer->answer ?? '',
-                                'right' => $firstAnswer->options ?? '',
-                            ];
-                        } else {
-                            $answers = null;
-                        }
+                        $answers = ($question->answers ?? collect())->map(fn($ans) => [
+                            'id' => $ans->id,
+                            'left' => $ans->answer,
+                            'right' => $ans->options,
+                        ])->toArray();
                         break;
 
 

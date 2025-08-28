@@ -28,50 +28,59 @@ class QuestionService
         return $question;
     }
 
+
     private function syncAnswers(Question $question, array $data): void
     {
-        $question->answers()->delete();
-
         switch ($data['format']) {
             case FormatQuestionEnum::MCQ:
                 if (!empty($data['options'])) {
                     foreach ($data['options'] as $i => $opt) {
-                        $question->answers()->create([
-                            'answer'     => is_array($opt) ? ($opt['text'] ?? '') : $opt, // يدعم مصفوفة أو نص مباشر
-                            'is_correct' => in_array($i, $data['correct'] ?? []) ? 1 : 0, // تحقق من الـ checkbox
-                            'options'    => null,
-                        ]);
+                        $answerId = $opt['id'] ?? null;
+                        if ($answerId) {
+                            // تحديث الإجابة الموجودة
+                            $question->answers()->where('id', $answerId)->update([
+                                'answer'     => $opt['text'] ?? '',
+                                'is_correct' => in_array($i, $data['correct'] ?? []) ? 1 : 0,
+                            ]);
+                        } else {
+                            // إنشاء جديدة إذا لم تكن موجودة
+                            $question->answers()->create([
+                                'answer'     => $opt['text'] ?? '',
+                                'is_correct' => in_array($i, $data['correct'] ?? []) ? 1 : 0,
+                            ]);
+                        }
                     }
                 }
-                break;
-
-
-            case FormatQuestionEnum::TRUE_FALSE:
-                $question->answers()->create([
-                    'answer'     => $data['answer'] ?? 0,
-                    'is_correct' => 1,
-                    'options'    => null,
-                ]);
-                break;
-
-            case FormatQuestionEnum::TEXT:
-                $question->answers()->create([
-                    'answer'     => $data['answer'] ?? '',
-                    'is_correct' => 1,
-                    'options'    => null,
-                ]);
                 break;
 
             case FormatQuestionEnum::MATCHING:
                 if (!empty($data['pairs'])) {
                     foreach ($data['pairs'] as $pair) {
-                        $question->answers()->create([
-                            'answer'     => $pair['left'] ?? '',
-                            'is_correct' => 1,
-                            'options'    => $pair['right'] ?? '',
-                        ]);
+                        $answerId = $pair['id'] ?? null;
+                        if ($answerId) {
+                            $question->answers()->where('id', $answerId)->update([
+                                'answer'  => $pair['left'] ?? '',
+                                'options' => $pair['right'] ?? '',
+                            ]);
+                        } else {
+                            $question->answers()->create([
+                                'answer'  => $pair['left'] ?? '',
+                                'options' => $pair['right'] ?? '',
+                                'is_correct' => 1,
+                            ]);
+                        }
                     }
                 }
+                break;
+
+            // TRUE_FALSE و TEXT كما هي
+            case FormatQuestionEnum::TRUE_FALSE:
+            case FormatQuestionEnum::TEXT:
+                $question->answers()->updateOrCreate([], [
+                    'answer'     => $data['answer'] ?? '',
+                    'is_correct' => 1,
+                    'options'    => null,
+                ]);
                 break;
         }
     }

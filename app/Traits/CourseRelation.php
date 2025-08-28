@@ -60,9 +60,4 @@ trait CourseRelation
     {
         return $this->hasMany(SubScription::class, 'course_id',);
     }
-
-    // public function assignments()
-    // {
-    //     return $this->hasMany(Homework::class);
-    // }
 }

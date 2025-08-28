@@ -32,7 +32,8 @@ class HomeworkController extends Controller
 
     public function show($id)
     {
-        $homework = $this->homeworkService->show($id);
+        $user = auth()->user();
+        $homework = $this->homeworkService->show($id, $user->id);
         return $this->successResponse(new HomeworkResource($homework));
     }
 

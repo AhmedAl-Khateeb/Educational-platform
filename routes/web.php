@@ -245,6 +245,10 @@ Route::group(
                 Route::put('/{id}/update', [WebHomeworkController::class, 'update'])->name('homeworks.update');
                 Route::delete('homeworks/{id}', [WebHomeworkController::class, 'destroy'])->name('homeworks.delete');
                 Route::post('/{homework}/toggle-status', [WebHomeworkController::class, 'toggleStatus'])->name('homework.toggleStatus');
+
+                Route::get('student', [WebHomeworkController::class, 'homeworkAnswers'])->name('homework.studentAnswers');
+                Route::get('show/{id}', [WebHomeworkController::class, 'showstudentAnswer'])->name('homework.studentAnswers.show');
+                Route::delete('show/{id}', [WebHomeworkController::class, 'delete'])->name('homework.studentAnswers.delete');
             });
 
 
