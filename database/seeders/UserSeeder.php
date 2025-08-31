@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Hash;
 
 class UserSeeder extends Seeder
 {
-    public static int $counter = 6;
+    public static int $counter = 2;
 
     public function run(): void
     {

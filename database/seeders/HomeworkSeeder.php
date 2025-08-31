@@ -9,7 +9,7 @@ use Carbon\Carbon;
 
 class HomeworkSeeder extends Seeder
 {
-    public static int $count = 25;
+    public static int $count = 10;
 
     public function run(): void
     {
@@ -22,6 +22,7 @@ class HomeworkSeeder extends Seeder
                 'status'      => true,
                 'degree'      => rand(5, 30),
                 'dateline'    => Carbon::now()->addDays(rand(1, 30)),
+                'description' => 'This is a description for Test ' . $i,
                 'created_at'  => now(),
                 'updated_at'  => now(),
             ];

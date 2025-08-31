@@ -3,6 +3,7 @@
 namespace App\Services\Api;
 
 use App\Models\Homework;
+use App\Models\StudentHomeworkAnswer;
 use App\Models\User;
 
 class HomeworkService
@@ -29,6 +30,13 @@ class HomeworkService
     public function show($id, $userId)
     {
         $user = User::findOrFail($userId);
+
+        if (StudentHomeworkAnswer::where('homework_id', $id)
+            ->where('user_id', $userId)
+            ->exists()
+        ) {
+            throw new \Exception('لقد تم حل هذا الواجب مسبقًا.');
+        }
 
         $homework = Homework::with('questions.answers')
             ->where('status', true)

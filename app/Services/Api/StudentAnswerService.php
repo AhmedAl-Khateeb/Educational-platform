@@ -46,32 +46,20 @@ class StudentAnswerService
                     }
                     break;
 
-                // TEXT (المقالى)
-                case 'TEXT':
-                    $correctAnswerId = $question->answers()->where('is_correct', 1)->pluck('id')->first();
-                    foreach ($ans['answers'] as $choice) {
-                        $answerId = $choice['text'] ?? null; // ID اللي اختاره الطالب
-                        StudentHomeworkAnswer::create([
-                            'homework_id'   => $testId,
-                            'user_id'       => $userId,
-                            'question_id'   => $question->id,
-                            'answer_id'     => $answerId,
-                            'is_correct_id' => $correctAnswerId,
-                        ]);
-                    }
-                    break;
-
-                // TRUE_FALSE
                 case 'TRUE_FALSE':
-                    $correctAnswerId = $question->answers()->where('is_correct', 1)->pluck('id')->first();
+                    $correctAnswer = $question->answers()->where('is_correct', 1)->first();
                     foreach ($ans['answers'] as $choice) {
-                        $valueId = $choice['value'] ?? null;
+                        // إيجاد الـ answer_id الذي يطابق اختيار الطالب
+                        $selectedAnswer = $question->answers()
+                            ->where('answer', $choice['value'] ? 'True' : 'False')
+                            ->first();
+
                         StudentHomeworkAnswer::create([
                             'homework_id'   => $testId,
                             'user_id'       => $userId,
                             'question_id'   => $question->id,
-                            'answer_id'     => $valueId,
-                            'is_correct_id' => ($correctAnswerId && $correctAnswerId == $valueId) ? $correctAnswerId : null,
+                            'answer_id'     => $selectedAnswer ? $selectedAnswer->id : null,
+                            'is_correct_id' => $correctAnswer ? $correctAnswer->id : null,
                         ]);
                     }
                     break;
@@ -127,30 +115,37 @@ class StudentAnswerService
 
 
 
+
     public function studentAnswers($userId)
     {
         $answers = StudentHomeworkAnswer::where('user_id', $userId)
             ->with('question')
             ->get()
-            ->groupBy('question_id');
+            ->groupBy('homework_id');
 
         $result = collect();
-        foreach ($answers as $questionId => $studentAnswers) {
-            $first = $studentAnswers->first();
-            $result->push([
-                'homework_id' => $first->homework_id,
-                'question' => [
-                    'id' => $first->question->id,
+        foreach ($answers as $testId => $testAnswers) {
+            $questionsGrouped = $testAnswers->groupBy('question_id');
+            $questionsResult = collect();
+
+            foreach ($questionsGrouped as $questionId => $studentAnswers) {
+                $first = $studentAnswers->first();
+                $questionsResult->push([
+                    'question_id' => $first->question->id,
                     'text' => $first->question->question,
                     'type' => FormatQuestionEnum::getLabel($first->question->format),
-                    'answers' => $studentAnswers->map(function ($ans) {
-                        return collect([
-                            'option_id'   => $ans->option_id,
-                            'answer_text' => $ans->answer,
-                            'is_correct'   => $ans->is_correct,
-                        ])->filter(fn($val) => !is_null($val))->all();
-                    })->values(),
-                ],
+                    'answers' => $studentAnswers->map(fn($ans) => [
+                        'option_id' => $ans->answer_id,
+                        'answer' => $ans->answer ? $ans->answer->answer : null,
+                        'is_correct' => $ans->is_correct_id,
+                        // 'correct_answer_text' => $ans->isCorrect ? $ans->isCorrect->answer : null,
+                    ])->values(),
+                ]);
+            }
+
+            $result->push([
+                'homework_id' => $testId,
+                'questions' => $questionsResult,
             ]);
         }
         return $result;

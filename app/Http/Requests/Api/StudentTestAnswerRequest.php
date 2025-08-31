@@ -15,22 +15,19 @@ class StudentTestAnswerRequest extends FormRequest
     {
         return [
             'answers' => 'required|array',
-            'answers.*.test_question_id' => 'nullable',
-            'answers.*.format' => 'required|string|in:MCQ,TEXT,TRUE_FALSE,MATCHING',
+            'answers.*.question_id' => 'required|exists:questions,id',
+            'answers.*.format' => 'required|string|in:MCQ,TRUE_FALSE,MATCHING',
             'answers.*.answers' => 'required|array',
 
             // MCQ
-            'answers.*.answers.*.selected_option' => 'nullable|exists:question_options,id',
+            'answers.*.answers.*.selected_option' => 'nullable|integer',
 
-            // TEXT
-            'answers.*.answers.*.text' => 'nullable|string',
-
-            // TRUE_FALSE
-            'answers.*.answers.*.value' => 'nullable|boolean',
+            // TRUE_FALSE 
+            'answers.*.answers.*.value' => 'nullable|integer',
 
             // MATCHING
-            'answers.*.answers.*.option_number' => 'nullable|integer',
-            'answers.*.answers.*.selected_real_id' => 'nullable',
+            'answers.*.answers.*.left_id' => 'nullable|integer',
+            'answers.*.answers.*.right_id' => 'nullable|integer',
         ];
     }
 }

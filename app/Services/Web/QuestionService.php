@@ -73,9 +73,8 @@ class QuestionService
                 }
                 break;
 
-            // TRUE_FALSE و TEXT كما هي
+            // TRUE_FALSE و  كما هي
             case FormatQuestionEnum::TRUE_FALSE:
-            case FormatQuestionEnum::TEXT:
                 $question->answers()->updateOrCreate([], [
                     'answer'     => $data['answer'] ?? '',
                     'is_correct' => 1,

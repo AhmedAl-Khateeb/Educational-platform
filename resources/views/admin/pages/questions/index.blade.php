@@ -86,10 +86,6 @@
                                                     <span class="badge bg-info">{{ __('dashboard.Multiple Choice') }}</span>
                                                 @break
 
-                                                @case(\App\Enums\FormatQuestionEnum::TEXT)
-                                                    <span class="badge bg-secondary">{{ __('dashboard.TEXT') }}</span>
-                                                @break
-
                                                 @case(\App\Enums\FormatQuestionEnum::TRUE_FALSE)
                                                     <span class="badge bg-warning">{{ __('dashboard.True / False') }}</span>
                                                 @break

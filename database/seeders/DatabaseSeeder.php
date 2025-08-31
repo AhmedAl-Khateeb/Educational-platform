@@ -31,7 +31,7 @@ class DatabaseSeeder extends Seeder
             AnswerSeeder::class,
             HomeworkSeeder::class,
             HomeworkQuestionSeeder::class,
-            StudentHomeworkAnswerSeeder::class,
+            // StudentHomeworkAnswerSeeder::class,
             TestSeeder::class,
             TestQuestionSeeder::class,
         ]);

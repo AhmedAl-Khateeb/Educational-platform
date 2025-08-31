@@ -7,7 +7,7 @@ use Illuminate\Database\Seeder;
 
 class CourseSeeder extends Seeder
 {
-    public static int $count = 20;
+    public static int $count = 10;
     public function run(): void
     {
         for ($i = 0; $i < self::$count; $i++) {

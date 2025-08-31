@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Web;
 
+use App\Helpers\ValidationRuleHelper;
 use Illuminate\Foundation\Http\FormRequest;
 
 class LessonRequest extends FormRequest
@@ -21,11 +22,19 @@ class LessonRequest extends FormRequest
      */
     public function rules(): array
     {
+        $inUpdate = ! preg_match('/.*lessons$/', $this->url());
         return [
-            'title' => 'required|string|max:255',
-            'course_id' => 'required|exists:courses,id',
-            'video_url' => 'required|url',
-            'image' => 'required|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
+            'title' => ValidationRuleHelper::stringRules([
+                'required' => !$inUpdate ? 'sometimes' : 'required',
+            ]),
+            'course_id' => ValidationRuleHelper::foreignKeyRules([
+                'required' => !$inUpdate ? 'sometimes' : 'required',
+            ]),
+            'video_url' => !$inUpdate
+                ? ['sometimes', 'url']
+                : ValidationRuleHelper::urlRules(true),
+
+            'image' => ValidationRuleHelper::storeOrUpdateImageRules($inUpdate),
         ];
     }
 }

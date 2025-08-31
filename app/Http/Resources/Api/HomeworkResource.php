@@ -35,18 +35,11 @@ class HomeworkResource extends JsonResource
                         ])->toArray();
                         break;
 
-
                     case FormatQuestionEnum::TRUE_FALSE:
-                        $answers = [
-                            ['text' => __('dashboard.True')],
-                            ['text' => __('dashboard.False')],
-                        ];
-                        break;
-
-                    case FormatQuestionEnum::TEXT:
-                        $answers = [
-                            'text' => $question->answers->first()?->answer ?? '',
-                        ];
+                        $answers = $question->answers->map(fn($ans) => [
+                            'id'         => $ans->id,
+                            'text'       => $ans->answer,
+                        ])->toArray();
                         break;
                 }
 

@@ -29,15 +29,6 @@ class QuestionSeeder extends Seeder
             ]);
         }
 
-        // TEXT - 3 أسئلة بدون خيارات
-        for ($i = 1; $i <= 3; $i++) {
-            Question::create([
-                'question' => "TEXT Question $i: Explain MVC architecture.",
-                'format' => FormatQuestionEnum::TEXT,
-                'status' => true,
-                'bank' => true,
-            ]);
-        }
 
         // TRUE_FALSE - 3 أسئلة بدون خيارات
         for ($i = 1; $i <= 3; $i++) {

@@ -77,7 +77,7 @@
                     <div class="d-flex justify-content-center">
                         {{ $parents->links('pagination::bootstrap-4') }}
                     </div>
-                    <a href="{{ route('students.index') }}" class="btn btn-secondary mt-3">{{ __('dashboard.Back') }}</a>
+                    <a href="{{ route('parents.index') }}" class="btn btn-secondary mt-3">{{ __('dashboard.Back') }}</a>
                 </div>
             </div>
         </div>

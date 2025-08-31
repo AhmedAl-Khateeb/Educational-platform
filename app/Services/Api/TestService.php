@@ -2,95 +2,195 @@
 
 namespace App\Services\Api;
 
+use App\Enums\FormatQuestionEnum;
+use App\Models\Admin;
+use App\Models\Question;
 use App\Models\StudentTestAnswer;
-use App\Models\TestQuestion;
+use App\Models\Test;
+use App\Models\User;
+use App\Notifications\DashboardNotification;
+use Illuminate\Support\Facades\Auth;
 
 class TestService
 {
-    public function submitTestAnswers(array $answers, $testId)
+    public function submitAnswers(array $answers, $testId, $userId)
     {
-        $userId = auth()->id();
+        $user = Auth::user();
 
-        // تحقق إذا الطالب حل أي سؤال من هذا الامتحان مسبقًا
-        $alreadySubmitted = StudentTestAnswer::whereIn(
-            'test_question_id',
-            TestQuestion::where('test_id', $testId)->pluck('id')
-        )->where('user_id', $userId)->exists();
-
-        if ($alreadySubmitted) {
-            $previousAnswers = StudentTestAnswer::with(['question', 'option'])
-                ->whereIn('test_question_id', TestQuestion::where('test_id', $testId)->pluck('id'))
-                ->where('user_id', $userId)
-                ->get();
-
-            return response()->json([
-                'message' => 'لقد تم حل هذا الامتحان مسبقًا.',
-                'answers' => $previousAnswers
-            ], 400);
+        // منع إعادة الحل
+        if (StudentTestAnswer::where('test_id', $testId)
+            ->where('user_id', $userId)
+            ->exists()
+        ) {
+            return response()->json(['message' => 'لقد تم حل هذا الامتحان مسبقًا.'], 400);
         }
 
-        $submittedAnswers = [];
-
         foreach ($answers as $ans) {
-            $question = TestQuestion::findOrFail($ans['test_question_id']);
+            $question = Question::findOrFail($ans['question_id']);
 
             switch ($ans['format']) {
                 case 'MCQ':
+                    $correctAnswerId = $question->answers()->where('is_correct', 1)->pluck('id')->first();
                     foreach ($ans['answers'] as $choice) {
-                        $record = StudentTestAnswer::create([
-                            'test_question_id' => $question->id,
-                            'user_id' => $userId,
-                            'question_id' => $question->question_id,
-                            'option_id' => $choice['selected_option'] ?? null,
-                            'answer' => null,
+                        $selectedOption = $choice['selected_option'] ?? null;
+                        StudentTestAnswer::create([
+                            'test_id'       => $testId,
+                            'user_id'       => $userId,
+                            'question_id'   => $question->id,
+                            'answer_id'     => $selectedOption,
+                            'is_correct_id' => $correctAnswerId,
                         ]);
-                        $submittedAnswers[] = $record->load('question', 'option');
-                    }
-                    break;
-
-                case 'TEXT':
-                    foreach ($ans['answers'] as $choice) {
-                        $record = StudentTestAnswer::create([
-                            'test_question_id' => $question->id,
-                            'user_id' => $userId,
-                            'question_id' => $question->question_id,
-                            'option_id' => null,
-                            'answer' => $choice['text'] ?? null,
-                        ]);
-                        $submittedAnswers[] = $record->load('question');
                     }
                     break;
 
                 case 'TRUE_FALSE':
                     foreach ($ans['answers'] as $choice) {
-                        $record = StudentTestAnswer::create([
-                            'test_question_id' => $question->id,
-                            'user_id' => $userId,
-                            'question_id' => $question->question_id,
-                            'option_id' => null,
-                            'answer' => ($choice['value'] ?? false) ? 'true' : 'false',
+                        $value = $choice['value'] ?? null; // true/false أو 1/0
+                        $correctAnswer = $question->answers()->where('is_correct', 1)->first();
+
+                        $selectedAnswer = $question->answers()
+                            ->where('answer', $value ? 'True' : 'False')
+                            ->first();
+
+                        StudentTestAnswer::create([
+                            'test_id'       => $testId,
+                            'user_id'       => $userId,
+                            'question_id'   => $question->id,
+                            'answer_id'     => $selectedAnswer ? $selectedAnswer->id : null,
+                            'is_correct_id' => $correctAnswer ? $correctAnswer->id : null,
                         ]);
-                        $submittedAnswers[] = $record->load('question');
                     }
                     break;
 
+
                 case 'MATCHING':
+                    StudentTestAnswer::where('test_id', $testId)
+                        ->where('user_id', $userId)
+                        ->where('question_id', $question->id)
+                        ->delete();
+
+                    $correctAnswers = $question->answers()->where('is_correct', 1)->get();
+
                     foreach ($ans['answers'] as $pair) {
-                        $record = StudentTestAnswer::create([
-                            'test_question_id' => $question->id,
-                            'user_id' => $userId,
-                            'question_id' => $question->question_id,
-                            'option_id' => $pair['selected_real_id'] ?? null,
-                            'answer' => $pair['option_number'] ?? null,
-                        ]);
-                        $submittedAnswers[] = $record->load('question', 'option');
+                        $leftId  = $pair['left_id'] ?? null;
+                        $rightId = $pair['right_id'] ?? null;
+
+                        $correctAnswer = $correctAnswers->first(function ($ans) use ($leftId, $rightId) {
+                            return $ans->id == $rightId;
+                        });
+                        if ($correctAnswer) {
+                            StudentTestAnswer::create([
+                                'test_id'       => $testId,
+                                'user_id'       => $userId,
+                                'question_id'   => $question->id,
+                                'answer_id'     => $correctAnswer ? $correctAnswer->id : json_encode([$leftId, $rightId]),
+                                'is_correct_id' => $correctAnswer->id,
+                            ]);
+                        } else {
+                            StudentTestAnswer::create([
+                                'test_id'       => $testId,
+                                'user_id'       => $userId,
+                                'question_id'   => $question->id,
+                                'answer_id'     => json_encode([$leftId, $rightId]),
+                                'is_correct_id' => $correctAnswers->pluck('id')->first() ?? null,
+                            ]);
+                        }
                     }
                     break;
             }
         }
 
-        return response()->json([
-            'message' => __('dashboard.Answers saved successfully'),
-        ]);
+        // إشعار الأدمن
+        $admins = Admin::all();
+        $test = Test::find($testId);
+        foreach ($admins as $admin) {
+            $admin->notify(new DashboardNotification("الطالب {$user->name} حل امتحان: {$test->name}."));
+        }
+
+        return response()->json(['message' => 'تم حفظ الإجابات بنجاح']);
+    }
+
+
+
+    public function studentAnswers($userId)
+    {
+        $answers = StudentTestAnswer::where('user_id', $userId)
+            ->with('question')
+            ->get()
+            ->groupBy('test_id'); // الآن التجميع حسب الاختبار
+
+        $result = collect();
+
+        foreach ($answers as $testId => $testAnswers) {
+            $questionsGrouped = $testAnswers->groupBy('question_id');
+            $questionsResult = collect();
+
+            foreach ($questionsGrouped as $questionId => $studentAnswers) {
+                $first = $studentAnswers->first();
+                $questionsResult->push([
+                    'question_id' => $first->question->id,
+                    'text' => $first->question->question,
+                    'type' => FormatQuestionEnum::getLabel($first->question->format),
+                    'answers' => $studentAnswers->map(fn($ans) => [
+                        'option_id' => $ans->answer_id,
+                        'answer' => $ans->answer ? $ans->answer->answer : null,
+                        'is_correct' => $ans->is_correct_id,
+                        // 'correct_answer_text' => $ans->isCorrect ? $ans->isCorrect->answer : null,
+                    ])->values(),
+                ]);
+            }
+
+            $result->push([
+                'test_id' => $testId,
+                'questions' => $questionsResult,
+            ]);
+        }
+
+        return $result;
+    }
+
+
+
+    public function index()
+    {
+        $user = auth()->user();
+
+        $tests = Test::with('questions.answers')
+            ->where('status', true)
+            ->whereHas('lesson', function ($q) use ($user) {
+                $q->whereHas('course', function ($q2) use ($user) {
+                    $q2->where('grade_id', $user->grade_id)
+                        ->where('section_id', $user->section_id)
+                        ->where('status', true);
+                })->where('status', true);
+            })
+            ->paginate(10);
+
+        return $tests;
+    }
+
+
+    public function show($testId, $userId)
+    {
+        $user = User::findOrFail($userId);
+
+        // منع إعادة الحل
+        if (StudentTestAnswer::where('test_id', $testId)
+            ->where('user_id', $userId)
+            ->exists()
+        ) {
+            throw new \Exception('لقد تم حل هذا الامتحان مسبقًا.');
+        }
+
+        $test = Test::with('questions.answers')
+            ->where('status', true)
+            ->whereHas('lesson.course', function ($q) use ($user) {
+                $q->where('grade_id', $user->grade_id)
+                    ->where('section_id', $user->section_id)
+                    ->where('status', true);
+            })
+            ->findOrFail($testId);
+
+        return $test;
     }
 }

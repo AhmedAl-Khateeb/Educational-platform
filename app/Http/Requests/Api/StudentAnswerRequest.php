@@ -16,14 +16,11 @@ class StudentAnswerRequest extends FormRequest
         return [
             'answers' => 'required|array',
             'answers.*.question_id' => 'required|exists:questions,id',
-            'answers.*.format' => 'required|string|in:MCQ,TEXT,TRUE_FALSE,MATCHING',
+            'answers.*.format' => 'required|string|in:MCQ,TRUE_FALSE,MATCHING',
             'answers.*.answers' => 'required|array',
 
             // MCQ
             'answers.*.answers.*.selected_option' => 'nullable|integer',
-
-            // TEXT 
-            'answers.*.answers.*.text' => 'nullable|integer',
 
             // TRUE_FALSE 
             'answers.*.answers.*.value' => 'nullable|integer',

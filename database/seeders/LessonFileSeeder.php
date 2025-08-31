@@ -7,7 +7,7 @@ use Illuminate\Database\Seeder;
 
 class LessonFileSeeder extends Seeder
 {
-    public static int $count = 15;
+    public static int $count = 5;
 
     public function run(): void
     {

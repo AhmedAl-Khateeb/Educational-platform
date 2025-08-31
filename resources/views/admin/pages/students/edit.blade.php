@@ -59,7 +59,7 @@
                                 </select>
                             </div>
 
-                            <div class="form-group mb-3">
+                            {{-- <div class="form-group mb-3">
                                 <label>{{ __('dashboard.Class') }}</label>
                                 <select name="class" class="form-control">
                                     @foreach (\App\Enums\ClassEnum::labels() as $value => $label)
@@ -69,7 +69,7 @@
                                         </option>
                                     @endforeach
                                 </select>
-                            </div>
+                            </div> --}}
 
                             <button type="submit" class="btn btn-primary">{{ __('dashboard.Update') }}</button>
                             <a href="{{ route('students.index') }}"

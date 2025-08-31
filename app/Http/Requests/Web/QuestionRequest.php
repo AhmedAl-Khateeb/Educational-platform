@@ -24,15 +24,11 @@ class QuestionRequest extends FormRequest
             case FormatQuestionEnum::MCQ:
                 $rules['options'] = 'required|array|min:2';
                 $rules['options.*.text'] = 'required|string';
-                $rules['options.*.is_correct'] = 'required|in:0,1';
+                $rules['options.*.is_correct'] = 'nullable|boolean';
                 break;
 
             case FormatQuestionEnum::TRUE_FALSE:
-                $rules['answer'] = 'required|in:0,1';
-                break;
-
-            case FormatQuestionEnum::TEXT:
-                $rules['answer_text'] = 'required|string';
+                $rules['answer'] = 'required|in:True,False';
                 break;
 
             case FormatQuestionEnum::MATCHING:

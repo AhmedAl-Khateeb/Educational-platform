@@ -10,7 +10,7 @@ use Illuminate\Database\Seeder;
 class TestSeeder extends Seeder
 {
 
-    public static int $count = 20;
+    public static int $count = 10;
 
     public function run(): void
     {
@@ -22,6 +22,7 @@ class TestSeeder extends Seeder
                 'lesson_id' => $lessonIds[array_rand($lessonIds)],
                 'start_time' => Carbon::now(),
                 'end_time' => Carbon::now()->addHour(),
+                'description' => 'This is a description for Test ' . $i,
             ]);
         }
     }

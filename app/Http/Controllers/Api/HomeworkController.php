@@ -7,6 +7,7 @@ use App\Http\Requests\Api\HomeworkRequest;
 use App\Http\Resources\Api\HomeworkResource;
 use App\Services\Api\HomeworkService;
 use App\Traits\HttpResponse;
+use PhpParser\Node\Stmt\TryCatch;
 
 class HomeworkController extends Controller
 {
@@ -33,8 +34,12 @@ class HomeworkController extends Controller
     public function show($id)
     {
         $user = auth()->user();
-        $homework = $this->homeworkService->show($id, $user->id);
-        return $this->successResponse(new HomeworkResource($homework));
+        try {
+            $homework = $this->homeworkService->show($id, $user->id);
+            return $this->successResponse(new HomeworkResource($homework));
+        } catch (\Exception $e) {
+            return response()->json(['message' => $e->getMessage()], 400);
+        }
     }
 
     public function update(HomeworkRequest $request, $id)

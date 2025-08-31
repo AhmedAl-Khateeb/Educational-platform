@@ -120,7 +120,6 @@ class HomeworkController extends Controller
     }
 
 
-
     public function update(HomeworkRequest $request, $id)
     {
         $homework = Homework::findOrFail($id);
@@ -134,19 +133,13 @@ class HomeworkController extends Controller
             'description' => $request->description ?? null,
         ]);
 
-        // حذف جميع روابط الواجب السابقة
-        $homework->homeworkQuestions()->delete();
+        // ✅ هات IDs بتاعة الأسئلة القديمة اللي جاية من الفورم
+        $oldIds = collect($request->old_questions)->pluck('id')->filter()->toArray();
 
-        // ✅ حفظ أسئلة مختارة من البنك
-        if ($request->has('question_ids')) {
-            foreach ($request->question_ids as $qId) {
-                HomeworkQuestion::create([
-                    'homework_id' => $homework->id,
-                    'question_id' => $qId,
-                    'status' => 1,
-                ]);
-            }
-        }
+        // ✅ احذف أي سؤال مربوط بالواجب ومش موجود في الريكوست
+        $homework->homeworkQuestions()
+            ->whereNotIn('question_id', $oldIds)
+            ->delete();
 
         // ✅ تحديث الأسئلة القديمة
         if ($request->has('old_questions')) {
@@ -154,82 +147,38 @@ class HomeworkController extends Controller
                 $question = Question::find($oldQ['id'] ?? null);
                 if (!$question) continue;
 
-                $question->update([
-                    'question'  => $oldQ['question'],
-                    'format'    => $oldQ['format'],
-                    'lesson_id' => $request->lesson_id,
-                ]);
+                $this->questionService->update($question, $oldQ);
 
-                // معالجة MCQ
-                if ($oldQ['format'] == \App\Enums\FormatQuestionEnum::MCQ && !empty($oldQ['options'])) {
-                    $question->answers()->delete();
-                    foreach ($oldQ['options'] as $i => $optText) {
-                        $question->answers()->create([
-                            'answer'     => $optText,
-                            'is_correct' => in_array($i, $oldQ['correct'] ?? []) ? 1 : 0,
-                            'options'    => null,
-                        ]);
-                    }
-                }
-
-                // معالجة MATCHING
-                if ($oldQ['format'] == \App\Enums\FormatQuestionEnum::MATCHING && !empty($oldQ['pairs_left'])) {
-                    $question->answers()->delete();
-                    foreach ($oldQ['pairs_left'] as $i => $left) {
-                        $question->answers()->create([
-                            'answer'     => $left,
-                            'options'    => $oldQ['pairs_right'][$i] ?? '',
-                            'is_correct' => 1,
-                        ]);
-                    }
-                }
-
-                // ربط السؤال بالواجب
-                HomeworkQuestion::create([
-                    'homework_id' => $homework->id,
-                    'question_id' => $question->id,
-                    'status' => 1,
-                ]);
+                // تأكد إن العلاقة موجودة
+                $homework->homeworkQuestions()->updateOrCreate(
+                    ['homework_id' => $homework->id, 'question_id' => $question->id],
+                    ['status' => 1]
+                );
             }
         }
 
-        // ✅ حفظ أسئلة جديدة
+        // ✅ إضافة أسئلة جديدة
         if ($request->has('new_questions')) {
             foreach ($request->new_questions as $newQ) {
                 $newQ['lesson_id'] = $request->lesson_id;
                 $newQ['bank']      = 0;
 
-                // معالجة MCQ
-                if ($newQ['format'] == \App\Enums\FormatQuestionEnum::MCQ && !empty($newQ['options'])) {
-                    $options = [];
-                    foreach ($newQ['options'] as $i => $optText) {
-                        $options[] = [
-                            'text'       => $optText,
-                            'is_correct' => in_array($i, $newQ['correct'] ?? []) ? 1 : 0,
-                        ];
-                    }
-                    $newQ['options'] = $options;
-                }
-
-                // معالجة MATCHING
-                if ($newQ['format'] == \App\Enums\FormatQuestionEnum::MATCHING && !empty($newQ['pairs_left'])) {
-                    $pairs = [];
-                    foreach ($newQ['pairs_left'] as $i => $left) {
-                        $pairs[] = [
-                            'left'  => $left,
-                            'right' => $newQ['pairs_right'][$i] ?? '',
-                        ];
-                    }
-                    $newQ['pairs'] = $pairs;
-                }
-
                 $question = $this->questionService->store($newQ);
 
-                HomeworkQuestion::create([
-                    'homework_id' => $homework->id,
+                $homework->homeworkQuestions()->create([
                     'question_id' => $question->id,
                     'status'      => 1,
                 ]);
+            }
+        }
+
+        // ✅ أسئلة من بنك الأسئلة
+        if ($request->has('question_ids')) {
+            foreach ($request->question_ids as $qId) {
+                $homework->homeworkQuestions()->updateOrCreate(
+                    ['question_id' => $qId],
+                    ['status' => 1]
+                );
             }
         }
 

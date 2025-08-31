@@ -145,8 +145,9 @@ Route::middleware(['auth:sanctum'])->group(function () {
     });
 
     Route::prefix('tests')->group(function () {
-        Route::get('/test/{id}', [TestController::class, 'testQuestions']);
-        Route::post('{testId}/submit', [TestController::class, 'submitTestAnswers']);
-        Route::get('{testId}/answers', [TestController::class, 'studentAnswers']);
+        Route::get('/', [TestController::class, 'index']);
+        Route::get('/answers', [TestController::class, 'studentAnswers']);
+        Route::get('/{id}', [TestController::class, 'show']);
+        Route::post('{id}/submit', [TestController::class, 'submitAnswer']);
     });
 });

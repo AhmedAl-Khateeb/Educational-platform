@@ -109,7 +109,7 @@
                                 @empty
                                     <tr>
                                         <th colspan="6" class="text-danger text-center">
-                                            {{ __('menu.You dont have any data') }}</th>
+                                            {{ __('dashboard.You dont have any data') }}</th>
                                     </tr>
                                 @endforelse
 

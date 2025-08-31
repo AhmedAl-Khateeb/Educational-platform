@@ -5,57 +5,115 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\StudentTestAnswerRequest;
 use App\Http\Resources\Api\StudentTestAnswerResource;
-use App\Http\Resources\Api\TestQuestionResource;
 use App\Models\StudentTestAnswer;
-use App\Models\Test;
-use App\Models\TestQuestion;
 use App\Services\Api\TestService;
+use App\Traits\HttpResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 class TestController extends Controller
 {
+    use HttpResponse;
 
     public function __construct(private readonly TestService $testService) {}
 
 
-    public function submitTestAnswers(StudentTestAnswerRequest $request, $testId)
-    {
-        $data = $request->validated();
-        return $this->testService->submitTestAnswers($data['answers'], $testId);
-    }
 
-
-
-    // عرض إجابات الطالب مع الدرجة
-    public function studentAnswers($testId)
+    public function submitAnswer(StudentTestAnswerRequest $request, $testId)
     {
         $userId = Auth::id();
+        $data = $request->validated();
 
-        $answers = StudentTestAnswer::with(['testQuestion.question', 'option'])
-            ->whereHas('testQuestion', function ($q) use ($testId) {
-                $q->where('test_id', $testId);
-            })
-            ->where('user_id', $userId)
-            ->get();
+        try {
+            if (StudentTestAnswer::where('test_id', $testId)
+                ->where('user_id', $userId)
+                ->exists()
+            ) {
+                return response()->json([
+                    'message' => __('dashboard.This test has already been solved')
+                ], 400);
+            }
 
-        return StudentTestAnswerResource::collection($answers);
+            DB::beginTransaction(); // بدء المعاملة
+
+            $saved = $this->testService->submitAnswers($data['answers'], $testId, $userId);
+
+            if (!$saved) {
+                DB::rollBack();
+                return response()->json([
+                    'message' => __('dashboard.Could not save answers')
+                ], 400);
+            }
+
+            // حساب الدرجة
+            $studentAnswers = StudentTestAnswer::where('test_id', $testId)
+                ->where('user_id', $userId)
+                ->get();
+
+            $totalQuestions = $studentAnswers->count();
+            $correctCount = 0;
+
+            foreach ($studentAnswers as $answer) {
+                $correctAnswerIds = $answer->question->answers()->where('is_correct', 1)->pluck('id')->toArray();
+
+                if (is_array($answer->answer_id)) {
+                    if (array_intersect($answer->answer_id, $correctAnswerIds)) {
+                        $correctCount++;
+                    }
+                } else {
+                    if (in_array($answer->answer_id, $correctAnswerIds)) {
+                        $correctCount++;
+                    }
+                }
+            }
+
+            $percentage = $totalQuestions > 0 ? round(($correctCount / $totalQuestions) * 100, 2) : 0;
+            $wrongCount = $totalQuestions - $correctCount;
+
+            DB::commit(); // تأكيد الحفظ
+
+            return response()->json([
+                'message' => __('dashboard.Answers saved successfully'),
+                'total_questions' => $totalQuestions,
+                'correct_answers' => $correctCount,
+                'wrong_answers' => $wrongCount,
+                'percentage' => $percentage
+            ], 200);
+        } catch (\Exception $e) {
+            DB::rollBack(); // إذا حدث أي خطأ، ارجع كل شيء
+            return response()->json([
+                'message' => $e->getMessage(),
+            ], 400);
+        }
     }
 
 
-    public function testQuestions($id)
-    {
-        $exam = Test::with(['tests.question.answers'])
-            ->where('status', 1)
-            ->findOrFail($id);
 
-        return new TestQuestionResource($exam);
+    public function studentAnswers(Request $request)
+    {
+        $userId = $request->user()->id;
+        $answers = $this->testService->studentAnswers($userId);
+        return response()->json(['data' => $answers]);
     }
 
 
-    public function singleQuestion($testQuestionId)
+    public function index()
     {
-        $question = TestQuestion::with('question', 'studentAnswers')
-            ->findOrFail($testQuestionId);
-        return new TestQuestionResource($question);
+        $tests = $this->testService->index();
+        return $this->paginatedResponse($tests, StudentTestAnswerResource::class);
+    }
+
+
+    public function show($id)
+    {
+        $user = auth()->user();
+
+        try {
+            $test = $this->testService->show($id, $user->id);
+            return $this->successResponse(new StudentTestAnswerResource($test));
+        } catch (\Exception $e) {
+            return response()->json(['message' => $e->getMessage()], 400);
+        }
     }
 }

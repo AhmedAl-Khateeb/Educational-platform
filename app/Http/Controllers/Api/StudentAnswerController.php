@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\StudentAnswerRequest;
-use App\Http\Resources\Api\StudentAnswerResource;
 use App\Models\StudentHomeworkAnswer;
 use App\Services\Api\StudentAnswerService;
 use Illuminate\Http\Request;
@@ -26,7 +25,6 @@ class StudentAnswerController extends Controller
         $data = $request->validated();
 
         try {
-            // تحقق أولًا إذا الطالب حل الواجب مسبقًا
             if (StudentHomeworkAnswer::where('homework_id', $testId)
                 ->where('user_id', $userId)
                 ->exists()
@@ -36,11 +34,47 @@ class StudentAnswerController extends Controller
                 ], 400);
             }
 
-            // إذا لم يحل من قبل، احفظ الإجابات
-            $this->studentAnswerService->submitAnswers($data['answers'], $testId, $userId);
+            $saved = $this->studentAnswerService->submitAnswers($data['answers'], $testId, $userId);
+
+            if (!$saved) {
+                return response()->json([
+                    'message' => __('dashboard.Could not save answers')
+                ], 400);
+            }
+
+            // حساب الدرجة
+            $studentAnswers = StudentHomeworkAnswer::where('homework_id', $testId)
+                ->where('user_id', $userId)
+                ->get();
+
+            $totalQuestions = $studentAnswers->count();
+            $correctCount = 0;
+
+            foreach ($studentAnswers as $answer) {
+                $correctAnswerIds = $answer->question->answers()->where('is_correct', 1)->pluck('id')->toArray();
+
+                if (is_array($answer->answer_id)) {
+                    // اجابة الطالب array
+                    if (array_intersect($answer->answer_id, $correctAnswerIds)) {
+                        $correctCount++;
+                    }
+                } else {
+                    if (in_array($answer->answer_id, $correctAnswerIds)) {
+                        $correctCount++;
+                    }
+                }
+            }
+
+            $percentage = $totalQuestions > 0 ? round(($correctCount / $totalQuestions) * 100, 2) : 0;
+
+            $wrongCount = $totalQuestions - $correctCount;
 
             return response()->json([
                 'message' => __('dashboard.Answers saved successfully'),
+                'total_questions' => $totalQuestions,
+                'correct_answers' => $correctCount,
+                'wrong_answers' => $wrongCount,
+                'percentage' => $percentage
             ], 200);
         } catch (\Exception $e) {
             return response()->json([

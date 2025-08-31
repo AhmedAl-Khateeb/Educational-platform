@@ -122,113 +122,54 @@ class LessonExamController extends Controller
 
     public function update(TestRequest $request, $id)
     {
-        $exam = Test::findOrFail($id);
-        $exam->update([
-            'name' => $request->name,
-            'lesson_id' => $request->lesson_id,
-            'degree' => $request->degree,
-            'status' => 1,
+        $test = Test::findOrFail($id);
+
+        // تحديث بيانات الامتحان
+        $test->update([
+            'name'       => $request->name,
+            'lesson_id'  => $request->lesson_id,
+            'degree'     => $request->degree,
             'start_time' => $request->start_time,
-            'end_time' => $request->end_time,
-            'description' => $request->description ?? null,
+            'end_time'   => $request->end_time,
+            'description' => $request->description,
         ]);
 
-        // حذف جميع روابط الامتحان السابقة
-        $exam->tests()->delete();
-
-        // ✅ حفظ أسئلة مختارة من البنك
-        if ($request->has('question_ids')) {
-            foreach ($request->question_ids as $qId) {
-                TestQuestion::create([
-                    'test_id' => $exam->id,
-                    'question_id' => $qId,
-                ]);
-            }
-        }
-
-        // ✅ تحديث الأسئلة القديمة
+        // تحديث الأسئلة القديمة
         if ($request->has('old_questions')) {
-            foreach ($request->old_questions as $oldQ) {
-                $question = Question::find($oldQ['id'] ?? null);
-                if (!$question) continue;
-
-                $question->update([
-                    'question' => $oldQ['question'],
-                    'format' => $oldQ['format'],
-                    'lesson_id' => $request->lesson_id,
-                ]);
-
-                // معالجة MCQ
-                if ($oldQ['format'] == \App\Enums\FormatQuestionEnum::MCQ && !empty($oldQ['options'])) {
-                    $question->options()->delete();
-                    foreach ($oldQ['options'] as $i => $optText) {
-                        $question->options()->create([
-                            'option' => $optText,
-                            'is_correct' => in_array($i, $oldQ['correct'] ?? []) ? 1 : 0,
-                        ]);
-                    }
-                }
-
-                // معالجة MATCHING
-                if ($oldQ['format'] == \App\Enums\FormatQuestionEnum::MATCHING && !empty($oldQ['pairs_left'])) {
-                    $question->pairs()->delete();
-                    foreach ($oldQ['pairs_left'] as $i => $left) {
-                        $question->pairs()->create([
-                            'left' => $left,
-                            'right' => $oldQ['pairs_right'][$i] ?? '',
-                        ]);
-                    }
-                }
-
-                // ربط السؤال بالامتحان
-                TestQuestion::create([
-                    'test_id' => $exam->id,
-                    'question_id' => $question->id,
-                ]);
+            foreach ($request->old_questions as $q) {
+                $this->questionService->update($q['id'], $q);
             }
         }
 
-        // ✅ حفظ أسئلة جديدة
+        // إضافة أسئلة جديدة
         if ($request->has('new_questions')) {
-            foreach ($request->new_questions as $newQ) {
-                $newQ['lesson_id'] = $request->lesson_id;
-                $newQ['bank'] = 0;
-
-                // معالجة MCQ
-                if ($newQ['format'] == \App\Enums\FormatQuestionEnum::MCQ && !empty($newQ['options'])) {
-                    $options = [];
-                    foreach ($newQ['options'] as $i => $optText) {
-                        $options[] = [
-                            'text' => $optText,
-                            'is_correct' => in_array($i, $newQ['correct'] ?? []) ? 1 : 0,
-                        ];
-                    }
-                    $newQ['options'] = $options;
-                }
-
-                // معالجة MATCHING
-                if ($newQ['format'] == \App\Enums\FormatQuestionEnum::MATCHING && !empty($newQ['pairs_left'])) {
-                    $pairs = [];
-                    foreach ($newQ['pairs_left'] as $i => $left) {
-                        $pairs[] = [
-                            'left' => $left,
-                            'right' => $newQ['pairs_right'][$i] ?? '',
-                        ];
-                    }
-                    $newQ['pairs'] = $pairs;
-                }
-
-                $question = $this->questionService->store($newQ);
+            foreach ($request->new_questions as $q) {
+                $q['lesson_id'] = $request->lesson_id;
+                $q['bank'] = 0;
+                $question = $this->questionService->store($q);
 
                 TestQuestion::create([
-                    'test_id' => $exam->id,
+                    'test_id'     => $test->id,
                     'question_id' => $question->id,
                 ]);
             }
         }
 
-        return redirect()->route('exam.index')->with('edit', __('dashboard.Exam Updated Successfully'));
+        // حذف الأسئلة
+        if ($request->has('removed_questions')) {
+            foreach ($request->removed_questions as $qid) {
+                TestQuestion::where('test_id', $test->id)
+                    ->where('question_id', $qid)
+                    ->delete();
+
+                $this->questionService->delete($qid);
+            }
+        }
+
+        return redirect()->route('exam.index')->with('success', __('dashboard.Test updated successfully'));
     }
+
+
 
 
     public function show($id)

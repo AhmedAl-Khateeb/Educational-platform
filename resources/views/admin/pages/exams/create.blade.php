@@ -137,9 +137,8 @@
             <label class="form-label">{{ __('dashboard.Question Type') }}</label>
             <select name="new_questions[${index}][format]" class="form-select mb-2 question-type-select" required>
                 <option value="1">{{ \App\Enums\FormatQuestionEnum::MCQ }}</option>
-                <option value="2">{{ \App\Enums\FormatQuestionEnum::TEXT }}</option>
-                <option value="3">{{ \App\Enums\FormatQuestionEnum::TRUE_FALSE }}</option>
-                <option value="4">{{ \App\Enums\FormatQuestionEnum::MATCHING }}</option>
+                <option value="2">{{ \App\Enums\FormatQuestionEnum::TRUE_FALSE }}</option>
+                <option value="3">{{ \App\Enums\FormatQuestionEnum::MATCHING }}</option>
             </select>
 
             <div class="question-content"></div>
@@ -171,18 +170,14 @@
                     <button type="button" class="btn btn-sm btn-secondary mt-1 add-mcq-option">Add Option</button>
                 `;
                     break;
-                case 2: // TEXT
-                    html = `<label>Answer</label>
-                        <textarea name="new_questions[${idx}][answer]" class="form-control mb-2" required></textarea>`;
-                    break;
-                case 3: // TRUE_FALSE
+                case 2: // TRUE_FALSE
                     html = `<label>Answer</label>
                         <select name="new_questions[${idx}][answer]" class="form-select mb-2">
                             <option value="true">True</option>
                             <option value="false">False</option>
                         </select>`;
                     break;
-                case 4: // MATCHING
+                case 3: // MATCHING
                     html = `
                     <label>Pairs</label>
                     <div class="matching-pairs-container mb-2">
@@ -209,7 +204,7 @@
                 });
             }
 
-            if (type === 4) {
+            if (type === 3) {
                 container.querySelector('.add-matching-pair').addEventListener('click', function() {
                     const div = document.createElement('div');
                     div.className = 'd-flex gap-2 mb-2';

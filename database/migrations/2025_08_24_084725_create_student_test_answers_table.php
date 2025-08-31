@@ -13,11 +13,11 @@ return new class extends Migration
     {
         Schema::create('student_test_answers', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('test_question_id')->constrained('test_questions')->cascadeOnDelete();
+            $table->foreignId('test_id')->constrained('tests')->cascadeOnDelete();
             $table->foreignId('user_id')->constrained('users')->cascadeOnDelete();
             $table->foreignId('question_id')->constrained('questions')->cascadeOnDelete();
-            // $table->foreignId('option_id')->nullable()->constrained('question_options')->cascadeOnDelete();
-            $table->text('answer')->nullable();
+            $table->text('answer_id')->nullable();
+            $table->unsignedBigInteger('is_correct_id')->nullable();
             $table->timestamps();
         });
     }

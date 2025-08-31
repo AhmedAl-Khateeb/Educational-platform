@@ -96,7 +96,8 @@
                                     <th>{{ __('dashboard.Email') }}</th>
                                     <th>{{ __('dashboard.Country') }}</th>
                                     <th>{{ __('dashboard.Governorate') }}</th>
-                                    <th>{{ __('dashboard.Class') }}</th>
+                                    <th>{{ __('dashboard.Grade') }}</th>
+                                    <th>{{ __('dashboard.Section') }}</th>
                                     <th>{{ __('dashboard.Action') }}</th>
                                 </tr>
                             </thead>
@@ -109,7 +110,8 @@
                                         <td>{{ $item->email }}</td>
                                         <td>{{ $item->country->name }}</td>
                                         <td>{{ $item->governorate->name }}</td>
-                                        <td>{{ \App\Enums\ClassEnum::labels()[$item->class] ?? '' }}</td>
+                                        <td>{{ $item->grade->name ?? '-' }}</td>
+                                        <td>{{ $item->section->name ?? '-' }}</td>
 
                                         <td>
                                             <a href="{{ route('students.edit', $item->id) }}"><i

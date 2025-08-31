@@ -64,10 +64,7 @@
                                         {{ old('format', $question->format ?? '') == \App\Enums\FormatQuestionEnum::TRUE_FALSE ? 'selected' : '' }}>
                                         {{ __('dashboard.True / False') }}
                                     </option>
-                                    <option value="{{ \App\Enums\FormatQuestionEnum::TEXT }}"
-                                        {{ old('format', $question->format ?? '') == \App\Enums\FormatQuestionEnum::TEXT ? 'selected' : '' }}>
-                                        {{ __('dashboard.Text Answer') }}
-                                    </option>
+
                                     <option value="{{ \App\Enums\FormatQuestionEnum::MATCHING }}"
                                         {{ old('format', $question->format ?? '') == \App\Enums\FormatQuestionEnum::MATCHING ? 'selected' : '' }}>
                                         {{ __('dashboard.Matching') }}
@@ -110,12 +107,6 @@
                                         {{ __('dashboard.False') }}
                                     </option>
                                 </select>
-                            </div>
-
-                            {{-- Text Answer --}}
-                            <div id="text-wrapper" class="mb-3" style="display:none;">
-                                <h5>{{ __('dashboard.Expected Answer') }}</h5>
-                                <textarea name="answer_text" class="form-control">{{ old('answer_text', $question->answers[0]->answer ?? '') }}</textarea>
                             </div>
 
                             {{-- Matching --}}
@@ -162,7 +153,6 @@
             const wrappers = {
                 mcq: document.getElementById('options-wrapper'),
                 tf: document.getElementById('true-false-wrapper'),
-                text: document.getElementById('text-wrapper'),
                 match: document.getElementById('matching-wrapper'),
             };
 
@@ -171,7 +161,6 @@
                 let val = formatSelect.value;
                 if (val == "{{ \App\Enums\FormatQuestionEnum::MCQ }}") wrappers.mcq.style.display = 'block';
                 if (val == "{{ \App\Enums\FormatQuestionEnum::TRUE_FALSE }}") wrappers.tf.style.display = 'block';
-                if (val == "{{ \App\Enums\FormatQuestionEnum::TEXT }}") wrappers.text.style.display = 'block';
                 if (val == "{{ \App\Enums\FormatQuestionEnum::MATCHING }}") wrappers.match.style.display = 'block';
             }
 

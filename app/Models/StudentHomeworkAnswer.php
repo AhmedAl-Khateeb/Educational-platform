@@ -35,4 +35,14 @@ class StudentHomeworkAnswer extends Model
     {
         return $this->belongsTo(User::class, 'user_id');
     }
+
+    public function answer()
+    {
+        return $this->belongsTo(Answer::class);
+    }
+
+    public function isCorrect()
+    {
+        return $this->belongsTo(Answer::class, 'is_correct_id');
+    }
 }
