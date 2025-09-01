@@ -141,12 +141,38 @@
             </a>
         </li>
 
-        {{-- Subscriptions --}}
-        <li class="menu-item @yield('subscription_active')">
-            <a href="{{ route('subscriptions.index') }}" class="menu-link">
-                <i class="fa-solid fa-box-open me-2"></i>
-                <div>{{ __('dashboard.Subscriptions') }}</div>
+        <li class="menu-item @yield('subscription_open')">
+            <a href="javascript:void(0);" class="menu-link menu-toggle">
+                <i class="menu-icon tf-icons bx bx-dock-top"></i>
+                <div data-i18n="Account Settings">{{ __('dashboard.Subscriptions') }}</div>
             </a>
+            <ul class="menu-sub">
+                <li class="menu-item @yield('subscription_active')">
+                    <a href="{{ route('subscriptions.section') }}" class="menu-link">
+                        <div data-i18n="Account">{{ __('dashboard.Section subscriptions') }}</div>
+                    </a>
+                </li>
+                <li class="menu-item @yield('subscription_active_monthly')">
+                    <a href="{{ route('subscriptions.monthly') }}" class="menu-link">
+                        <div data-i18n="Notifications">{{ __('dashboard.Monthly subscriptions') }}</div>
+                    </a>
+                </li>
+                <li class="menu-item @yield('subscription_active_term')">
+                    <a href="{{ route('subscriptions.term') }}" class="menu-link">
+                        <div data-i18n="Connections">{{ __('dashboard.Term subscriptions') }}</div>
+                    </a>
+                </li>
+                <li class="menu-item @yield('subscription_active_waiting')">
+                    <a href="{{ route('subscriptions.waiting') }}" class="menu-link">
+                        <div data-i18n="Connections">{{ __('dashboard.Subscriptions Waiting') }}</div>
+                    </a>
+                </li>
+                <li class="menu-item @yield('subscription_active_rejected')">
+                    <a href="{{ route('subscriptions.rejected') }}" class="menu-link">
+                        <div data-i18n="Connections">{{ __('dashboard.Rejected Subscriptions') }}</div>
+                    </a>
+                </li>
+            </ul>
         </li>
 
         {{-- Notifications --}}

@@ -17,11 +17,13 @@ return new class extends Migration
             $table->foreignId('user_id')->constrained('users')->cascadeOnDelete();
             $table->foreignId('package_id')->constrained('packages')->cascadeOnDelete();
             $table->foreignId('course_id')->nullable()->constrained('courses')->cascadeOnDelete();
+            $table->foreignId('lesson_id')->nullable()->constrained('lessons')->cascadeOnDelete();
             $table->date('start_date')->nullable();
             $table->date('end_date')->nullable();
-            $table->integer('remaining_sessions')->nullable();
             $table->tinyInteger('status')->default(SubScriptionEnum::PENDING);
             $table->boolean('subscriber')->default(false);
+            $table->unsignedTinyInteger('month')->nullable();
+            $table->unsignedTinyInteger('semester')->nullable();
             $table->timestamps();
         });
     }

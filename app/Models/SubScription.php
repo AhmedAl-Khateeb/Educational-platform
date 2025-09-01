@@ -4,13 +4,12 @@ namespace App\Models;
 
 use App\Enums\PackagesTypeEnum;
 use App\Enums\SubScriptionEnum;
-use App\Traits\SubScriptionRelation;
 use Illuminate\Database\Eloquent\Model;
 use Spatie\Translatable\HasTranslations;
 
 class SubScription extends Model
 {
-    use HasTranslations, SubScriptionRelation;
+    use HasTranslations;
 
     protected $table = 'sub_scriptions';
 
@@ -19,41 +18,63 @@ class SubScription extends Model
         'package_id',
         'start_date',
         'end_date',
-        'remaining_sessions',
         'status',
         'course_id',
-        'subscriber',
+        'lesson_id',
+        'month',
+        'semester',
     ];
 
+    protected $casts = [
+        'start_date' => 'datetime',
+        'end_date' => 'datetime',
+    ];
 
+    // ✅ العلاقات
+    public function user()
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    public function package()
+    {
+        return $this->belongsTo(Package::class);
+    }
+
+    public function course()
+    {
+        return $this->belongsTo(Course::class);
+    }
+
+    public function lesson()
+    {
+        return $this->belongsTo(Lesson::class);
+    }
+
+    public function getPackageLabelAttribute(): string
+    {
+        return PackagesTypeEnum::getLabel($this->package_id);
+    }
+
+    // ✅ التحقق من صلاحية الاشتراك
     public function isActive(): bool
     {
         if ($this->status !== SubScriptionEnum::ACTIVE) {
             return false;
         }
 
-        // بالحصة (حصة واحدة)
-        if ($this->package->duration === PackagesTypeEnum::SECTION) {
-            return $this->remaining_sessions > 0;
+        if ($this->package_id === PackagesTypeEnum::SECTION->value) {
+            return true;
         }
 
-        // الشهر أو الترم
         return now()->between($this->start_date, $this->end_date);
     }
 
+    // ✅ استهلاك الاشتراك
     public function consume(): void
     {
-        if ($this->package->duration === PackagesTypeEnum::SECTION) {
-            $this->decrement('remaining_sessions');
-
-            if ($this->remaining_sessions <= 0) {
-                $this->update(['status' => SubScriptionEnum::EXPIRED]);
-            }
+        if ($this->package_id === PackagesTypeEnum::SECTION->value) {
+            $this->update(['status' => SubScriptionEnum::EXPIRED]);
         }
     }
-
-    protected $casts = [
-        'start_date' => 'datetime',
-        'end_date' => 'datetime',
-    ];
 }

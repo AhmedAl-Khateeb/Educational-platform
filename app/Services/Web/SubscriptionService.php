@@ -2,25 +2,48 @@
 
 namespace App\Services\Web;
 
+use App\Enums\PackagesTypeEnum;
 use App\Enums\SubScriptionEnum;
 use App\Models\SubScription;
 use App\Notifications\UserStatusChangedNotification;
 
 class SubscriptionService
 {
-    public function index()
+    public function showSection()
     {
-        return SubScription::with(['package', 'user'])->where('status', SubScriptionEnum::ACTIVE)->latest()->paginate(10);
+        return SubScription::with(['package', 'user', 'course', 'lesson'])
+            ->where('status', SubScriptionEnum::ACTIVE->value)
+            ->where('package_id', PackagesTypeEnum::SECTION->value)
+            ->latest()->paginate(10);
     }
+
+    public function monthly()
+    {
+        return SubScription::with(['package', 'user', 'course', 'lesson'])
+            ->where('status', SubScriptionEnum::ACTIVE->value)
+            ->where('package_id', PackagesTypeEnum::MONTHLY->value)
+            ->latest()->paginate(10);
+    }
+
+    public function term()
+    {
+        return SubScription::with(['package', 'user', 'course', 'lesson'])
+            ->where('status', SubScriptionEnum::ACTIVE->value)
+            ->where('package_id', PackagesTypeEnum::TERM->value)
+            ->latest()->paginate(10);
+    }
+
 
     public function waiting()
     {
-        return SubScription::where('status', SubScriptionEnum::PENDING)->latest()->paginate(10);
+        return SubScription::where('status', SubScriptionEnum::PENDING)
+            ->with(['user', 'package', 'course', 'lesson'])->latest()->paginate(10);
     }
 
     public function rejacted()
     {
-        return SubScription::where('status', SubScriptionEnum::CANCELED)->latest()->paginate(10);
+        return SubScription::where('status', SubScriptionEnum::CANCELED)
+            ->with(['package', 'user', 'course', 'lesson'])->latest()->paginate(10);
     }
 
     public function delete($id)

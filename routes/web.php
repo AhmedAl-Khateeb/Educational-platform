@@ -52,6 +52,7 @@ Route::group(
         Route::post('admin/login', [AdminLoginController::class, 'login'])->name('admin.login.submit');
         Route::post('admin/logout', [AdminLoginController::class, 'logout'])->name('admin.logout');
 
+        Route::get('forgot-password-email', [AdminLoginController::class, 'showForgetPasswordEmailForm'])->name('password.email.form');
         Route::get('forgot-password', [AdminLoginController::class, 'forgotPasswordForm'])->name('password.request');
         Route::post('forgot-password', [AdminLoginController::class, 'forgetPassword'])->name('password.send.code');
         Route::post('password/verify-code', [AdminLoginController::class, 'verifyCode'])->name('password.verify.code');
@@ -115,7 +116,9 @@ Route::group(
 
             // SubScription
             Route::prefix('subscriptions')->group(function () {
-                Route::get('index', [SubscriptionController::class, 'index'])->name('subscriptions.index');
+                Route::get('index', [SubscriptionController::class, 'showSection'])->name('subscriptions.section');
+                Route::get('monthly', [SubscriptionController::class, 'monthly'])->name('subscriptions.monthly');
+                Route::get('term', [SubscriptionController::class, 'term'])->name('subscriptions.term');
                 Route::get('waiting', [SubscriptionController::class, 'waiting'])->name('subscriptions.waiting');
                 Route::get('rejected', [SubscriptionController::class, 'rejected'])->name('subscriptions.rejected');
                 Route::get('/subscriptions/{id}', [SubscriptionController::class, 'destroy'])->name('subscriptions.delete');
@@ -215,7 +218,7 @@ Route::group(
                 Route::post('/store', [PackageController::class, 'store'])->name('package.store');
                 Route::get('/{id}/edit', [PackageController::class, 'edit'])->name('package.edit');
                 Route::put('/{id}/update', [PackageController::class, 'update'])->name('package.update');
-                Route::delete('package/{id}', [PackageController::class, 'destroy'])->name('package.delete');
+                Route::get('package/{id}', [PackageController::class, 'destroy'])->name('package.delete');
             });
 
             Route::prefix('grader')->group(function () {

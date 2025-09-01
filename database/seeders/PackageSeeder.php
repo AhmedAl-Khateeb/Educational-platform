@@ -14,24 +14,24 @@ class PackageSeeder extends Seeder
     {
         Package::create([
             'name' => [
-                'en' => 'Basic',
-                'ar' => 'اساسي'
+                'en' => 'Section',
+                'ar' => 'حصه'
             ],
             'duration' => PackagesTypeEnum::SECTION,
             'price' => rand(50, 250),
         ]);
         Package::create([
             'name' => [
-                'en' => 'Basic',
-                'ar' => 'اساسي'
+                'en' => 'Monthly',
+                'ar' => 'شهر'
             ],
             'duration' => PackagesTypeEnum::MONTHLY,
             'price' => rand(50, 250),
         ]);
         Package::create([
             'name' => [
-                'en' => 'Basic',
-                'ar' => 'اساسي'
+                'en' => 'Term',
+                'ar' => 'الترم'
             ],
             'duration' => PackagesTypeEnum::TERM,
             'price' => rand(50, 250),

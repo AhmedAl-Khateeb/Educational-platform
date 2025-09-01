@@ -60,7 +60,10 @@ class CourseController extends Controller
     public function show(Course $course)
     {
         $course->load(['lessons.files',  'lessons.homeworks', 'lessons.tests']);
-        return view('admin.pages.courses.show', compact('course'));
+        $comments = $course->comments()->with('user')->paginate(5);
+
+        $ratings = $course->ratings()->with('user')->paginate(5);
+        return view('admin.pages.courses.show', compact('course', 'comments', 'ratings'));
     }
 
     public function edit(Course $course)

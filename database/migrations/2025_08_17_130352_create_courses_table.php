@@ -22,6 +22,8 @@ return new class extends Migration
             $table->foreignId('category_id')->constrained('categories')->cascadeOnDelete();
             $table->unsignedBigInteger('views')->default(0);
             $table->boolean('status')->default(true);
+            $table->unsignedTinyInteger('month')->nullable()->comment('مدة الاشتراك بالشهور');
+            $table->unsignedTinyInteger('semester')->nullable()->comment('مدة الاشتراك بالترم');
             $table->timestamps();
         });
     }

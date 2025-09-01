@@ -41,14 +41,12 @@
         <div class="container-xxl flex-grow-1 container-p-y">
 
             <h4 class="content-title mb-0 text-center mb-3">{{ __('dashboard.Packages') }}</h4>
-            {{-- <div class="d-flex justify-content-between align-items-center mb-4">
+            {{-- <div class="d-flex justify-content-end align-items-center mb-4">
 
-        <div class="d-flex" style="gap: 10px;">
-            <input type="text" id="packageSearch" class="form-control bg-dark text-white"
-                placeholder="Search by Package Name" style="width: 250px">
-            <a class="btn btn-success" href="{{ route('package.create') }}">{{ __('dashboard.Add Package+') }}</a>
-        </div>
-    </div> --}}
+                <div class="d-flex" style="gap: 10px;">
+                    <a class="btn btn-success" href="{{ route('package.create') }}">{{ __('dashboard.Add Package+') }}</a>
+                </div>
+            </div> --}}
 
             <div class="card">
                 <div class="card-body">
@@ -87,6 +85,9 @@
                         <div class="d-flex justify-content-center">
                             {{ $packages->links('pagination::bootstrap-4') }}
                         </div>
+                    </div>
+                    <div class="d-flex gap-2 mt-3">
+                        <a href="{{ route('admin.home.index') }}" class="btn btn-secondary">{{ __('dashboard.Back') }}</a>
                     </div>
                 </div>
 

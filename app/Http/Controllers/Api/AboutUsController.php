@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Enums\SubScriptionEnum;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Api\AboutUsResource;
 use App\Http\Resources\Api\CategoryResource;
@@ -77,11 +78,10 @@ class AboutUsController extends Controller
     {
         $user = auth()->user();
         $subscriptions = $user->subscriptions()->with([
-            'course.admin',
             'course.grade',
             'course.section',
             'package'
-        ])->paginate(10);
+        ])->where('status', SubScriptionEnum::ACTIVE)->paginate(10);
 
         return $this->paginatedResponse($subscriptions, SubscriptionResource::class);
     }

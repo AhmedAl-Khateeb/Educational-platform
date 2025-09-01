@@ -1,6 +1,7 @@
 @extends('admin.layouts.app')
 
 @section('subscription_active', 'active')
+@section('subscription_open','open')
 
 @section('content')
 
@@ -47,7 +48,7 @@
         <!-- Content -->
         <div class="container-xxl flex-grow-1 container-p-y">
             <h4 class="fw-bold py-3 mb-4 text-center"><span class="text-muted fw-light"></span>
-                {{ __('dashboard.Subscriptions') }}</h4>
+                {{ __('dashboard.Section subscriptions') }}</h4>
 
             <!-- Basic Bootstrap Table -->
             <div class="card">
@@ -80,7 +81,7 @@
                                     <th>{{ __('dashboard.User Name') }}</th>
                                     <th>{{ __('dashboard.User Email') }}</th>
                                     <th>{{ __('dashboard.Package') }}</th>
-                                    <th>{{ __('dashboard.Course') }}</th>
+                                    <th>{{ __('dashboard.Lesson') }}</th>
                                     <th>{{ __('dashboard.Start Date') }}</th>
                                     <th>{{ __('dashboard.End Date') }}</th>
                                     <th>{{ __('dashboard.Action') }}</th>
@@ -93,7 +94,7 @@
                                         <td>{{ $subscription->user->name ?? 'غير موجود' }}</td>
                                         <td>{{ $subscription->user->email ?? 'غير موجود' }}</td>
                                         <td>{{ $subscription->package->name ?? 'غير محددة' }}</td>
-                                        <td>{{ $subscription->course->name ?? 'لكل الكورسات' }}</td>
+                                        <td>{{ $subscription->lesson->title ?? '-'}}</td>
                                         <td>{{ $subscription->start_date ? $subscription->start_date->format('Y-m-d') : '-' }}
                                         </td>
                                         <td>{{ $subscription->end_date ? $subscription->end_date->format('Y-m-d') : '-' }}

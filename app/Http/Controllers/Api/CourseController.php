@@ -29,7 +29,6 @@ class CourseController extends Controller
     {
         $userId = auth()->id();
         $courses = $this->courseService->index($userId);
-        // dd($userId);
         return $this->paginatedResponse($courses, CourseResource::class);
     }
 
@@ -45,31 +44,35 @@ class CourseController extends Controller
     public function subscribe(SubScriptionCourseRequest $request, $courseId = null)
     {
         $user = $request->user();
-        $request->validated();
+        $data = $request->validated();
 
-        $packageId = $request->package_id;
-        $sessions = $request->sessions;
-
-        // إذا الحزمة SECTION → تأكد إن courseId موجود
-        if ($packageId == PackagesTypeEnum::SECTION && !$courseId) {
-            return response()->json([
-                'message' => __('dashboard.Please provide a course ID for SECTION package')
-            ], 400);
-        }
-
-        $result = $this->courseService->subscribe($user->id, $courseId, $packageId, $sessions);
+        $result = $this->courseService->subscribe(
+            $user->id,
+            $courseId,
+            $data['package_id'],
+            $data['lesson_id'] ?? null,
+            $data['month'] ?? null,
+            $data['semester'] ?? null
+        );
 
         if (!$result['success']) {
             return response()->json(['message' => $result['message']], 400);
         }
 
+        $subscription = $result['subscription'];
+        $packageLabel = PackagesTypeEnum::getLabel($subscription->package_id ?? 0);
+
+        // ✅ إشعار للأدمن
         $admins = Admin::all();
         foreach ($admins as $admin) {
-            $admin->notify(new DashboardNotification("يوجد اشتراك جديد: {$user->name}"));
+            $admin->notify(
+                new DashboardNotification("يوجد اشتراك جديد: {$user->name} - نوع الاشتراك: {$packageLabel}")
+            );
         }
 
-        return $this->okResponse(
-            message: __('dashboard.subscription_created_success')
-        );
+        return response()->json([
+            'message' => 'تم إنشاء الاشتراك بنجاح وهو في انتظار موافقة الأدمن',
+            'package' => PackagesTypeEnum::getLabel($subscription->package_id),
+        ], 201);
     }
 }

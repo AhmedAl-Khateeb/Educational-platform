@@ -11,11 +11,22 @@ class SubscriptionController extends Controller
 
     public function __construct(private readonly SubscriptionService $subscriptionService) {}
 
-
-    public function index()
+    public function showSection()
     {
-        $subscriptions = $this->subscriptionService->index();
-        return view('admin.pages.subscriptions.index', compact('subscriptions'));
+        $subscriptions = $this->subscriptionService->showSection();
+        return view('admin.pages.subscriptions.section', compact('subscriptions'));
+    }
+
+    public function monthly()
+    {
+        $subscriptions = $this->subscriptionService->monthly();
+        return view('admin.pages.subscriptions.monthly', compact('subscriptions'));
+    }
+
+    public function term()
+    {
+        $subscriptions = $this->subscriptionService->term();
+        return view('admin.pages.subscriptions.term', compact('subscriptions'));
     }
 
     public function waiting()

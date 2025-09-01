@@ -25,6 +25,8 @@ class Course extends Model
         'section_id',
         'status',
         'video_url',
+        'month',
+        'semester',
     ];
 
     public $translatable = ['name', 'description'];
@@ -43,15 +45,27 @@ class Course extends Model
             return 0;
         }
 
-        return $this->subscriptions()
-            ->where('user_id', $userId)
-            ->where('status', SubScriptionEnum::ACTIVE)
-            ->whereIn('package_id', PackagesTypeEnum::getAvailable())
-            ->where(function ($q) {
-                $q->where('course_id', $this->id)
-                    ->orWhereNull('course_id');
-            })
-            ->exists() ? 1 : 0;
+        // 1️⃣ اشتراك بالحصة (على مستوى الدروس)
+        $sectionSubscription = SubScription::where('user_id', $userId)
+            ->where('status', SubScriptionEnum::ACTIVE->value)
+            ->where('package_id', PackagesTypeEnum::SECTION->value)
+            ->whereIn('lesson_id', $this->lessons->pluck('id')) // نشوف دروس الكورس الحالي
+            ->exists();
+
+        if ($sectionSubscription) {
+            return 1;
+        }
+
+        // 2️⃣ اشتراك شهري أو ترم (على مستوى كل الكورسات)
+        $globalSubscription = SubScription::where('user_id', $userId)
+            ->where('status', SubScriptionEnum::ACTIVE->value)
+            ->whereIn('package_id', [
+                PackagesTypeEnum::MONTHLY->value,
+                PackagesTypeEnum::TERM->value,
+            ])
+            ->exists();
+
+        return $globalSubscription ? 1 : 0;
     }
 
 

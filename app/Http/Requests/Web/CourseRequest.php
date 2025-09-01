@@ -40,6 +40,8 @@ class CourseRequest extends FormRequest
             'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
             'status' => 'required|in:1,0',
             'video_url' => 'nullable|url',
+            'month' => 'nullable|integer|min:1|max:12',
+            'semester' => 'nullable|integer|min:1|max:2',
         ];
     }
 }

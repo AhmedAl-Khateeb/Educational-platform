@@ -246,8 +246,88 @@
                                 <p class="text-muted text-center">{{ __('dashboard.No Exams Found') }}</p>
                             @endif
 
+                            <hr class="text-black mt-4">
+
+                            {{-- Comments Section --}}
+
+                            @if ($comments->count())
+                                <h5 class="mb-3 text-center">{{ __('dashboard.Course Comments') }}</h5>
+                                <div class="table-responsive">
+                                    <table class="table table-bordered text-center">
+                                        <thead class="table-light">
+                                            <tr>
+                                                <th>#</th>
+                                                <th>{{ __('dashboard.User Name') }}</th>
+                                                <th>{{ __('dashboard.Comment') }}</th>
+                                                <th>{{ __('dashboard.Course') }}</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach ($comments as $index => $comment)
+                                                <tr>
+                                                    <td>{{ $comments->firstItem() + $index }}</td>
+                                                    <td>{{ $comment->user->name ?? '-' }}</td>
+                                                    <td>{{ $comment->comment }}</td>
+                                                    <td>{{ $course->getTranslation('name', 'ar') }}</td>
+                                                </tr>
+                                            @endforeach
+                                        </tbody>
+                                    </table>
+                                </div>
+
+                                <div class="d-flex justify-content-center mt-3">
+                                    {{ $comments->links('pagination::bootstrap-4') }}
+                                </div>
+                            @else
+                                <p class="text-center text-muted">{{ __('dashboard.No Comments Found') }}</p>
+                            @endif
 
 
+                            {{-- Ratings Section --}}
+                            @if ($ratings->count())
+                                <h5 class="mb-3 text-center">{{ __('dashboard.Course Ratings') }}</h5>
+                                <div class="table-responsive">
+                                    <table class="table table-bordered text-center">
+                                        <thead class="table-light">
+                                            <tr>
+                                                <th>#</th>
+                                                <th>{{ __('dashboard.User Name') }}</th>
+                                                <th>{{ __('dashboard.Rating') }}</th>
+                                                <th>{{ __('dashboard.Course') }}</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach ($ratings as $index => $rating)
+                                                <tr>
+                                                    <td>{{ $ratings->firstItem() + $index }}</td>
+                                                    <td>{{ $rating->user->name ?? '-' }}</td>
+                                                    <td>{{ $rating->rating }}/5</td>
+                                                    <td>{{ $course->getTranslation('name', 'ar') }}</td>
+                                                </tr>
+                                            @endforeach
+                                        </tbody>
+                                    </table>
+                                </div>
+
+                                <div class="d-flex justify-content-center mt-3">
+                                    {{ $ratings->links('pagination::bootstrap-4') }}
+                                </div>
+                            @else
+                                <p class="text-center text-muted">{{ __('dashboard.No Ratings Found') }}</p>
+                            @endif
+
+
+                            <p class="mt-3 text-center">
+                                <strong>{{ __('dashboard.Average Rating') }}:
+                                    {{ ($avg = $course->averageRating()) == floor($avg) ? floor($avg) : number_format($avg, 1) }}/5
+                                </strong>
+                            </p>
+
+
+
+                        </div>
+                        <div class="d-flex justify-content-center mt-3">
+                            {{ $ratings->links('pagination::bootstrap-4') }}
                         </div>
                     @empty
                         <p class="text-center text-muted">{{ __('dashboard.No Lessons Found') }}</p>

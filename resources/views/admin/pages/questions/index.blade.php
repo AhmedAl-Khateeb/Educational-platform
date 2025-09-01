@@ -131,7 +131,7 @@
                                             <form action="{{ route('question.delete', $question) }}" method="POST"
                                                 class="d-inline">
                                                 @csrf @method('DELETE')
-                                                <button onclick="return confirm('Are you sure?')"
+                                                <button onclick="return confirm('هل أنت متأكد؟')"
                                                     class="btn btn-sm btn-danger">
                                                     <i class="fa-solid fa-trash"></i>
                                                 </button>
@@ -158,6 +158,6 @@
             </div>
         </div>
 
-
+        </div>
         </div>
     @endsection

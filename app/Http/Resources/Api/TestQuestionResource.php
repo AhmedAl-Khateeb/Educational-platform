@@ -45,12 +45,6 @@ class TestQuestionResource extends JsonResource
                             ['text' => __('dashboard.False')],
                         ];
                         break;
-
-                    case FormatQuestionEnum::TEXT:
-                        $answers = [
-                            'text' => $question->answers->first()?->answer ?? '',
-                        ];
-                        break;
                 }
 
                 return [

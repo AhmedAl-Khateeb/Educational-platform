@@ -23,6 +23,8 @@ class CourseService
                 'video_url' => $data['video_url'] ?? null, // الفيديو هنا مباشرة
                 'status' => $data['status'] ?? 1,
                 'image' => $imagePath,
+                'month' => $data['month'] ?? null,
+                'semester' => $data['semester'] ?? null,
             ]);
 
             return $course;
@@ -49,6 +51,8 @@ class CourseService
                 'section_id' => $data['section_id'] ?? null,
                 'video_url' => $data['video_url'] ?? null,
                 'status' => $data['status'] ?? 1,
+                'month' => $data['month'] ?? null,
+                'semester' => $data['semester'] ?? null,
             ]);
 
             // تحديث الدروس

@@ -1,7 +1,23 @@
-@extends('Admin.layouts.app')
+@extends('admin.layouts.app')
 @section('title', __('Notifications'))
 @section('notifications_active', 'active')
 @section('content')
+
+    @if (session()->has('delete'))
+        <div class="alert alert-danger alert-dismissible fade show text-center" role="alert">
+            <strong> {{ session()->get('delete') }} </strong>
+        </div>
+    @endif
+
+
+    <script>
+        setTimeout(function() {
+            $('.alert').fadeOut('slow');
+        }, 3000);
+    </script>
+
+    <br>
+
 
     <div class="content-wrapper">
         <!-- Content -->
@@ -20,7 +36,7 @@
                     <table class="table table-striped text-black text-center">
                         <thead>
                             <tr>
-                                <th>#</th>
+                                <th>NU</th>
                                 <th>{{ __('dashboard.Message') }}</th>
                                 <th>{{ __('dashboard.Created_at') }}</th>
                                 <th>{{ __('dashboard.Action') }}</th>
@@ -30,40 +46,17 @@
                             @forelse($notifications as $notification)
                                 <tr>
                                     <td>{{ $loop->iteration }}</td>
-                                    {{-- <td>{{ $notification->data['message'] ?? __('No message') }}</td> --}}
-
+                                    <td>{{ $notification->data['message'] ?? '—' }}</td>
+                                    <td>{{ $notification->created_at->format('Y-m-d h:i A') }}</td>
                                     <td>
-                                        {{ $notification->data['message'] ?? '—' }}
-                                        <br>
-                                        @php
-                                            $type = '';
-                                            if (!empty($notification->data['subscription_id'])) {
-                                                $type = '<i class="fas fa-globe-americas text-primary"></i> اشتراك';
-                                            } elseif (!empty($notification->data['product_id'])) {
-                                                $type = '<i class="fas fa-box-open text-success"></i> منتج';
-                                            } elseif (!empty($notification->data['order_id'])) {
-                                                $type = '<i class="fas fa-shopping-cart text-warning"></i> طلب';
-                                            } else {
-                                                $type = '<i class="fas fa-bell text-muted"></i> عام';
-                                            }
-                                        @endphp
-                                        <span class="badge bg-light text-dark">{!! $type !!}</span>
+                                        <form action="{{ route('Admin.notifications.delete', $notification->id) }}"
+                                            method="POST" class="d-inline">
+                                            @csrf @method('DELETE')
+                                            <button type="submit" class="btn btn-danger btn-sm"
+                                                onclick="return confirm('هل أنت متأكد من الحذف؟')">{{ __('dashboard.Delete') }}</button>
+                                        </form>
                                     </td>
 
-
-                                    <td>{{ $notification->created_at->diffForHumans() }}</td>
-                                    <td>
-                                        <button class="btn btn-sm btn-outline-danger delete-notification-btn"
-                                            data-id="{{ $notification->id }}">
-                                            <i class="far fa-trash-alt"></i>
-                                        </button>
-                                        @if (isset($notification->data['url']))
-                                            <a href="{{ $notification->data['url'] }}?notification_id={{ $notification->id }}"
-                                                class="btn btn-sm btn-outline-primary">
-                                                <i class="far fa-eye"></i> {{ __('Open') }}
-                                            </a>
-                                        @endif
-                                    </td>
                                 </tr>
                             @empty
                                 <tr>
@@ -72,56 +65,39 @@
                             @endforelse
                         </tbody>
                     </table>
-                    <div>{!! $notifications->links('pagination::bootstrap-5') !!}</div>
+
+                </div>
+                <div class="d-flex justify-content-center mt-3">
+                    {{ $notifications->links('pagination::bootstrap-4') }}
                 </div>
             </div>
         </div>
     </div>
-    </div>
-    </div>
-    </div>
-    
+
+
 @endsection
 
 @push('scripts')
     <script>
-        document.addEventListener("DOMContentLoaded", function() {
-            document.querySelectorAll('.delete-notification-btn').forEach(button => {
-                button.addEventListener('click', function() {
-                    const id = this.getAttribute('data-id');
-                    Swal.fire({
-                        title: '{{ __('Are you sure?') }}',
-                        text: '{{ __('Do you want to delete this item') }}',
-                        icon: 'warning',
-                        showCancelButton: true,
-                        confirmButtonText: '{{ __('Yes, delete it!') }}',
-                        cancelButtonText: '{{ __('Cancel') }}',
-                    }).then((result) => {
-                        if (result.isConfirmed) {
-                            const form = document.createElement('form');
-                            form.action =
-                                '{{ route('Admin.notifications.delete', ':id') }}'.replace(
-                                    ':id', id);
-                            form.method = 'POST';
-
-                            const csrfInput = document.createElement('input');
-                            csrfInput.type = 'hidden';
-                            csrfInput.name = '_token';
-                            csrfInput.value = '{{ csrf_token() }}';
-
-                            const methodInput = document.createElement('input');
-                            methodInput.type = 'hidden';
-                            methodInput.name = '_method';
-                            methodInput.value = 'DELETE';
-
-                            form.appendChild(csrfInput);
-                            form.appendChild(methodInput);
-                            document.body.appendChild(form);
-                            form.submit();
-                        }
-                    });
+        function confirmDelete(id) {
+            if (typeof Swal !== 'undefined') {
+                Swal.fire({
+                    title: '{{ __('Are you sure?') }}',
+                    text: '{{ __('Do you want to delete this item') }}',
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonText: '{{ __('Yes, delete it!') }}',
+                    cancelButtonText: '{{ __('Cancel') }}',
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        document.getElementById('delete-form-' + id).submit();
+                    }
                 });
-            });
-        });
+            } else {
+                if (confirm('{{ __('Are you sure?') }}')) {
+                    document.getElementById('delete-form-' + id).submit();
+                }
+            }
+        }
     </script>
 @endpush

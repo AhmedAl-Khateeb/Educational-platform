@@ -15,7 +15,17 @@ class SubScriptionCourseRequest extends FormRequest
     {
         return [
             'package_id' => 'required|in:1,2,3',
-            'sessions' => 'nullable|integer|min:1',
+            'lesson_id'  => 'nullable|exists:lessons,id',
+            'month'      => 'nullable|integer|min:1|max:12|required_if:package_id,2',
+            'semester'       => 'nullable|integer|in:1,2|required_if:package_id,3',
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'month.required_if' => 'يجب اختيار رقم الشهر عند الاشتراك الشهري',
+            'semester.required_if'  => 'يجب اختيار رقم الترم عند الاشتراك الفصلي',
         ];
     }
 }

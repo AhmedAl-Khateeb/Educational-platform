@@ -43,9 +43,9 @@ class AdminLoginController extends Controller
         return redirect()->route('admin.login');
     }
 
-
     public function forgetPassword(Request $request)
     {
+        // dd($request->all());
         $request->validate([
             'email' => 'required|email',
         ]);
@@ -65,10 +65,18 @@ class AdminLoginController extends Controller
         return redirect()->route('password.check.code.form', ['email' => $request->email]);
     }
 
-
-    public function forgotPasswordForm()
+    public function showForgetPasswordEmailForm()
     {
-        return view('email.otp');
+        return view('admin.auth.forget-password-email');
+    }
+
+
+    public function forgotPasswordForm(Request $request)
+    {
+        $email = $request->email;
+        $otp = Otp::where('email', $email)->latest()->first()->code ?? null;
+
+        return view('email.otp', compact('otp', 'email'));
     }
 
 

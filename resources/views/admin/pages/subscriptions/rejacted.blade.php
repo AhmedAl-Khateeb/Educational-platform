@@ -1,5 +1,6 @@
 @extends('admin.layouts.app')
-@section('subscription_active', 'active')
+@section('subscription_active_rejected', 'active')
+@section('subscription_open', 'open')
 
 @section('content')
     {{-- Edit (Update) Message --}}
@@ -32,7 +33,9 @@
                                     <th>{{ __('dashboard.User Name') }}</th>
                                     <th>{{ __('dashboard.User Email') }}</th>
                                     <th>{{ __('dashboard.Package') }}</th>
-                                    <th>{{ __('dashboard.Course') }}</th>
+                                    <th>{{ __('dashboard.Month') }}</th>
+                                    <th>{{ __('dashboard.Semester') }}</th>
+                                    <th>{{ __('dashboard.Lesson') }}</th>
                                     <th>{{ __('dashboard.Start Date') }}</th>
                                     <th>{{ __('dashboard.End Date') }}</th>
                                     <th>{{ __('dashboard.Action') }}</th>
@@ -45,7 +48,9 @@
                                         <td>{{ $subscription->user->name ?? 'غير موجود' }}</td>
                                         <td>{{ $subscription->user->email ?? 'غير موجود' }}</td>
                                         <td>{{ $subscription->package->name ?? 'غير محددة' }}</td>
-                                        <td>{{ $subscription->course->name ?? 'لكل الكورسات' }}</td>
+                                        <td>{{ $subscription->month ?? '-' }}</td>
+                                        <td>{{ $subscription->semester ?? '-' }}</td>
+                                        <td>{{ $subscription->lesson->title ?? '-' }}</td>
                                         <td>{{ $subscription->start_date ? $subscription->start_date->format('Y-m-d') : '-' }}
                                         </td>
                                         <td>{{ $subscription->end_date ? $subscription->end_date->format('Y-m-d') : '-' }}
@@ -77,7 +82,7 @@
 
                                 @empty
                                     <tr>
-                                        <th colspan="8" class="text-danger text-center">
+                                        <th colspan="11" class="text-danger text-center">
                                             {{ __('dashboard.You dont have any data') }}</th>
                                     </tr>
                                 @endforelse
@@ -88,8 +93,6 @@
                     <div class="d-flex justify-content-center">
                         {{ $subscriptions->links('pagination::bootstrap-4') }}
                     </div>
-                    <a href="{{ route('subscriptions.index') }}"
-                        class="btn btn-secondary mt-3">{{ __('dashboard.Back') }}</a>
                 </div>
             </div>
         </div>

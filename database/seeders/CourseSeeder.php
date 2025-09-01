@@ -21,6 +21,7 @@ class CourseSeeder extends Seeder
                 'section_id' =>  rand(1, 6),
                 'status' => true,
                 'video_url' => 'https://www.youtube.com/watch?v=4nR8K4BzXsM',
+                'month' => rand(1, 12),
             ]);
         }
     }

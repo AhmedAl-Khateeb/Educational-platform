@@ -13,7 +13,7 @@ class CourseService
 {
 
     public function allCourses()
-    {
+    { //شغاله بدون فلتر
         $query = Course::with([
             'lessons.files',
             'lessons.homeworks',
@@ -80,8 +80,9 @@ class CourseService
             'category',
             'comments',
             'ratings'
-        ]);
+        ])->where('status', 1);
 
+        // فلترة حسب grade و section
         if ($userId) {
             $user = User::findOrFail($userId);
             $query->where('grade_id', $user->grade_id)
@@ -89,74 +90,112 @@ class CourseService
         }
 
         $course = $query->findOrFail($id);
-
         $course->increment('views');
 
+        if ($userId) {
+            // تحقق من الاشتراك النشط
+            $subscription = SubScription::where('user_id', $userId)
+                ->where('status', SubScriptionEnum::ACTIVE)
+                ->where(function ($q) use ($id) {
+                    $q->where('course_id', $id)
+                        ->orWhereNull('course_id');
+                })->first();
+
+            if (!$subscription) {
+                throw new \Illuminate\Auth\Access\AuthorizationException(
+                    'You must have an active subscription to access this course.'
+                );
+            }
+
+            // حسب نوع الاشتراك
+            switch ($subscription->package_id) {
+                case PackagesTypeEnum::SECTION->value:
+                    // إذا كانت باقة الحصة، يشوف الدرس المحدد فقط
+                    $lessonIds = $subscription->lesson_id ? [$subscription->lesson_id] : [];
+                    $course->lessons = $course->lessons->whereIn('id', $lessonIds);
+                    break;
+
+                case PackagesTypeEnum::MONTHLY->value:
+                case PackagesTypeEnum::TERM->value:
+                    // باقة شهرية أو ترم: يشوف كل الدروس
+                    break;
+
+                default:
+                    throw new \Illuminate\Auth\Access\AuthorizationException(
+                        'Invalid subscription type.'
+                    );
+            }
+        }
 
         return $course;
     }
-    // if ($userId) {
-    //     $subscription = SubScription::where('user_id', $userId)
-    //         ->where('status', SubScriptionEnum::ACTIVE)
-    //         ->where(function ($q) use ($id) {
-    //             $q->where('course_id', $id)
-    //                 ->orWhereNull('course_id');
-    //         })->where('status', true)
-    //         ->first();
-
-    //     // if (!$subscription) {
-    //     //     throw new \Illuminate\Auth\Access\AuthorizationException(
-    //     //         'You must have an active subscription to access this course.'
-    //     //     );
-    //     // }
-    // }
 
 
-    public function subscribe($userId, $courseId, $packageId, $sessions = null)
+    public function subscribe($userId, $courseId, $packageId, $lessonId = null, $month = null, $semester = null)
     {
-        // ✅ إلغاء أي اشتراك قديم للمستخدم
-        \App\Models\SubScription::where('user_id', $userId)
-            ->whereIn('status', [\App\Enums\SubScriptionEnum::ACTIVE, \App\Enums\SubScriptionEnum::PENDING])
-            ->update(['status' => \App\Enums\SubScriptionEnum::CANCELED]);
+        // ✅ انهي الاشتراكات القديمة
+        SubScription::where('user_id', $userId)
+            ->whereIn('status', [SubScriptionEnum::ACTIVE, SubScriptionEnum::PENDING])
+            ->update(['status' => SubScriptionEnum::EXPIRED]);
 
-        if ($packageId == PackagesTypeEnum::SECTION) {
-            if (!$sessions || $sessions < 1) {
-                return [
-                    'success' => false,
-                    'message' => __('dashboard.Please provide valid number of sessions'),
-                ];
+        // ✅ سيكشن
+        if ($packageId == PackagesTypeEnum::SECTION->value) {
+            if (!$lessonId) {
+                return ['success' => false, 'message' => 'لازم تبعت lesson_id لو نوع الباقة سيكشن'];
             }
 
             $subscription = SubScription::create([
-                'user_id' => $userId,
-                'course_id' => $courseId,
-                'status' => SubScriptionEnum::PENDING,
+                'user_id'    => $userId,
+                'lesson_id'  => $lessonId,
                 'package_id' => $packageId,
+                'status'     => SubScriptionEnum::PENDING,
                 'start_date' => now(),
-                'remaining_sessions' => $sessions,
+                'end_date'   => now()->endOfDay(),
             ]);
-        } else {
-            $endDate = now();
-            if ($packageId == PackagesTypeEnum::MONTHLY) {
-                $endDate = now()->addMonth();
-            } elseif ($packageId == PackagesTypeEnum::TERM) {
-                $endDate = now()->addMonths(3);
-            }
 
-            $subscription = SubScription::create([
-                'user_id' => $userId,
-                'course_id' => null,
-                'status' => SubScriptionEnum::PENDING,
-                'package_id' => $packageId,
-                'start_date' => now(),
-                'end_date' => $endDate,
-            ]);
+            return ['success' => true, 'subscription' => $subscription];
         }
 
-        return [
-            'success' => true,
-            'message' => __('dashboard.Subscription is pending approval by admin'),
-            'subscription' => $subscription,
-        ];
+        // ✅ شهري
+        if ($packageId == PackagesTypeEnum::MONTHLY->value) {
+            if (!$month) {
+                return ['success' => false, 'message' => 'لازم تبعت رقم الشهر'];
+            }
+
+            $endDate = now()->addMonth();
+
+            $subscription = SubScription::create([
+                'user_id'    => $userId,
+                'package_id' => $packageId,
+                'status'     => SubScriptionEnum::PENDING,
+                'start_date' => now(),
+                'end_date'   => $endDate,
+                'month'      => $month, // ✅ نخزن رقم الشهر
+            ]);
+
+            return ['success' => true, 'subscription' => $subscription];
+        }
+
+        // ✅ ترم
+        if ($packageId == PackagesTypeEnum::TERM->value) {
+            if (!$semester) {
+                return ['success' => false, 'message' => 'لازم تبعت رقم الترم'];
+            }
+
+            $endDate = now()->addMonths(3);
+
+            $subscription = SubScription::create([
+                'user_id'    => $userId,
+                'package_id' => $packageId,
+                'status'     => SubScriptionEnum::PENDING,
+                'start_date' => now(),
+                'end_date'   => $endDate,
+                'semester'   => $semester, // ✅ نخزن رقم الترم
+            ]);
+
+            return ['success' => true, 'subscription' => $subscription];
+        }
+
+        return ['success' => false, 'message' => 'نوع الباقة غير صحيح'];
     }
 }

@@ -85,8 +85,6 @@
                             </div>
                         @endif
 
-
-
                         <form id="formAuthentication" class="mb-3" action="{{ route('admin.login.submit') }}"
                             method="POST">
                             @csrf
@@ -98,7 +96,7 @@
                             <div class="mb-3 form-password-toggle">
                                 <div class="d-flex justify-content-between">
                                     <label class="form-label" for="password">{{ __('dashboard.Password') }}</label>
-                                    <a href="{{ route('password.request') }}">
+                                    <a href="{{ route('password.email.form') }}">
                                         <small>{{ __('dashboard.Forgot Password?') }}</small>
                                     </a>
                                 </div>

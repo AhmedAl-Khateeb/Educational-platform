@@ -16,7 +16,7 @@ class NotificationController extends Controller
             return response()->json(['message' => 'User not authenticated'], 401);
         }
         $user->unreadNotifications->markAsRead();
-        $notifications = $user->notifications()->orderBy('created_at', 'desc')->paginate();
+        $notifications = $user->notifications()->orderBy('created_at', 'desc')->paginate(10);
         $newCount      = $user->unreadNotifications()->count();
         return view('admin.pages.notifications.index', compact('notifications', 'newCount'));
     }
@@ -46,7 +46,7 @@ class NotificationController extends Controller
     {
         $notification = Auth::user()->notifications()->findOrFail($id);
         $notification->delete();
-        return redirect()->route('Admin.notifications')->with('success', 'Deleted Notification');
+        return redirect()->route('Admin.notifications')->with('delete', __('dashboard.Deleted Notification'));
     }
 
 

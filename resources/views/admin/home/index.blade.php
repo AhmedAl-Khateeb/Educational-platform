@@ -163,6 +163,146 @@
                 </div>
             </div>
 
+            {{-- Courses --}}
+            <div class="col-lg-4 col-md-6 col-sm-12 mb-4">
+                <div class="card rounded-4 custom-card bg-light text-dark">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center gap-3 mb-2">
+                            <h5 class="mb-0">
+                                <i class="fa-solid fa-book-open text-primary me-2"></i>
+                                {{ __('dashboard.Number of Courses') }}
+                            </h5>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center mt-4">
+                            <a href="{{ route('course.index') }}" class="btn btn-success">
+                                {{ __('dashboard.Show') }}
+                            </a>
+                            <h2 class="fw-bold mb-0">{{ $coursesCount }}</h2>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            {{-- Lessons --}}
+            <div class="col-lg-4 col-md-6 col-sm-12 mb-4">
+                <div class="card rounded-4 custom-card bg-light text-dark">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center gap-3 mb-2">
+                            <h5 class="mb-0">
+                                <i class="fa-solid fa-chalkboard-user text-primary me-2"></i>
+                                {{ __('dashboard.Number of Lessons') }}
+                            </h5>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center mt-4">
+                            <a href="{{ route('lesson.index') }}" class="btn btn-success">
+                                {{ __('dashboard.Show') }}
+                            </a>
+                            <h2 class="fw-bold mb-0">{{ $lessonsCount }}</h2>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            {{-- subscription_sections --}}
+            <div class="col-lg-4 col-md-6 col-sm-12 mb-4">
+                <div class="card rounded-4 custom-card bg-light text-dark">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center gap-3 mb-2">
+                            <h5 class="mb-0">
+                                <i class="fa-solid fa-layer-group text-info me-2"></i>
+                                {{ __('dashboard.Number of Subscription Sections') }}
+                            </h5>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center mt-4">
+                            <a href="{{ route('subscriptions.section') }}" class="btn btn-success">
+                                {{ __('dashboard.Show') }}
+                            </a>
+                            <h2 class="fw-bold mb-0">{{ $subscription_sections }}</h2>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            {{-- subscription_monthly --}}
+            <div class="col-lg-4 col-md-6 col-sm-12 mb-4">
+                <div class="card rounded-4 custom-card bg-light text-dark">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center gap-3 mb-2">
+                            <h5 class="mb-0">
+                                <i class="fa-solid fa-calendar-alt text-warning me-2"></i>
+                                {{ __('dashboard.Number of Subscription Monthly') }}
+                            </h5>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center mt-4">
+                            <a href="{{ route('subscriptions.monthly') }}" class="btn btn-success">
+                                {{ __('dashboard.Show') }}
+                            </a>
+                            <h2 class="fw-bold mb-0">{{ $subscription_monthly }}</h2>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            {{-- subscription_term --}}
+            <div class="col-lg-4 col-md-6 col-sm-12 mb-4">
+                <div class="card rounded-4 custom-card bg-light text-dark">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center gap-3 mb-2">
+                            <h5 class="mb-0">
+                                <i class="fa-solid fa-calendar-alt text-warning me-2"></i>
+                                {{ __('dashboard.Number of Subscription Term') }}
+                            </h5>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center mt-4">
+                            <a href="{{ route('subscriptions.term') }}" class="btn btn-success">
+                                {{ __('dashboard.Show') }}
+                            </a>
+                            <h2 class="fw-bold mb-0">{{ $subscription_term }}</h2>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            {{-- subscriptionWaitingCount --}}
+            <div class="col-lg-4 col-md-6 col-sm-12 mb-4">
+                <div class="card rounded-4 custom-card bg-light text-dark">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center gap-3 mb-2">
+                            <h5 class="mb-0">
+                                <i class="fa-solid fa-clock text-warning me-2"></i>
+                                {{ __('dashboard.Number of Subscription Waiting') }}
+                            </h5>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center mt-4">
+                            <a href="{{ route('subscriptions.waiting') }}" class="btn btn-success">
+                                {{ __('dashboard.Show') }}
+                            </a>
+                            <h2 class="fw-bold mb-0">{{ $subscriptionWaitingCount }}</h2>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            {{-- subscriptionRejectedCount --}}
+            <div class="col-lg-4 col-md-6 col-sm-12 mb-4">
+                <div class="card rounded-4 custom-card bg-light text-dark">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center gap-3 mb-2">
+                            <h5 class="mb-0">
+                                <i class="fa-solid fa-ban text-danger me-2"></i>
+                                {{ __('dashboard.Number of Subscription Rejected') }}
+                            </h5>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center mt-4">
+                            <a href="{{ route('subscriptions.rejected') }}" class="btn btn-success">
+                                {{ __('dashboard.Show') }}
+                            </a>
+                            <h2 class="fw-bold mb-0">{{ $subscriptionRejectedCount }}</h2>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
         </div>
     </div>
 @endsection

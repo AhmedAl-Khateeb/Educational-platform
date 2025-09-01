@@ -10,14 +10,15 @@
             <div class="card">
                 <div class="card-body">
                     <div class="table-responsive text-nowrap">
-                        <table class="table table-bordered">
+                        <table class="table table-bordered text-center">
                             <thead>
                                 <tr>
                                     <th>#</th>
-                                    <th>الطالب</th>
-                                    <th>الواجب</th>
-                                    <th>الدرس</th>
-                                    <th>تاريخ الحل</th>
+                                    <th>{{ __('dashboard.User Name') }}</th>
+                                    <th>{{ __('dashboard.Email') }}</th>
+                                    <th>{{ __('dashboard.Homework Name') }}</th>
+                                    <th>{{ __('dashboard.Lesson') }}</th>
+                                    <th>{{ __('dashboard.Deadline') }}</th>
                                     <th>{{ __('dashboard.Action') }}</th>
                                 </tr>
                             </thead>
@@ -26,6 +27,7 @@
                                     <tr>
                                         <td>{{ $answer->id }}</td>
                                         <td>{{ $answer->user?->name }}</td>
+                                        <td>{{ $answer->user?->email }}</td>
                                         <td>{{ $answer->homework?->name }}</td>
                                         <td>{{ $answer->homework?->lesson?->title }}</td>
                                         <td>{{ $answer->homework?->dateline }}</td>

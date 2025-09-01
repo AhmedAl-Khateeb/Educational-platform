@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 class Otp extends Model
 {
     use HasFactory;
-
+    protected $table = 'otps';
     protected $fillable = [
         'email',
         'phone',

@@ -102,9 +102,6 @@ Route::middleware(['auth:sanctum'])->group(function () {
 
     Route::prefix('courses')->group(function () {
         Route::get('/', [CourseController::class, 'index']);
-    });
-
-    Route::prefix('courses')->group(function () {
         Route::get('{id}', [CourseController::class, 'show'])->middleware('check.subscription');
     });
 

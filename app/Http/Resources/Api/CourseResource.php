@@ -8,21 +8,15 @@ use Illuminate\Http\Resources\Json\JsonResource;
 
 class CourseResource extends JsonResource
 {
+
     public function toArray(Request $request): array
     {
-        $subscription = $this->subscriptions()
-            ->where('user_id', auth('sanctum')->id())
-            ->where('course_id', $this->id)
-            ->orWhere('course_id', null)
-            ->first();
-
         return [
             'id' => $this->id,
             'name' => $this->getTranslation('name', app()->getLocale()),
             'description' => $this->getTranslation('description', app()->getLocale()),
             'price' => $this->price,
             'image' => $this->image,
-            // 'teacher' => $this->admin->name,
             'teacher_image' => $this->admin?->getFirstMediaUrl(StudentPhotoEnum::IMAGE) ?: '',
             'comments_count' => $this->comments()->count(),
             'category_id' => $this->category_id,
@@ -30,7 +24,7 @@ class CourseResource extends JsonResource
             'grade' => $this->grade->name,
             'section' => $this->section->name,
             'views' => $this->views,
-            'subscriber' => $subscription ? (int) $subscription->subscriber : 0,
+            'subscriber' => (int) $this->subscriber,
             'average_rating' => round($this->averageRating(), 2),
             'lessons' => $this->lessons->map(function ($lesson) {
                 return [
