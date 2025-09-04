@@ -14,45 +14,42 @@ class StudentTestAnswerResource extends JsonResource
             'id'          => $this->id,
             'name'        => $this->name,
             'description' => $this->description,
-            'start_time'  => $this->start_time,
-            'end_time'    => $this->end_time,
-            'questions'   => $this->whenLoaded('questions', function () {
-                return $this->questions->map(function ($question) {
-                    $answers = [];
+            'start_time'  => $this->start_time?->format('d/m/Y H:i'),
+            'end_time'    => $this->end_time?->format('d/m/Y H:i'),
 
-                    switch ($question->format) {
-                        case FormatQuestionEnum::MCQ:
-                            $answers = $question->answers->map(fn($ans) => [
-                                'id'   => $ans->id,
-                                'text' => $ans->answer,
-                            ])->toArray();
-                            break;
+            // الأسئلة والأجوبة
+            'questions'   => ($this->questions ?? collect())->map(function ($question) {
+                // تأكد إن القيمة رقم (int)
+                $formatValue = (int) $question->format;
 
-                        case FormatQuestionEnum::MATCHING:
-                            $answers = ($question->answers ?? collect())->map(fn($ans) => [
-                                'id'    => $ans->id,
-                                'left'  => $ans->answer,
-                                'right' => $ans->options,
-                            ])->toArray();
-                            break;
+                // هات الاسم باستخدام enum
+                $formatLabel = FormatQuestionEnum::getLabel($formatValue);
 
+                $answers = match ($formatValue) {
+                    FormatQuestionEnum::MCQ->value,
+                    FormatQuestionEnum::TRUE_FALSE->value
+                    => $question->answers->map(fn($ans) => [
+                        'id'   => $ans->id,
+                        'text' => $ans->answer,
+                    ])->toArray(),
 
-                        case FormatQuestionEnum::TRUE_FALSE:
-                            $answers = $question->answers->map(fn($ans) => [
-                                'id'         => $ans->id,
-                                'text'       => $ans->answer,
-                            ])->toArray();
-                            break;
-                    }
+                    FormatQuestionEnum::MATCHING->value
+                    => $question->answers->map(fn($ans) => [
+                        'id'    => $ans->id,
+                        'left'  => $ans->answer,
+                        'right' => $ans->options,
+                    ])->toArray(),
 
-                    return [
-                        'id'       => $question->id,
-                        'question' => $question->question,
-                        'format'   => FormatQuestionEnum::getLabel($question->format),
-                        'answers'  => $answers,
-                    ];
-                });
-            }),
+                    default => []
+                };
+
+                return [
+                    'id'       => $question->id,
+                    'question' => $question->question,
+                    'format'   => FormatQuestionEnum::from($formatValue)->name,
+                    'answers'  => $answers,
+                ];
+            })->filter(),
         ];
     }
 }

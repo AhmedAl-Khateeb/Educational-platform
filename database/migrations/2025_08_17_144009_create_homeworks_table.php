@@ -18,7 +18,7 @@ return new class extends Migration
             $table->integer('degree')->default(0);
             $table->boolean('status')->default(true);
             $table->dateTime('dateline');
-            $table->string('description')->nullable();
+            $table->text('description')->nullable();
             $table->timestamps();
         });
     }

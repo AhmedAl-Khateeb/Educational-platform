@@ -12,7 +12,7 @@ class HomeworkService
     {
         $user = auth()->user();
 
-        $homeworks = Homework::with('questions.answers')
+        $homeworks = Homework::with(['questions.answers'])
             ->where('status', true)
             ->whereHas('lesson', function ($q) use ($user) {
                 $q->whereHas('course', function ($q2) use ($user) {
@@ -38,7 +38,7 @@ class HomeworkService
             throw new \Exception('لقد تم حل هذا الواجب مسبقًا.');
         }
 
-        $homework = Homework::with('questions.answers')
+        $homework = Homework::with(['questions.answers'])
             ->where('status', true)
             ->whereHas('lesson.course', function ($q) use ($user) {
                 $q->where('grade_id', $user->grade_id)

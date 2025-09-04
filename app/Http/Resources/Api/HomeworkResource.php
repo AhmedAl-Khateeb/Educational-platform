@@ -11,42 +11,40 @@ class HomeworkResource extends JsonResource
     public function toArray(Request $request): array
     {
         return [
-            'id'       => $this->id,
-            'name'     => $this->name,
+            'id'          => $this->id,
+            'name'        => $this->name,
             'description' => $this->description,
-            'dateline' => $this->dateline ? date('d/m/Y H:i', strtotime($this->dateline)) : null,
-            'questions' => $this->questions->map(function ($question) {
+            'dateline'    => $this->dateline ? date('d/m/Y H:i', strtotime($this->dateline)) : null,
+            'questions'   => $this->questions->map(function ($question) {
 
-                $answers = [];
+                // تأكد إن القيمة رقم (int)
+                $formatValue = (int) $question->format;
 
-                switch ($question->format) {
-                    case FormatQuestionEnum::MCQ:
-                        $answers = $question->answers->map(fn($ans) => [
-                            'id'   => $ans->id,
-                            'text' => $ans->answer,
-                        ])->toArray();
-                        break;
+                // هات الاسم باستخدام enum
+                $formatLabel = FormatQuestionEnum::getLabel($formatValue);
 
-                    case FormatQuestionEnum::MATCHING:
-                        $answers = ($question->answers ?? collect())->map(fn($ans) => [
-                            'id' => $ans->id,
-                            'left' => $ans->answer,
-                            'right' => $ans->options,
-                        ])->toArray();
-                        break;
+                $answers = match ($formatValue) {
+                    FormatQuestionEnum::MCQ->value,
+                    FormatQuestionEnum::TRUE_FALSE->value
+                    => $question->answers->map(fn($ans) => [
+                        'id'   => $ans->id,
+                        'text' => $ans->answer,
+                    ])->toArray(),
 
-                    case FormatQuestionEnum::TRUE_FALSE:
-                        $answers = $question->answers->map(fn($ans) => [
-                            'id'         => $ans->id,
-                            'text'       => $ans->answer,
-                        ])->toArray();
-                        break;
-                }
+                    FormatQuestionEnum::MATCHING->value
+                    => $question->answers->map(fn($ans) => [
+                        'id'    => $ans->id,
+                        'left'  => $ans->answer,
+                        'right' => $ans->options,
+                    ])->toArray(),
+
+                    default => []
+                };
 
                 return [
                     'id'       => $question->id,
                     'question' => $question->question,
-                    'format'   => FormatQuestionEnum::getLabel($question->format),
+                    'format'   => FormatQuestionEnum::from($formatValue)->name,
                     'answers'  => $answers,
                 ];
             }),

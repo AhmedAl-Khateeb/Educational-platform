@@ -28,6 +28,12 @@ class Test extends Model
         return $this->hasMany(TestQuestion::class, 'test_id');
     }
 
+
+    public function answers()
+    {
+        return $this->hasMany(StudentTestAnswer::class);
+    }
+
     public function lesson()
     {
         return $this->belongsTo(Lesson::class);
@@ -40,6 +46,6 @@ class Test extends Model
             'test_questions',
             'test_id',
             'question_id'
-        )->with('answers'); // لجلب الإجابات المرتبطة بكل سؤال
+        );
     }
 }

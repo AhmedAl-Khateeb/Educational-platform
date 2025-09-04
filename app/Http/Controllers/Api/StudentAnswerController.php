@@ -8,6 +8,7 @@ use App\Models\StudentHomeworkAnswer;
 use App\Services\Api\StudentAnswerService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 class StudentAnswerController extends Controller
 {
@@ -19,13 +20,13 @@ class StudentAnswerController extends Controller
     }
 
 
-    public function submitAnswer(StudentAnswerRequest $request, $testId)
+    public function submitAnswer(StudentAnswerRequest $request, $homeworkId)
     {
         $userId = Auth::id();
         $data = $request->validated();
 
         try {
-            if (StudentHomeworkAnswer::where('homework_id', $testId)
+            if (StudentHomeworkAnswer::where('homework_id', $homeworkId)
                 ->where('user_id', $userId)
                 ->exists()
             ) {
@@ -34,16 +35,19 @@ class StudentAnswerController extends Controller
                 ], 400);
             }
 
-            $saved = $this->studentAnswerService->submitAnswers($data['answers'], $testId, $userId);
+            DB::beginTransaction();
+
+            $saved = $this->studentAnswerService->submitAnswers($data['answers'], $homeworkId, $userId);
 
             if (!$saved) {
+                DB::rollBack();
                 return response()->json([
                     'message' => __('dashboard.Could not save answers')
                 ], 400);
             }
 
-            // حساب الدرجة
-            $studentAnswers = StudentHomeworkAnswer::where('homework_id', $testId)
+            // حساب الدرجة لكل إجابة
+            $studentAnswers = StudentHomeworkAnswer::where('homework_id', $homeworkId)
                 ->where('user_id', $userId)
                 ->get();
 
@@ -53,21 +57,30 @@ class StudentAnswerController extends Controller
             foreach ($studentAnswers as $answer) {
                 $correctAnswerIds = $answer->question->answers()->where('is_correct', 1)->pluck('id')->toArray();
 
+                $isCorrect = false;
+
                 if (is_array($answer->answer_id)) {
-                    // اجابة الطالب array
                     if (array_intersect($answer->answer_id, $correctAnswerIds)) {
-                        $correctCount++;
+                        $isCorrect = true;
                     }
                 } else {
                     if (in_array($answer->answer_id, $correctAnswerIds)) {
-                        $correctCount++;
+                        $isCorrect = true;
                     }
+                }
+
+                // تحديث درجة الإجابة لكل سؤال
+                $answer->update(['degree' => $isCorrect ? 1 : 0]);
+
+                if ($isCorrect) {
+                    $correctCount++;
                 }
             }
 
             $percentage = $totalQuestions > 0 ? round(($correctCount / $totalQuestions) * 100, 2) : 0;
-
             $wrongCount = $totalQuestions - $correctCount;
+
+            DB::commit();
 
             return response()->json([
                 'message' => __('dashboard.Answers saved successfully'),
@@ -77,6 +90,7 @@ class StudentAnswerController extends Controller
                 'percentage' => $percentage
             ], 200);
         } catch (\Exception $e) {
+            DB::rollBack();
             return response()->json([
                 'message' => $e->getMessage(),
             ], 400);

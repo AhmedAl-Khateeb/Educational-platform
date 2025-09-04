@@ -71,25 +71,27 @@
                                     'left' => $a->answer,
                                     'right' => $a->options,
                                 ])->toArray());
-                            @endphp
+                            @endphp 
 
                             {{-- MCQ --}}
                             <div id="mcq-wrapper" class="mb-3" style="display:none;">
                                 <h5>{{ __('dashboard.Options') }}</h5>
                                 <div id="options-container">
-                                    @foreach ($mcqOptions as $i => $option)
-                                        <div class="d-flex mb-2">
-                                            <input type="text" name="options[{{ $i }}][text]"
-                                                class="form-control me-2" value="{{ $option['text'] ?? '' }}"
-                                                placeholder="{{ __('dashboard.Option Text') }}">
-                                            <div class="form-check">
-                                                <input type="checkbox" name="options[{{ $i }}][is_correct]"
-                                                    class="form-check-input"
-                                                    {{ !empty($option['is_correct']) ? 'checked' : '' }}>
-                                                <label class="form-check-label">{{ __('dashboard.Correct') }}</label>
-                                            </div>
-                                        </div>
-                                    @endforeach
+                                      @foreach ($mcqOptions as $i => $option)
+                                    <div class="d-flex align-items-center mb-2">
+                                        <input type="text" name="options[{{ $i }}][text]"
+                                            class="form-control me-2" value="{{ old("options.$i.text") }}"
+                                            placeholder="Option text">
+
+                                        {{-- hidden دا علشان لو اتشال التشيك يترسل 0 --}}
+                                        <input type="hidden" name="options[{{ $i }}][is_correct]"
+                                            value="0">
+
+                                        <input type="checkbox" name="options[{{ $i }}][is_correct]"
+                                            value="1" {{ old("options.$i.is_correct") ? 'checked' : '' }}>
+                                        <label class="ms-1">Correct</label>
+                                    </div>
+                                @endforeach
                                 </div>
                                 <button type="button" id="add-option" class="btn btn-sm btn-primary">
                                     + {{ __('dashboard.Add Option') }}

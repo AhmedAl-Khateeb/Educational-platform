@@ -26,10 +26,8 @@ class TestController extends Controller
         $data = $request->validated();
 
         try {
-            if (StudentTestAnswer::where('test_id', $testId)
-                ->where('user_id', $userId)
-                ->exists()
-            ) {
+            // منع إعادة الحل
+            if (StudentTestAnswer::where('test_id', $testId)->where('user_id', $userId)->exists()) {
                 return response()->json([
                     'message' => __('dashboard.This test has already been solved')
                 ], 400);
@@ -37,6 +35,7 @@ class TestController extends Controller
 
             DB::beginTransaction(); // بدء المعاملة
 
+            // حفظ الإجابات
             $saved = $this->testService->submitAnswers($data['answers'], $testId, $userId);
 
             if (!$saved) {
@@ -46,7 +45,7 @@ class TestController extends Controller
                 ], 400);
             }
 
-            // حساب الدرجة
+            // جلب الإجابات بعد الحفظ
             $studentAnswers = StudentTestAnswer::where('test_id', $testId)
                 ->where('user_id', $userId)
                 ->get();
@@ -54,22 +53,31 @@ class TestController extends Controller
             $totalQuestions = $studentAnswers->count();
             $correctCount = 0;
 
+            // تحديث الدرجة لكل سؤال وحساب الصحيح
             foreach ($studentAnswers as $answer) {
                 $correctAnswerIds = $answer->question->answers()->where('is_correct', 1)->pluck('id')->toArray();
+                $isCorrect = false;
 
                 if (is_array($answer->answer_id)) {
                     if (array_intersect($answer->answer_id, $correctAnswerIds)) {
-                        $correctCount++;
+                        $isCorrect = true;
                     }
                 } else {
                     if (in_array($answer->answer_id, $correctAnswerIds)) {
-                        $correctCount++;
+                        $isCorrect = true;
                     }
+                }
+
+                // تخزين الدرجة لكل سؤال
+                $answer->update(['degree' => $isCorrect ? 1 : 0]);
+
+                if ($isCorrect) {
+                    $correctCount++;
                 }
             }
 
-            $percentage = $totalQuestions > 0 ? round(($correctCount / $totalQuestions) * 100, 2) : 0;
             $wrongCount = $totalQuestions - $correctCount;
+            $percentage = $totalQuestions > 0 ? round(($correctCount / $totalQuestions) * 100, 2) : 0;
 
             DB::commit(); // تأكيد الحفظ
 
@@ -81,12 +89,13 @@ class TestController extends Controller
                 'percentage' => $percentage
             ], 200);
         } catch (\Exception $e) {
-            DB::rollBack(); // إذا حدث أي خطأ، ارجع كل شيء
+            DB::rollBack();
             return response()->json([
                 'message' => $e->getMessage(),
             ], 400);
         }
     }
+
 
 
 

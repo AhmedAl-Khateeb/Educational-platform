@@ -155,7 +155,7 @@ class TestService
     {
         $user = auth()->user();
 
-        $tests = Test::with('questions.answers')
+        $tests = Test::with(['questions.answers'])
             ->where('status', true)
             ->whereHas('lesson', function ($q) use ($user) {
                 $q->whereHas('course', function ($q2) use ($user) {

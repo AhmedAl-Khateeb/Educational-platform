@@ -82,15 +82,15 @@
                                         <td>{{ $question->question }}</td>
                                         <td>
                                             @switch($question->format)
-                                                @case(\App\Enums\FormatQuestionEnum::MCQ)
+                                                @case(\App\Enums\FormatQuestionEnum::MCQ->value)
                                                     <span class="badge bg-info">{{ __('dashboard.Multiple Choice') }}</span>
                                                 @break
 
-                                                @case(\App\Enums\FormatQuestionEnum::TRUE_FALSE)
+                                                @case(\App\Enums\FormatQuestionEnum::TRUE_FALSE->value)
                                                     <span class="badge bg-warning">{{ __('dashboard.True / False') }}</span>
                                                 @break
 
-                                                @case(\App\Enums\FormatQuestionEnum::MATCHING)
+                                                @case(\App\Enums\FormatQuestionEnum::MATCHING->value)
                                                     <span class="badge bg-primary">{{ __('dashboard.MATCHING') }}</span>
                                                 @break
 

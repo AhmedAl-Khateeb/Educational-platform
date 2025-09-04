@@ -14,7 +14,7 @@ class QuestionService
 
     public function store(array $data): Question
     {
-        $questionData = collect($data)->only(['question', 'format', 'bank'])->toArray();
+        $questionData = collect($data)->only(['question', 'format', 'bank', 'lesson_id'])->toArray();
         $question = Question::create($questionData);
         $this->syncAnswers($question, $data);
         return $question;
@@ -22,68 +22,49 @@ class QuestionService
 
     public function update(Question $question, array $data): Question
     {
-        $questionData = collect($data)->only(['question', 'format', 'bank'])->toArray();
+        $questionData = collect($data)->only(['question', 'format', 'bank', 'lesson_id'])->toArray();
         $question->update($questionData);
         $this->syncAnswers($question, $data);
         return $question;
     }
 
-
     private function syncAnswers(Question $question, array $data): void
     {
+        $question->answers()->delete(); // حذف أي إجابات قديمة أولاً
+
         switch ($data['format']) {
-            case FormatQuestionEnum::MCQ:
-                if (!empty($data['options'])) {
-                    foreach ($data['options'] as $i => $opt) {
-                        $answerId = $opt['id'] ?? null;
-                        if ($answerId) {
-                            // تحديث الإجابة الموجودة
-                            $question->answers()->where('id', $answerId)->update([
-                                'answer'     => $opt['text'] ?? '',
-                                'is_correct' => in_array($i, $data['correct'] ?? []) ? 1 : 0,
-                            ]);
-                        } else {
-                            // إنشاء جديدة إذا لم تكن موجودة
-                            $question->answers()->create([
-                                'answer'     => $opt['text'] ?? '',
-                                'is_correct' => in_array($i, $data['correct'] ?? []) ? 1 : 0,
-                            ]);
-                        }
-                    }
+            case FormatQuestionEnum::MCQ->value:
+                foreach ($data['answers'] ?? [] as $ans) {
+                    $question->answers()->create([
+                        'answer'     => $ans['text'] ?? '',
+                        'is_correct' => isset($ans['is_correct']) ? (int)$ans['is_correct'] : 0,
+                    ]);
                 }
                 break;
 
-            case FormatQuestionEnum::MATCHING:
-                if (!empty($data['pairs'])) {
-                    foreach ($data['pairs'] as $pair) {
-                        $answerId = $pair['id'] ?? null;
-                        if ($answerId) {
-                            $question->answers()->where('id', $answerId)->update([
-                                'answer'  => $pair['left'] ?? '',
-                                'options' => $pair['right'] ?? '',
-                            ]);
-                        } else {
-                            $question->answers()->create([
-                                'answer'  => $pair['left'] ?? '',
-                                'options' => $pair['right'] ?? '',
-                                'is_correct' => 1,
-                            ]);
-                        }
-                    }
+            case FormatQuestionEnum::MATCHING->value:
+                foreach ($data['answers'] ?? [] as $pair) {
+                    $question->answers()->create([
+                        'answer'     => $pair['left'] ?? '',
+                        'options'    => $pair['right'] ?? '',
+                        'is_correct' => 1,
+                    ]);
                 }
                 break;
 
-            // TRUE_FALSE و  كما هي
-            case FormatQuestionEnum::TRUE_FALSE:
-                $question->answers()->updateOrCreate([], [
-                    'answer'     => $data['answer'] ?? '',
-                    'is_correct' => 1,
-                    'options'    => null,
+            case FormatQuestionEnum::TRUE_FALSE->value:
+                $correct = isset($data['answer']) && ($data['answer'] === 'true' || $data['answer'] == 1) ? 1 : 0;
+                $question->answers()->create([
+                    'answer'     => 'True',
+                    'is_correct' => $correct,
+                ]);
+                $question->answers()->create([
+                    'answer'     => 'False',
+                    'is_correct' => !$correct,
                 ]);
                 break;
         }
     }
-
 
     public function delete(Question $question)
     {

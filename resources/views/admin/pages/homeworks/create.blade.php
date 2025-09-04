@@ -9,7 +9,18 @@
             <h4 class="fw-bold py-3 mb-4 text-center">{{ __('dashboard.Add Homework') }}</h4>
 
             <div class="col">
+                {{-- Errors --}}
+                @if ($errors->any())
+                    <div class="alert alert-danger">
+                        <ul class="mb-0">
+                            @foreach ($errors->all() as $error)
+                                <li>{{ $error }}</li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @endif
                 <div class="card">
+
                     <div class="card-body">
 
                         <form action="{{ route('homeworks.store') }}" method="POST">
@@ -27,7 +38,8 @@
 
                             <div class="mb-3">
                                 <label class="form-label">{{ __('dashboard.Homework Degree') }}</label>
-                                <input type="number" name="degree" class="form-control" value="1" min="1" required>
+                                <input type="number" name="degree" class="form-control" value="1" min="1"
+                                    required>
                             </div>
 
                             <div class="mb-3">
@@ -139,7 +151,8 @@
 
             switch (type) {
                 case 1: // MCQ
-                    html = `<label>Options</label>
+                    html =
+                    `<label>Options</label>
                         <div class="mcq-options-container">
                             <div class="d-flex mb-2">
                                 <input type="text" name="new_questions[${idx}][options][]" class="form-control me-2" placeholder="Option" required>
@@ -159,7 +172,8 @@
                     break;
 
                 case 3: // MATCHING
-                    html = `<label>Pairs</label>
+                    html =
+                        `<label>Pairs</label>
                         <div class="matching-pairs-container">
                             <div class="d-flex gap-2 mb-2">
                                 <input type="text" name="new_questions[${idx}][pairs_left][]" placeholder="Left" class="form-control" required>
@@ -189,11 +203,19 @@
                 container.querySelector('.add-matching-pair').addEventListener('click', function() {
                     const div = document.createElement('div');
                     div.className = 'd-flex gap-2 mb-2';
-                    div.innerHTML = `<input type="text" name="new_questions[${idx}][pairs_left][]" placeholder="Left" class="form-control" required>
+                    div.innerHTML =
+                        `<input type="text" name="new_questions[${idx}][pairs_left][]" placeholder="Left" class="form-control" required>
                                      <input type="text" name="new_questions[${idx}][pairs_right][]" placeholder="Right" class="form-control" required>`;
                     container.querySelector('.matching-pairs-container').appendChild(div);
                 });
             }
         });
+    });
+
+    // حذف سؤال جديد
+    container?.addEventListener("click", function(e) {
+        if (e.target.classList.contains("remove-question")) {
+            e.target.closest(".mb-3").remove();
+        }
     });
 </script>

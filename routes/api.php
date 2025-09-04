@@ -64,6 +64,7 @@ Route::prefix('terms_and_conditions')->group(function () {
 // contact_us
 Route::prefix('contact_us')->group(function () {
     Route::get('/', [AboutUsController::class, 'contactUs']);
+    Route::post('/store', [AboutUsController::class, 'contactUsStore']);
 });
 // Countries
 Route::prefix('countries')->group(function () {
@@ -95,6 +96,14 @@ Route::prefix('sections')->group(function () {
 
 Route::prefix('messages')->group(function () {
     Route::post('/', [MessageController::class, 'store']);
+});
+
+Route::prefix('views')->group(function () {
+    Route::get('/', [AboutUsController::class, 'showView']);
+});
+
+Route::prefix('introductions')->group(function () {
+    Route::get('/', [AboutUsController::class, 'showintroductions']);
 });
 
 

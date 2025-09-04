@@ -11,6 +11,9 @@ class CountrySeeder extends Seeder
     /**
      * Run the database seeds.
      */
+
+    public static int $count = 2;
+
     public function run(): void
     {
         DB::table('countries')->insert([

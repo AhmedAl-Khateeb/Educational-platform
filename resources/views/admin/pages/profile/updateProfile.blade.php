@@ -64,8 +64,9 @@
                         <!-- مكان عرض الصورة المختارة -->
                         <div class="mt-2">
                             <img id="previewImage"
-                                src="{{ $user->getFirstMediaUrl(\App\Enums\StudentPhotoEnum::IMAGE) ?: 'https://via.placeholder.com/120' }}"
+                                src="{{ $user->image ? asset('storage/' . $user->image) : 'https://via.placeholder.com/120' }}"
                                 alt="User Image" width="120" height="120" class="rounded" style="object-fit: cover;">
+
                         </div>
 
                         @error('image')

@@ -92,11 +92,11 @@ class RegisterController extends Controller
         $user = User::create([
             'name' => $data['name'],
             'phone' => $data['phone'],
-            'email' => $data['email'] ?? null,
+            'email' => $data['email'],
             'type' => AuthTypeEnum::GUARDIAN,
             'password' => Hash::make($data['password']),
             'is_active' => UserStatusEnum::WAITING,
-            'child_code' => null,
+            'child_code' => $data['child_code'],
         ]);
 
         // إرسال إشعار للإدمن

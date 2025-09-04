@@ -7,6 +7,8 @@ use Illuminate\Support\Facades\DB;
 
 class GovernoratesTableSeeder extends Seeder
 {
+    public static int $count = 30;
+
     public function run(): void
     {
         DB::table('governorates')->insert([

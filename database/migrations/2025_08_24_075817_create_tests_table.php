@@ -19,7 +19,7 @@ return new class extends Migration
             $table->integer('degree')->default(0);
             $table->dateTime('start_time');
             $table->dateTime('end_time');
-            $table->string('description')->nullable();
+            $table->text('description')->nullable();
             $table->timestamps();
         });
     }

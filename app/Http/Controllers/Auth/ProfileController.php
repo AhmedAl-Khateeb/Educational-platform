@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\ProfileRequest;
 use App\Http\Resources\Auth\LoginStudantResource;
+use App\Http\Resources\Auth\ProfileUserResource;
 use App\Services\ProfileService;
 use App\Traits\HttpResponse;
 
@@ -17,7 +18,7 @@ class ProfileController extends Controller
     public function profile()
     {
         $user = $this->profileService->profile();
-        return $this->okResponse(LoginStudantResource::make($user), 'Profile fetched successfully');
+        return $this->okResponse(ProfileUserResource::make($user), 'Profile fetched successfully');
     }
 
 

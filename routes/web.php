@@ -19,10 +19,14 @@ use App\Http\Controllers\Web\ParentController;
 use App\Http\Controllers\Web\PrivacyPolicyController;
 use App\Http\Controllers\Web\QuestionController;
 use App\Http\Controllers\Web\QuestionOptionController;
+use App\Http\Controllers\Web\RoleController;
 use App\Http\Controllers\Web\SectionController;
+use App\Http\Controllers\Web\SendNotificationController;
 use App\Http\Controllers\Web\StudentController;
 use App\Http\Controllers\Web\SubscriptionController;
 use App\Http\Controllers\Web\TermsAndConditionController;
+use App\Http\Controllers\Web\UserController;
+use App\Http\Controllers\Web\ViewController;
 use App\Http\Controllers\Web\WebAboutUsController;
 use App\Http\Controllers\Web\WebCategoryController;
 use Illuminate\Http\Request;
@@ -251,7 +255,24 @@ Route::group(
 
                 Route::get('student', [WebHomeworkController::class, 'homeworkAnswers'])->name('homework.studentAnswers');
                 Route::get('show/{id}', [WebHomeworkController::class, 'showstudentAnswer'])->name('homework.studentAnswers.show');
-                Route::delete('show/{id}', [WebHomeworkController::class, 'delete'])->name('homework.studentAnswers.delete');
+                Route::delete('delete-student-answers/{user}', [WebHomeworkController::class, 'deleteAllStudentAnswers'])
+                    ->name('homework.studentAnswers.deleteAll');
+
+                Route::delete('student-answers/{user}/homework/{homework}', [WebHomeworkController::class, 'deleteHomeworkCard'])
+                    ->name('homework.studentAnswers.deleteHomeworkCard');
+
+                Route::get('student-answers/{user}/report', [WebHomeworkController::class, 'report'])
+                    ->name('homework.studentAnswers.report');
+
+                Route::post('student-answers/{student}/{guardian}/send-report',[WebHomeworkController::class, 'sendReport']
+                )->name('homework.studentAnswers.sendReport');
+
+                // مسح التقارير
+                Route::delete('student/{student}/homework/{homework}/delete', [WebHomeworkController::class, 'deleteHomework'])
+                    ->name('homework.studentAnswers.deleteHomework');
+
+                Route::delete('student/{student}/test/{test}/delete', [WebHomeworkController::class, 'deleteTest'])
+                    ->name('homework.studentAnswers.deleteTest');
             });
 
 
@@ -264,27 +285,58 @@ Route::group(
                 Route::put('/{exam}', [LessonExamController::class, 'update'])->name('exam.update');
                 Route::delete('exam/{id}', [LessonExamController::class, 'destroy'])->name('exam.delete');
                 Route::post('/{exam}/toggle-status', [LessonExamController::class, 'toggleStatus'])->name('exam.toggleStatus');
+
+
+                Route::get('student', [LessonExamController::class, 'examAnswers'])->name('exam.studentAnswers');
+                Route::get('show/{id}', [LessonExamController::class, 'showstudentAnswer'])->name('exam.studentAnswers.show');
+                Route::delete('delete-student-answers/{user}', [LessonExamController::class, 'deleteAllStudentAnswers'])
+                    ->name('exam.studentAnswers.deleteAll');
+
+                Route::delete('student-answers/{user}/exam/{exam}', [LessonExamController::class, 'deleteexamCard'])
+                    ->name('exam.studentAnswers.deleteexamCard');
             });
 
-            // Route::prefix('assignments')->group(function () {
-            //     Route::get('/lessons/{lesson}/assignments/create', [LessonAssignmentController::class, 'create'])->name('assignment.create');
-            //     Route::post('/lessons/{lesson}/assignments', [LessonAssignmentController::class, 'store'])->name('assignment.store');
-            // });
+            Route::prefix('views')->group(function () {
+                Route::get('/', [ViewController::class, 'index'])->name('view.index');
+                Route::get('/create', [ViewController::class, 'create'])->name('view.create');
+                Route::post('/store', [ViewController::class, 'store'])->name('view.store');
+                Route::get('/{id}/edit', [ViewController::class, 'edit'])->name('view.edit');
+                Route::put('/{view}', [ViewController::class, 'update'])->name('view.update');
+                Route::delete('view/{id}', [ViewController::class, 'destroy'])->name('view.delete');
+            });
 
             Route::prefix('admins')->group(function () {
                 Route::get('profile', [AdminProfileController::class, 'profile'])->name('admin.profile');
                 Route::post('/updateProfile', [AdminProfileController::class, 'updateProfile'])->name('admin.updateProfile');
             });
+
+            Route::prefix('send_notifications')->group(function () {
+                Route::get('/', [SendNotificationController::class, 'index'])->name('Admin.send_notifications');
+                Route::get('create', [SendNotificationController::class, 'create'])->name('Admin.send_notifications.create');
+                Route::post('store', [SendNotificationController::class, 'store'])->name('Admin.send_notifications.store');
+                Route::get('edit/{id}', [SendNotificationController::class, 'edit'])->name('Admin.send_notifications.edit');
+                Route::put('update/{id}', [SendNotificationController::class, 'update'])->name('Admin.send_notifications.update');
+                Route::delete('delete/{id}', [SendNotificationController::class, 'destroy'])->name('Admin.send_notifications.delete');
+            });
+
+            // Roles
+            Route::prefix('roles')->group(function () {
+                Route::get('/', [RoleController::class, 'index'])->name('admin.pages.roles.index');
+                Route::get('create', [RoleController::class, 'create'])->name('admin.pages.roles.create');
+                Route::post('store', [RoleController::class, 'store'])->name('admin.pages.roles.store');
+                Route::get('/edit/{id}', [RoleController::class, 'edit'])->name('admin.pages.roles.edit');
+                Route::put('update/{id}', [RoleController::class, 'update'])->name('admin.pages.roles.update');
+                Route::delete('delete/{id}', [RoleController::class, 'destroy'])->name('admin.pages.roles.delete');
+            });
+
+            Route::prefix('users')->group(function () {
+                Route::get('index', [UserController::class, 'index'])->name('admin.pages.users.index');
+                Route::get('create', [UserController::class, 'create'])->name('admin.pages.users.create');
+                Route::post('store', [UserController::class, 'store'])->name('admin.pages.users.store');
+                Route::get('edit/{user}', [UserController::class, 'edit'])->name('admin.pages.users.edit');
+                Route::put('update/{user}', [UserController::class, 'update'])->name('admin.pages.users.update');
+                Route::delete('delete/{id}', [UserController::class, 'destroy'])->name('admin.pages.users.delete');
+            });
         });
     }
 );
-
-
-// Route::middleware(['auth:sanctum', 'isAdmin'])->prefix('homeworks')->group(function () {
-//     Route::post('/', [HomeworkController::class, 'store']);         // إنشاء واجب
-//     Route::put('/{id}', [HomeworkController::class, 'update']);    // تحديث واجب
-//     Route::delete('/{id}', [HomeworkController::class, 'destroy']); // حذف واجب
-
-//     // إضافة أسئلة للواجب
-//     Route::post('/{id}/questions', [HomeworkQuestionController::class, 'addQuestions']);
-// });

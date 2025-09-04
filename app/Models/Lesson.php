@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Str;
 
 class Lesson extends Model
 {
@@ -64,5 +65,36 @@ class Lesson extends Model
     public function tests()
     {
         return $this->hasMany(Test::class, 'lesson_id');
+    }
+
+
+
+    public function getVideoIframeAttribute()
+    {
+        if (!$this->video_url) {
+            return null;
+        }
+
+        $url = $this->video_url;
+
+        // 🟢 لو الرابط YouTube
+        if (Str::contains($url, 'youtu.be')) {
+            $id = basename($url);
+            return '<iframe width="560" height="315" src="https://www.youtube.com/embed/' . $id . '" frameborder="0" allowfullscreen></iframe>';
+        }
+
+        if (Str::contains($url, 'watch?v=')) {
+            $id = Str::after($url, 'watch?v=');
+            return '<iframe width="560" height="315" src="https://www.youtube.com/embed/' . $id . '" frameborder="0" allowfullscreen></iframe>';
+        }
+
+        // 🟢 لو الرابط Vimeo
+        if (Str::contains($url, 'vimeo.com')) {
+            $id = basename(parse_url($url, PHP_URL_PATH));
+            return '<iframe src="https://player.vimeo.com/video/' . $id . '" width="640" height="360" frameborder="0" allowfullscreen></iframe>';
+        }
+
+        // مش مدعوم
+        return null;
     }
 }

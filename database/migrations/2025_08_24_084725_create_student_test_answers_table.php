@@ -18,6 +18,7 @@ return new class extends Migration
             $table->foreignId('question_id')->constrained('questions')->cascadeOnDelete();
             $table->text('answer_id')->nullable();
             $table->unsignedBigInteger('is_correct_id')->nullable();
+            $table->decimal('degree', 5, 2)->default(0);
             $table->timestamps();
         });
     }

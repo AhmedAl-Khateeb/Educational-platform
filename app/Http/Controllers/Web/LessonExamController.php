@@ -120,54 +120,104 @@ class LessonExamController extends Controller
         return view('admin.pages.exams.update', compact('exam', 'lessons', 'questions'));
     }
 
+
     public function update(TestRequest $request, $id)
     {
         $test = Test::findOrFail($id);
 
-        // تحديث بيانات الامتحان
+        // تحديث بيانات الاختبار
         $test->update([
-            'name'       => $request->name,
-            'lesson_id'  => $request->lesson_id,
-            'degree'     => $request->degree,
-            'start_time' => $request->start_time,
-            'end_time'   => $request->end_time,
-            'description' => $request->description,
+            'name'        => $request->name,
+            'lesson_id'   => $request->lesson_id,
+            'degree'      => $request->degree,
+            'start_time'  => $request->start_time,
+            'end_time'    => $request->end_time,
+            'description' => $request->description ?? null,
         ]);
+
+        // ✅ IDs الأسئلة القديمة
+        $oldIds = collect($request->old_questions)->pluck('id')->filter()->toArray();
+
+        // حذف أي سؤال مرتبط بالاختبار ومش موجود في الريكوست
+        $test->questions()->whereNotIn('question_id', $oldIds)->delete();
 
         // تحديث الأسئلة القديمة
         if ($request->has('old_questions')) {
-            foreach ($request->old_questions as $q) {
-                $this->questionService->update($q['id'], $q);
+            foreach ($request->old_questions as $oldQ) {
+                $question = Question::find($oldQ['id'] ?? null);
+                if (!$question) continue;
+
+                $this->questionService->update($question, $oldQ);
+
+                // تأكد من العلاقة بين الاختبار والسؤال
+                TestQuestion::updateOrCreate(
+                    ['test_id' => $test->id, 'question_id' => $question->id],
+                    ['status' => 1]
+                );
             }
         }
 
         // إضافة أسئلة جديدة
         if ($request->has('new_questions')) {
-            foreach ($request->new_questions as $q) {
-                $q['lesson_id'] = $request->lesson_id;
-                $q['bank'] = 0;
-                $question = $this->questionService->store($q);
+            foreach ($request->new_questions as $newQ) {
+                $newQ['lesson_id'] = $request->lesson_id;
+                $newQ['bank']      = 0;
 
+                // إنشاء السؤال
+                $question = $this->questionService->store($newQ);
+
+                // حفظ الإجابات لكل نوع سؤال
+                if (!empty($newQ['answers'])) {
+                    switch ($newQ['format']) {
+                        case \App\Enums\FormatQuestionEnum::MCQ:
+                            foreach ($newQ['answers'] as $ans) {
+                                $question->answers()->create([
+                                    'answer' => $ans['text'] ?? '',
+                                    'is_correct' => $ans['is_correct'] ?? 0,
+                                ]);
+                            }
+                            break;
+
+                        case \App\Enums\FormatQuestionEnum::MATCHING:
+                            foreach ($newQ['answers'] as $pair) {
+                                $question->answers()->create([
+                                    'left' => $pair['left'] ?? '',
+                                    'answer' => $pair['right'] ?? '',
+                                    'is_correct' => 1,
+                                ]);
+                            }
+                            break;
+
+                        case \App\Enums\FormatQuestionEnum::TRUE_FALSE:
+                            $question->answers()->create(['answer' => 'True', 'is_correct' => ($newQ['answer'] ?? 0) == 1 ? 1 : 0]);
+                            $question->answers()->create(['answer' => 'False', 'is_correct' => ($newQ['answer'] ?? 0) == 0 ? 1 : 0]);
+                            break;
+                    }
+                }
+
+                // ربط السؤال بالاختبار
                 TestQuestion::create([
-                    'test_id'     => $test->id,
+                    'test_id' => $test->id,
                     'question_id' => $question->id,
+                    'status' => 1,
                 ]);
             }
         }
 
-        // حذف الأسئلة
-        if ($request->has('removed_questions')) {
-            foreach ($request->removed_questions as $qid) {
-                TestQuestion::where('test_id', $test->id)
-                    ->where('question_id', $qid)
-                    ->delete();
-
-                $this->questionService->delete($qid);
+        // أسئلة من بنك الأسئلة
+        if ($request->has('question_ids')) {
+            foreach ($request->question_ids as $qId) {
+                TestQuestion::updateOrCreate(
+                    ['test_id' => $test->id, 'question_id' => $qId],
+                    ['status' => 1]
+                );
             }
         }
 
-        return redirect()->route('exam.index')->with('success', __('dashboard.Test updated successfully'));
+        return redirect()->route('exam.index')
+            ->with('edit', __('dashboard.Test updated successfully'));
     }
+
 
 
 

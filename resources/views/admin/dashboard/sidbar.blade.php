@@ -128,10 +128,26 @@
         {{-- studentAnswers --}}
         <li class="menu-item @yield('studentAnswers_active')">
             <a href="{{ route('homework.studentAnswers') }}" class="menu-link">
-                <i class="fa-solid fa-list me-2"></i>
+                <i class="fa-solid fa-clipboard-list me-2"></i>
                 <div>{{ __('dashboard.Answer Homework') }}</div>
             </a>
         </li>
+
+        {{-- studentAnswersExam --}}
+        <li class="menu-item @yield('studentAnswersExam_active')">
+            <a href="{{ route('homework.studentAnswers') }}" class="menu-link">
+                <i class="fa-solid fa-clipboard-list me-2"></i>
+                <div>{{ __('dashboard.Answers Exam') }}</div>
+            </a>
+        </li>
+
+        {{-- student Reports --}}
+        {{-- <li class="menu-item @yield('studentReports_active')">
+            <a href="{{ route('homework.studentAnswers.report') }}" class="menu-link">
+                <i class="fa-solid fa-clipboard-list me-2"></i>
+                <div>{{ __('dashboard.Student Reports') }}</div>
+            </a>
+        </li> --}}
 
         {{-- Packages --}}
         <li class="menu-item @yield('packages_active')">
@@ -183,6 +199,31 @@
             </a>
         </li>
 
+        {{-- Permissions --}}
+        <li class="menu-item @yield('permission_active')">
+            <a href="{{ route('admin.pages.roles.index') }}" class="menu-link">
+                <i class="fa-solid fa-shield-halved me-2"></i> {{-- أيقونة صلاحيات/حماية --}}
+                <div>{{ __('dashboard.Permissions') }}</div>
+            </a>
+        </li>
+
+        {{-- Users / Assistants --}}
+        <li class="menu-item @yield('users_active')">
+            <a href="{{ route('admin.pages.users.index') }}" class="menu-link">
+                <i class="fa-solid fa-user-gear me-2"></i> {{-- أيقونة إدارة مستخدمين --}}
+                <div>{{ __('dashboard.Assistants') }}</div>
+            </a>
+        </li>
+
+        {{-- privateShare --}}
+        <li class="menu-item @yield('privateShare')">
+            <a href="{{ route('Admin.send_notifications') }}" class="menu-link">
+                <i class="fa-solid fa-envelope me-2"></i> {{-- أيقونة مشاركة/رسائل --}}
+                <div>{{ __('dashboard.privateShare') }}</div>
+            </a>
+        </li>
+
+
         {{-- About Us --}}
         <li class="menu-item @yield('about_active')">
             <a href="{{ route('about_us.edit') }}" class="menu-link">
@@ -206,6 +247,20 @@
                 <div>{{ __('dashboard.Terms And Condition') }}</div>
             </a>
         </li>
+
+        <li class="menu-item @yield('view_active')">
+            <a href="{{ route('view.index') }}" class="menu-link">
+                <i class="fa-solid fa-file-contract me-2"></i>
+                <div>{{ __('dashboard.View') }}</div>
+            </a>
+        </li>
+
+        {{-- <li class="menu-item @yield('Introduction_active')">
+            <a href="{{ route('terms_and_conditions.edit') }}" class="menu-link">
+                <i class="fa-solid fa-file-contract me-2"></i>
+                <div>{{ __('dashboard.Introduction') }}</div>
+            </a>
+        </li> --}}
 
         {{-- My Profile --}}
         <li class="menu-item @yield('profile_active')">

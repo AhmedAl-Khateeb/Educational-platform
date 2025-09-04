@@ -14,6 +14,7 @@ class StudentTestAnswer extends Model
         'question_id',
         'answer_id',
         'is_correct_id',
+        'degree',
     ];
 
     public function question()
@@ -44,5 +45,10 @@ class StudentTestAnswer extends Model
     public function isCorrect()
     {
         return $this->belongsTo(Answer::class, 'is_correct_id');
+    }
+
+    public function homework()
+    {
+        return $this->belongsTo(Homework::class, 'homework_id');
     }
 }

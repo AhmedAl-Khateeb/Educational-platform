@@ -95,4 +95,14 @@ class User extends Authenticatable  implements HasMedia
     {
         return $this->belongsTo(Section::class);
     }
+
+    public function studentHomeworkAnswers()
+    {
+        return $this->hasMany(StudentHomeworkAnswer::class, 'user_id');
+    }
+
+    public function studentTestAnswers()
+    {
+        return $this->hasMany(StudentTestAnswer::class, 'user_id');
+    }
 }

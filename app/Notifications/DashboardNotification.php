@@ -55,6 +55,8 @@ class DashboardNotification extends Notification implements ShouldQueue
 
     public function toMail($notifiable)
     {
+        \Log::info("Sending DashboardNotification mail to: " . $notifiable->email);
+
         return (new MailMessage)
             ->subject('إشعار جديد من النظام')
             ->greeting('مرحبًا ' . ($notifiable->name ?? 'مسؤول'))

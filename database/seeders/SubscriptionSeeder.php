@@ -17,7 +17,6 @@ class SubscriptionSeeder extends Seeder
             'package_id' => rand(1, PackageSeeder::$count),
             'start_date' => now(),
             'end_date' => now()->addDays(30),
-            'remaining_sessions' => 10,
             'status' => SubScriptionEnum::ACTIVE
         ]);
     }

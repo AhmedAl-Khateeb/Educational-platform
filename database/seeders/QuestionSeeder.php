@@ -15,7 +15,7 @@ class QuestionSeeder extends Seeder
         for ($i = 1; $i <= 5; $i++) {
             Question::create([
                 'question' => "MCQ Question $i: What is Laravel?",
-                'format' => FormatQuestionEnum::MCQ,
+                'format' => FormatQuestionEnum::MCQ->value,
                 'status' => true,
                 'bank' => true,
             ]);
@@ -23,7 +23,7 @@ class QuestionSeeder extends Seeder
         for ($i = 1; $i <= 4; $i++) {
             Question::create([
                 'question' => "MATCHING Question $i: Match PHP functions with their descriptions.",
-                'format' => FormatQuestionEnum::MATCHING,
+                'format' => FormatQuestionEnum::MATCHING->value,
                 'status' => true,
                 'bank' => true,
             ]);
@@ -34,7 +34,7 @@ class QuestionSeeder extends Seeder
         for ($i = 1; $i <= 3; $i++) {
             Question::create([
                 'question' => "TRUE_FALSE Question $i: PHP is a server-side language?",
-                'format' => FormatQuestionEnum::TRUE_FALSE,
+                'format' => FormatQuestionEnum::TRUE_FALSE->value,
                 'status' => true,
                 'bank' => true,
             ]);

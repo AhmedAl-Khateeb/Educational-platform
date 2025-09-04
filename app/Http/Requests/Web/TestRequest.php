@@ -20,11 +20,6 @@ class TestRequest extends FormRequest
             'start_time' => 'required|date',
             'end_time' => 'required|date|after:start_time',
             'description' => 'nullable|string',
-            // 'question_ids' => 'nullable|array',
-            // 'question_ids.*' => 'exists:questions,id',
-            // 'new_questions' => 'nullable|array',
-            // 'new_questions.*.question' => 'required|string|max:1000',
-            // 'new_questions.*.format' => 'required|integer|in:1,2,3',
         ];
     }
 

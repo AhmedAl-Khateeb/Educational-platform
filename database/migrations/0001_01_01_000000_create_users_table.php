@@ -20,7 +20,7 @@ return new class extends Migration
             $table->string('phone')->nullable();
             $table->string('email')->unique()->nullable();
             $table->tinyInteger('type')->default(AuthTypeEnum::STUDENT); // 'student' أو 'father'
-            $table->string('child_code')->nullable()->unique();   //  كود الطفل للوالد
+            $table->string('child_code')->nullable();   //  كود الطفل للوالد
             $table->string('password');
             $table->timestamp('email_verified_at')->nullable();
             $table->tinyInteger('is_active')->default(UserStatusEnum::WAITING);

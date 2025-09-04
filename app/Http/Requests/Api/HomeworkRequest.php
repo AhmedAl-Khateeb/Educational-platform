@@ -18,6 +18,20 @@ class HomeworkRequest extends FormRequest
             'name' => 'required|string',
             'degree' => 'required|integer',
             'dateline' => 'required|date_format:Y-m-d\TH:i',
+            'description' => 'nullable|string',
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'lesson_id.required' => 'حقل الدرس مطلوب.',
+            'lesson_id.exists'   => 'الدرس المختار غير موجود.',
+            'name.required'      => 'اسم الواجب مطلوب.',
+            'degree.required'    => 'الدرجة مطلوبة.',
+            'degree.integer'     => 'الدرجة يجب أن تكون رقم.',
+            'dateline.required'  => 'الموعد النهائي مطلوب.',
+            'dateline.date_format' => 'صيغة الموعد النهائي غير صحيحة.',
         ];
     }
 }

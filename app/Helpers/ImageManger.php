@@ -2,37 +2,33 @@
 
 namespace App\Helpers;
 
-use Illuminate\Support\Str;
-
+use Illuminate\Support\Facades\Storage;
 
 class ImageManger
 {
-
     public function uploadImage($path, $image, $disk = 'public')
     {
         $file_name = $this->generateImageName($image);
-        Self::storeImageInLocale($image, $path, $file_name, $disk);
+        $this->storeImageInLocale($image, $path, $file_name, $disk);
         return $path . '/' . $file_name;
+    }
+
+    public function deleteImage($image, $disk = 'public'): void
+    {
+        if ($image && Storage::disk($disk)->exists($image)) {
+            Storage::disk($disk)->delete($image);
+        }
     }
 
     public function generateImageName($image)
     {
-        $file_name = time() . '_' . uniqid() . '_' . $image->getClientOriginalExtension();
-        return $file_name;
+        return time() . '_' . uniqid() . '.' . $image->getClientOriginalExtension();
     }
 
     public function storeImageInLocale($image, $path, $file_name, $disk)
     {
         $image->storePubliclyAs($path, $file_name, $disk);
     }
-
-    public function deleteImage($image): void
-    {
-        if (file_exists(public_path($image))) {
-            unlink(public_path($image));
-        }
-    }
-
 
     public function uploadMultiImage($path, $images, $disk = 'public')
     {
@@ -43,20 +39,15 @@ class ImageManger
             $imagePaths[] = $path . '/' . $imageName;
         }
         return $imagePaths;
-    }   // ============== END METHOD ===========
-
+    }
 
     public function uploadPdf($path, $file, $disk = 'public')
     {
-        // التحقق أن الملف PDF
         if ($file->getClientOriginalExtension() !== 'pdf') {
             throw new \Exception('الملف المرفوع يجب أن يكون PDF فقط');
         }
 
-        // إنشاء اسم مميز للملف
         $fileName = time() . '_' . uniqid() . '.pdf';
-
-        // تخزين الملف
         $file->storePubliclyAs($path, $fileName, $disk);
 
         return $path . '/' . $fileName;

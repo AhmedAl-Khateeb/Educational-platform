@@ -19,6 +19,7 @@ return new class extends Migration
 
             $table->text('answer_id')->nullable();
             $table->unsignedBigInteger('is_correct_id')->nullable();
+            $table->decimal('degree', 5, 2)->default(0);
             $table->timestamps();
         });
     }

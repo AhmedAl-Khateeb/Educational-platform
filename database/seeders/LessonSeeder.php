@@ -14,7 +14,7 @@ class LessonSeeder extends Seeder
         for ($i = 1; $i <= self::$count; $i++) {
             Lesson::create([
                 'title' => "Lesson $i",
-                'course_id' => 1,
+                'course_id' => rand(1, CourseSeeder::$count),
                 'status' => true,
                 'image' => 'image/blog.png',
                 'video_url' => "https://example.com/video{$i}.mp4",

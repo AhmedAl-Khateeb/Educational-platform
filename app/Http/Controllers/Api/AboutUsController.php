@@ -8,20 +8,24 @@ use App\Http\Resources\Api\AboutUsResource;
 use App\Http\Resources\Api\CategoryResource;
 use App\Http\Resources\Api\ContactUsResource;
 use App\Http\Resources\Api\GradeResource;
+use App\Http\Resources\Api\IntroductionResource;
 use App\Http\Resources\Api\PackageResource;
 use App\Http\Resources\Api\PrivacyPolicyResource;
 use App\Http\Resources\Api\SectionResource;
 use App\Http\Resources\Api\SubscriptionResource;
 use App\Http\Resources\Api\TermsAndConditionResource;
+use App\Http\Resources\Api\ViewResource;
 use App\Models\AboutUs;
 use App\Models\Category;
 use App\Models\ContactUs;
 use App\Models\Grade;
+use App\Models\Introduction;
 use App\Models\Package;
 use App\Models\PrivacyPolicy;
 use App\Models\Section;
 use App\Models\SubScription;
 use App\Models\TermsAndCondition;
+use App\Models\View;
 use App\Traits\HttpResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -51,6 +55,16 @@ class AboutUsController extends Controller
     public function contactUs()
     {
         $contactUs = ContactUs::query()->first();
+        return $this->okResponse(new ContactUsResource($contactUs));
+    }
+
+    public function contactUsStore(Request $request)
+    {
+        $contactUs = ContactUs::create([
+            'phone' => $request->phone,
+            'email' => $request->email,
+            'address' => $request->address
+        ]);
         return $this->okResponse(new ContactUsResource($contactUs));
     }
 
@@ -98,5 +112,18 @@ class AboutUsController extends Controller
     {
         $sections = Section::where('grade_id', $grade_id)->paginate(10);
         return $this->paginatedResponse($sections, SectionResource::class);
+    }
+
+    public function showView()
+    {
+        $showView = View::all();
+        return $this->successResponse(ViewResource::collection($showView), 'View retrieved successfully');
+    }
+
+
+    public function showintroductions()
+    {
+        $introductions = Introduction::all();
+        return $this->okResponse(IntroductionResource::collection($introductions));
     }
 }

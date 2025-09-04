@@ -4,22 +4,23 @@ namespace App\Enums;
 
 enum FormatQuestionEnum: int
 {
-    const MCQ = 1;
-    const TRUE_FALSE = 2;
-    const MATCHING = 3;
+    case MCQ = 1;
+    case TRUE_FALSE = 2;
+    case MATCHING = 3;
 
-    public static function getLabel($type)
+    public static function getLabel(int $type): string
     {
         $types = [
-            self::MCQ =>  __('dashboard.MCQ'),
-            self::MATCHING => __('dashboard.MATCHING'),
-            self::TRUE_FALSE => __('dashboard.TRUE_FALSE'),
+            self::MCQ->value => 'MCQ',
+            self::TRUE_FALSE->value => 'True/False',
+            self::MATCHING->value => 'Matching',
         ];
+
         return $types[$type] ?? 'Unknown';
     }
 
     public static function getAvailable(): array
     {
-        return [self::MCQ, self::MATCHING, self::TRUE_FALSE];
+        return [self::MCQ->value, self::MATCHING->value, self::TRUE_FALSE->value];
     }
 }

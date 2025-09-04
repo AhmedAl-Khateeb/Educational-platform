@@ -20,11 +20,12 @@ class CourseService
                 'category_id' => $data['category_id'],
                 'grade_id' => $data['grade_id'] ?? null,
                 'section_id' => $data['section_id'] ?? null,
-                'video_url' => $data['video_url'] ?? null, // الفيديو هنا مباشرة
+                'video_url' => $data['video_url'] ?? null,
                 'status' => $data['status'] ?? 1,
                 'image' => $imagePath,
                 'month' => $data['month'] ?? null,
                 'semester' => $data['semester'] ?? null,
+                'admin_id' => auth('admin')->id() ?? 1,
             ]);
 
             return $course;
@@ -53,32 +54,8 @@ class CourseService
                 'status' => $data['status'] ?? 1,
                 'month' => $data['month'] ?? null,
                 'semester' => $data['semester'] ?? null,
+                'admin_id' => auth('admin')->id() ?? 1,
             ]);
-
-            // تحديث الدروس
-            // if (!empty($data['lessons'])) {
-            //     foreach ($data['lessons'] as $lessonData) {
-
-            //         if (!empty($lessonData['id'])) {
-            //             $lesson = $course->lessons()->find($lessonData['id']);
-            //             if ($lesson) {
-            //                 $lesson->update(['video_url' => $lessonData['video_url'] ?? null]);
-            //             }
-            //         } else {
-            //             $lesson = $course->lessons()->create([
-            //                 'video_url' => $lessonData['video_url'] ?? null,
-            //             ]);
-            //         }
-
-            //         // رفع ملفات جديدة للدرس
-            //         if (!empty($lessonData['files'])) {
-            //             foreach ($lessonData['files'] as $file) {
-            //                 $path = $file->store('lessons', 'public');
-            //                 $lesson->files()->create(['file_path' => $path]);
-            //             }
-            //         }
-            //     }
-            // }
 
             return $course;
         });
