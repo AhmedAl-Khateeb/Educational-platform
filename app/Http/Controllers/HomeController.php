@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Enums\AuthTypeEnum;
+use App\Enums\PackagesTypeEnum;
 use App\Enums\SubScriptionEnum;
 use App\Enums\UserStatusEnum;
 use App\Http\Controllers\Controller;
@@ -39,6 +40,27 @@ class HomeController extends Controller
         $subscriptionWaitingCount = SubScription::where('status', SubScriptionEnum::PENDING)->count();
         $subscriptionRejectedCount = SubScription::where('status', SubScriptionEnum::CANCELED)->count();
 
+
+        // بيانات الطلاب لكل فئة دراسية
+        $preparatoryCount = User::where('type', AuthTypeEnum::STUDENT)
+            ->whereHas('section', fn($q) => $q->where('grade_id', 1))->count();
+
+        $secondaryCount = User::where('type', AuthTypeEnum::STUDENT)
+            ->whereHas('section', fn($q) => $q->where('grade_id', 2))->count();
+
+        $studentsPerGrade = [
+            'Preparatory' => $preparatoryCount,
+            'Secondary' => $secondaryCount,
+        ];
+
+        // بيانات الاشتراكات لكل باقة
+        $subscriptionsCount = [
+            'Section' => SubScription::where('package_id', PackagesTypeEnum::SECTION->value)->count(),
+            'Monthly' => SubScription::where('package_id', PackagesTypeEnum::MONTHLY->value)->count(),
+            'Term'    => SubScription::where('package_id', PackagesTypeEnum::TERM->value)->count(),
+        ];
+
+
         return view('admin.home.index', compact(
             'governorateCount',
             'countryCount',
@@ -55,6 +77,11 @@ class HomeController extends Controller
             'subscription_term',
             'subscriptionWaitingCount',
             'subscriptionRejectedCount',
+            'studentsPerGrade',
+            'subscriptionsCount',
+            'preparatoryCount',
+            'secondaryCount',
+
         ));
     }
 }

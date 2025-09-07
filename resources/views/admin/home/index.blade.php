@@ -305,4 +305,63 @@
 
         </div>
     </div>
+
+    <div class="row mt-5">
+    <div class="col-md-6">
+        <div class="card p-3">
+            <h5 class="text-center mb-3">عدد الطلاب لكل فئة دراسية</h5>
+            <canvas id="studentsChart"></canvas>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card p-3">
+            <h5 class="text-center mb-3">عدد الاشتراكات لكل باقة</h5>
+            <canvas id="subscriptionsChart"></canvas>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    // بيانات الطلاب
+    const studentsLabels = @json(array_keys($studentsPerGrade));
+    const studentsData = @json(array_values($studentsPerGrade));
+
+    const ctxStudents = document.getElementById('studentsChart').getContext('2d');
+    new Chart(ctxStudents, {
+        type: 'bar',
+        data: {
+            labels: studentsLabels,
+            datasets: [{
+                label: 'عدد الطلاب',
+                data: studentsData,
+                backgroundColor: ['#28a745', '#007bff']
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: { legend: { display: false } }
+        }
+    });
+
+    // بيانات الاشتراكات
+    const subscriptionsLabels = @json(array_keys($subscriptionsCount));
+    const subscriptionsData = @json(array_values($subscriptionsCount));
+
+    const ctxSubscriptions = document.getElementById('subscriptionsChart').getContext('2d');
+    new Chart(ctxSubscriptions, {
+        type: 'pie',
+        data: {
+            labels: subscriptionsLabels,
+            datasets: [{
+                label: 'عدد الاشتراكات',
+                data: subscriptionsData,
+                backgroundColor: ['#ffc107', '#17a2b8', '#6f42c1']
+            }]
+        },
+        options: { responsive: true }
+    });
+</script>
+
 @endsection

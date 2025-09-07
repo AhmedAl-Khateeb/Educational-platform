@@ -6,8 +6,10 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Web\TestRequest;
 use App\Models\Lesson;
 use App\Models\Question;
+use App\Models\StudentTestAnswer;
 use App\Models\Test;
 use App\Models\TestQuestion;
+use App\Models\User;
 use App\Services\Web\QuestionService;
 use Illuminate\Http\Request;
 
@@ -241,5 +243,147 @@ class LessonExamController extends Controller
         $exam->save();
         $exam->tests()->update(['status' => $exam->status]);
         return back()->with('edit', 'Status updated successfully');
+    }
+
+
+
+    // public function examAnswers()
+    // {
+    //     // الصفوف الإعدادية
+    //     $studentsFirst = StudentTestAnswer::with('user')
+    //         ->whereHas('user', fn($q) => $q->where('grade_id', 1)->where('section_id', 1))
+    //         ->groupBy('student_homework_answers.user_id')
+    //         ->select('user_id')
+    //         ->paginate(10, ['user_id']);
+
+    //     $studentsSecond = StudentTestAnswer::with('user')
+    //         ->whereHas('user', fn($q) => $q->where('grade_id', 1)->where('section_id', 2))
+    //         ->select('user_id')
+    //         ->groupBy('student_homework_answers.user_id')
+    //         ->paginate(10, ['*'], 'second_page');
+
+    //     $studentsThird = StudentTestAnswer::with('user')
+    //         ->whereHas('user', fn($q) => $q->where('grade_id', 1)->where('section_id', 3))
+    //         ->select('user_id')
+    //         ->groupBy('student_homework_answers.user_id')
+    //         ->paginate(10, ['*'], 'third_page');
+
+    //     // الصفوف الثانوية
+    //     $studentsFirstSecondary = StudentTestAnswer::with('user')
+    //         ->whereHas('user', fn($q) => $q->where('grade_id', 2)->where('section_id', 4))
+    //         ->select('user_id')
+    //         ->groupBy('student_homework_answers.user_id')
+    //         ->paginate(10, ['*'], 'first_sec_page');
+
+    //     $studentsSecondSecondary = StudentTestAnswer::with('user')
+    //         ->whereHas('user', fn($q) => $q->where('grade_id', 2)->where('section_id', 5))
+    //         ->select('user_id')
+    //         ->groupBy('student_homework_answers.user_id')
+    //         ->paginate(10, ['*'], 'second_sec_page');
+
+    //     $studentsThirdSecondary = StudentTestAnswer::with('user')
+    //         ->whereHas('user', fn($q) => $q->where('grade_id', 2)->where('section_id', 6))
+    //         ->select('user_id')
+    //         ->groupBy('student_homework_answers.user_id')
+    //         ->paginate(10, ['*'], 'third_sec_page');
+
+    //     return view('admin.pages.studentAnswerhomeworks.show', compact('studentsFirst', 'studentsSecond', 'studentsThird', 'studentsFirstSecondary', 'studentsSecondSecondary', 'studentsThirdSecondary'));
+    // }
+
+    public function examAnswers()
+    {
+        // الصفوف الإعدادية
+        $studentsFirst = StudentTestAnswer::with('user')
+            ->whereHas('user', fn($q) => $q->where('grade_id', 1)->where('section_id', 1))
+            ->select('user_id')
+            ->groupBy('user_id')
+            ->paginate(10, ['user_id']);
+
+        $studentsSecond = StudentTestAnswer::with('user')
+            ->whereHas('user', fn($q) => $q->where('grade_id', 1)->where('section_id', 2))
+            ->select('user_id')
+            ->groupBy('user_id')
+            ->paginate(10, ['*'], 'second_page');
+
+        $studentsThird = StudentTestAnswer::with('user')
+            ->whereHas('user', fn($q) => $q->where('grade_id', 1)->where('section_id', 3))
+            ->select('user_id')
+            ->groupBy('user_id')
+            ->paginate(10, ['*'], 'third_page');
+
+        // الصفوف الثانوية
+        $studentsFirstSecondary = StudentTestAnswer::with('user')
+            ->whereHas('user', fn($q) => $q->where('grade_id', 2)->where('section_id', 4))
+            ->select('user_id')
+            ->groupBy('user_id')
+            ->paginate(10, ['*'], 'first_sec_page');
+
+        $studentsSecondSecondary = StudentTestAnswer::with('user')
+            ->whereHas('user', fn($q) => $q->where('grade_id', 2)->where('section_id', 5))
+            ->select('user_id')
+            ->groupBy('user_id')
+            ->paginate(10, ['*'], 'second_sec_page');
+
+        $studentsThirdSecondary = StudentTestAnswer::with('user')
+            ->whereHas('user', fn($q) => $q->where('grade_id', 2)->where('section_id', 6))
+            ->select('user_id')
+            ->groupBy('user_id')
+            ->paginate(10, ['*'], 'third_sec_page');
+
+        return view('admin.pages.studentAnswerExams.show', compact(
+            'studentsFirst',
+            'studentsSecond',
+            'studentsThird',
+            'studentsFirstSecondary',
+            'studentsSecondSecondary',
+            'studentsThirdSecondary'
+        ));
+    }
+
+
+    // public function showStudentAnswer($userId)
+    // {
+    //     $student = User::with([
+    //         'studentHomeworkAnswers.homework.lesson',
+    //         'studentHomeworkAnswers.question.answers',
+    //         'studentHomeworkAnswers.answer'
+    //     ])->findOrFail($userId);
+
+    //     // تجميع كل الامتحانات التي حلها الطالب
+    //     $homeworks = $student->studentHomeworkAnswers
+    //         ->groupBy('homework_id');
+
+    //     return view('admin.pages.studentAnswerhomeworks.details', compact('student', 'homeworks'));
+    // }
+
+    public function showstudentAnswer($userId)
+    {
+        $student = User::with([
+            'studentTestAnswers.test.lesson',
+            'studentTestAnswers.question.answers',
+            'studentTestAnswers.answer'
+        ])->findOrFail($userId);
+
+        // تجميع كل الامتحانات اللي الطالب حلها
+        $tests = $student->studentTestAnswers->groupBy('test_id');
+
+        return view('admin.pages.studentAnswerExams.details', compact('student', 'tests'));
+    }
+
+
+    public function deleteAllStudentAnswers($userId)
+    {
+        StudentTestAnswer::where('user_id', $userId)->delete();
+        return redirect()->route('exam.studentAnswers')->with('delete', 'تم حذف كل إجابات هذا الطالب بنجاح.');
+    }
+
+    public function deleteHomeworkCard($userId, $homeworkId)
+    {
+        // حذف جميع إجابات الطالب لهذا الواجب فقط
+        StudentTestAnswer::where('user_id', $userId)
+            ->where('homework_id', $homeworkId)
+            ->delete();
+
+        return redirect()->back()->with('delete', 'تم حذف إجابات هذا الامتحان للطالب بنجاح.');
     }
 }

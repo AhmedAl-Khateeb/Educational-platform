@@ -264,7 +264,9 @@ Route::group(
                 Route::get('student-answers/{user}/report', [WebHomeworkController::class, 'report'])
                     ->name('homework.studentAnswers.report');
 
-                Route::post('student-answers/{student}/{guardian}/send-report',[WebHomeworkController::class, 'sendReport']
+                Route::post(
+                    'student-answers/{student}/{guardian}/send-report',
+                    [WebHomeworkController::class, 'sendReport']
                 )->name('homework.studentAnswers.sendReport');
 
                 // مسح التقارير
@@ -285,7 +287,6 @@ Route::group(
                 Route::put('/{exam}', [LessonExamController::class, 'update'])->name('exam.update');
                 Route::delete('exam/{id}', [LessonExamController::class, 'destroy'])->name('exam.delete');
                 Route::post('/{exam}/toggle-status', [LessonExamController::class, 'toggleStatus'])->name('exam.toggleStatus');
-
 
                 Route::get('student', [LessonExamController::class, 'examAnswers'])->name('exam.studentAnswers');
                 Route::get('show/{id}', [LessonExamController::class, 'showstudentAnswer'])->name('exam.studentAnswers.show');

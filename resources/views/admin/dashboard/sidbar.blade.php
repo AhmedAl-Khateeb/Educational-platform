@@ -135,7 +135,7 @@
 
         {{-- studentAnswersExam --}}
         <li class="menu-item @yield('studentAnswersExam_active')">
-            <a href="{{ route('homework.studentAnswers') }}" class="menu-link">
+            <a href="{{ route('exam.studentAnswers') }}" class="menu-link">
                 <i class="fa-solid fa-clipboard-list me-2"></i>
                 <div>{{ __('dashboard.Answers Exam') }}</div>
             </a>
