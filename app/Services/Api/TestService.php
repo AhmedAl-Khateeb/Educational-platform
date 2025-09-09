@@ -2,6 +2,7 @@
 
 namespace App\Services\Api;
 
+use App\Enums\AuthTypeEnum;
 use App\Enums\FormatQuestionEnum;
 use App\Models\Admin;
 use App\Models\Question;
@@ -107,46 +108,98 @@ class TestService
             $admin->notify(new DashboardNotification("الطالب {$user->name} حل امتحان: {$test->name}."));
         }
 
-        return response()->json(['message' => 'تم حفظ الإجابات بنجاح']);
+        return true;
     }
 
 
 
-    public function studentAnswers($userId)
+    public function studentAnswers($user, $testId = null, $withSummary = false)
     {
-        $answers = StudentTestAnswer::where('user_id', $userId)
-            ->with('question')
+        $student = User::where('child_code', $user->child_code)
+            ->where('type', AuthTypeEnum::STUDENT)
+            ->orderBy('id', 'asc')
+            ->first();
+
+        $targetUserId = $student ? $student->id : $user->id;
+
+        $answers = StudentTestAnswer::where('user_id', $targetUserId)
+            ->when($testId, fn($q) => $q->where('test_id', $testId))
+            ->with(['question', 'answer'])
             ->get()
-            ->groupBy('test_id'); // الآن التجميع حسب الاختبار
+            ->groupBy('test_id');
 
         $result = collect();
 
-        foreach ($answers as $testId => $testAnswers) {
+
+        foreach ($answers as $tId => $testAnswers) {
             $questionsGrouped = $testAnswers->groupBy('question_id');
-            $questionsResult = collect();
+            $questionsResult  = collect();
+
+            $totalQuestions = 0;
+            $correctAnswer  = 0;
+            $wrongAnswer    = 0;
+            $totalScore     = 0;
+            $fullMark       = 0;
 
             foreach ($questionsGrouped as $questionId => $studentAnswers) {
                 $first = $studentAnswers->first();
+                $fullMark += $first->question->degree ?? 1;
+
+                $totalQuestions += $studentAnswers->count();
+                $correctAnswer  += $studentAnswers->sum('degree');
+                $wrongAnswer    += $studentAnswers->count() - $studentAnswers->sum('degree');
+
+                $questionIsCorrect = $studentAnswers->every(fn($a) => (int)$a->degree > 0);
+                if ($questionIsCorrect) {
+                    $totalScore += $first->question->degree ?? 1;
+                }
+
                 $questionsResult->push([
                     'question_id' => $first->question->id,
-                    'text' => $first->question->question,
-                    'type' => FormatQuestionEnum::getLabel($first->question->format),
-                    'answers' => $studentAnswers->map(fn($ans) => [
-                        'option_id' => $ans->answer_id,
-                        'answer' => $ans->answer ? $ans->answer->answer : null,
+                    'text'        => $first->question->question,
+                    'type'        => FormatQuestionEnum::getLabel($first->question->format),
+                    'answers'     => $studentAnswers->map(fn($ans) => [
+                        'option_id'  => $ans->answer_id,
+                        'answer'     => $ans->answer?->answer,
                         'is_correct' => $ans->is_correct_id,
-                        // 'correct_answer_text' => $ans->isCorrect ? $ans->isCorrect->answer : null,
                     ])->values(),
                 ]);
             }
 
-            $result->push([
-                'test_id' => $testId,
+            $percentage = $totalQuestions > 0
+                ? round(($correctAnswer / $totalQuestions) * 100, 2)
+                : 0;
+
+            $testData = [
+                'test_id'   => $tId,
                 'questions' => $questionsResult,
-            ]);
+            ];
+
+            if ($withSummary) {
+                $testData['summary'] = [
+                    'total_questions' => $totalQuestions,
+                    'correct_answers' => $correctAnswer,
+                    'wrong_answers'   => $wrongAnswer,
+                    'percentage'      => $percentage,
+                ];
+            }
+
+            $result->push($testData);
         }
 
-        return $result;
+        if ($result->isEmpty()) {
+            return [
+                'success' => false,
+                'message' => $testId ? 'لا يوجد بيانات لهذا الامتحان' : 'لا يوجد بيانات للطالب',
+                'data'    => [],
+            ];
+        }
+
+        return [
+            'success' => true,
+            'message' => 'تم جلب بيانات الإجابات بنجاح',
+            'data'    => $result,
+        ];
     }
 
 

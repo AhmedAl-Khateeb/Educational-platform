@@ -6,6 +6,7 @@ use App\Helpers\GeneralHelper;
 use App\Http\Middleware\AccountMustBeActive;
 use App\Http\Middleware\AlwaysAcceptJson;
 use App\Http\Middleware\Authenticate;
+use App\Http\Middleware\CheckUserType;
 use App\Http\Middleware\Localization;
 use App\Http\Middleware\MustBeVerified;
 use App\Http\Middleware\RedirectIfAuthenticated;
@@ -64,6 +65,7 @@ return Application::configure(basePath: dirname(__DIR__))
             //            'permission' => PermissionMiddleware::class,
             'account_must_be_active' => AccountMustBeActive::class,
             'localization' => Localization::class,
+            'user_type_in' => CheckUserType::class,
             'check.notification' => \App\Http\Middleware\CheckNotification::class,
             'must_be_verified' => MustBeVerified::class,
             'redirect.login' => \App\Http\Middleware\RedirectToLoginBasedOnRoute::class,

@@ -2,21 +2,26 @@
 
 namespace App\Helpers;
 
+use App\Enums\AuthTypeEnum;
+
 class GeneralHelper
 {
-    public static function getDefaultLoggedUserMiddlewares(string $permissions = null): array
+      public static function adminMiddlewares(): array
     {
-        $permissions = $permissions ? 'permission:' . $permissions : null;
+        return array_merge(self::getDefaultLoggedUserMiddlewares(), ['user_type_in:' . AuthTypeEnum::STUDENT . '|' . AuthTypeEnum::GUARDIAN]);
+    }
 
-        $middlewares = [
-            'auth:sanctum',
+    public static function getDefaultLoggedUserMiddlewares(array $additionalMiddlewares = []): array
+    {
+        return [
+            self::authMiddleware(),
+            ...$additionalMiddlewares,
         ];
+    }
 
-        if ($permissions) {
-            $middlewares[] = $permissions;
-        }
-
-        return $middlewares;
+    public static function userMiddlewares(): array
+    {
+        return self::getDefaultLoggedUserMiddlewares(['user_type_in:' . AuthTypeEnum::STUDENT]);
     }
 
     public static function authMiddleware(): string
@@ -24,7 +29,7 @@ class GeneralHelper
         return 'auth:sanctum';
     }
 
-        public static function getAllLang($model, $key)
+    public static function getAllLang($model, $key)
     {
         if (request()->lang) {
             return $model->getTranslations($key);

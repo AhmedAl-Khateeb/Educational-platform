@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Enums\AuthTypeEnum;
 use App\Enums\PackagesTypeEnum;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\SubScriptionCourseRequest;
@@ -44,10 +45,19 @@ class CourseController extends Controller
     public function subscribe(SubScriptionCourseRequest $request, $courseId = null)
     {
         $user = $request->user();
+        if ($user->type === AuthTypeEnum::GUARDIAN) {
+            $student = $user->studentChild;
+            if (!$student) {
+                return response()->json(['message' => 'No student linked'], 404);
+            }
+            $subscriber = $student;
+        } else {
+            $subscriber = $user;
+        }
         $data = $request->validated();
 
         $result = $this->courseService->subscribe(
-            $user->id,
+            $subscriber->id,
             $courseId,
             $data['package_id'],
             $data['lesson_id'] ?? null,
@@ -65,9 +75,11 @@ class CourseController extends Controller
         // ✅ إشعار للأدمن
         $admins = Admin::all();
         foreach ($admins as $admin) {
-            $admin->notify(
-                new DashboardNotification("يوجد اشتراك جديد: {$user->name} - نوع الاشتراك: {$packageLabel}")
-            );
+            $admin->notify(new DashboardNotification(
+                "يوجد اشتراك جديد للطالب: {$subscriber->name}" .
+                    ($user->type === AuthTypeEnum::GUARDIAN ? " (ولي الأمر: {$user->name})" : "") .
+                    " - نوع الاشتراك: {$packageLabel}"
+            ));
         }
 
         return response()->json([

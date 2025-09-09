@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Enums\AuthTypeEnum;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\StudentAnswerRequest;
 use App\Models\StudentHomeworkAnswer;
@@ -22,7 +23,8 @@ class StudentAnswerController extends Controller
 
     public function submitAnswer(StudentAnswerRequest $request, $homeworkId)
     {
-        $userId = Auth::id();
+        $user = Auth::user();
+        $userId = $user->id;
         $data = $request->validated();
 
         try {
@@ -101,9 +103,33 @@ class StudentAnswerController extends Controller
 
     public function studentAnswers(Request $request)
     {
-        $userId = $request->user()->id;
-        $answers = $this->studentAnswerService->studentAnswers($userId);
+        $user = $request->user();
+        $homeworkId = $request->query('homework_id');
+        $response = $this->studentAnswerService->studentAnswers($user, $homeworkId, true);
 
-        return response()->json(['data' => $answers]);
+        if (!$response['success']) {
+            return response()->json([
+                'message' => $response['message'],
+                'code'    => 404,
+                'type'    => 'error'
+            ], 404);
+        }
+
+        if (empty($response['data'])) {
+            return response()->json([
+                'message' => $homeworkId
+                    ? "لا توجد إجابات للواجب رقم {$homeworkId}"
+                    : "لا توجد إجابات لهذا الطالب",
+                'code'    => 404,
+                'type'    => 'error'
+            ], 404);
+        }
+
+        return response()->json([
+            'data'     => $response['data'],
+            'message'  => $response['message'],
+            'code'     => 200,
+            'type'     => 'success'
+        ]);
     }
 }

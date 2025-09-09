@@ -29,7 +29,6 @@ class VeriFyService
         User::where('email', $data['email'] ?? null)
             ->orWhere('phone', $data['phone'] ?? null)
             ->update([
-                'type' => AuthTypeEnum::STUDENT,
                 'email_verified_at' => now(),
             ]);
 

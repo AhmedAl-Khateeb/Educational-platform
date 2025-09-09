@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\AuthTypeEnum;
 use App\Enums\StudentPhotoEnum;
 use App\Helpers\MediaHelper;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -104,5 +105,12 @@ class User extends Authenticatable  implements HasMedia
     public function studentTestAnswers()
     {
         return $this->hasMany(StudentTestAnswer::class, 'user_id');
+    }
+
+    public function studentChildren()
+    {
+        return $this->hasMany(User::class, 'child_code', 'child_code')
+            ->where('type', AuthTypeEnum::STUDENT)
+            ->orderBy('id', 'asc');
     }
 }

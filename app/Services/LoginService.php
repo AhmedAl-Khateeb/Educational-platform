@@ -12,9 +12,9 @@ class LoginService
     {
         $user = User::query()
             ->when(
-                filter_var($data['login'], FILTER_VALIDATE_EMAIL), // إذا كان إيميل
+                filter_var($data['login'], FILTER_VALIDATE_EMAIL),
                 fn($q) => $q->where('email', $data['login']),
-                fn($q) => $q->where('phone', $data['login']) // إذا كان رقم
+                fn($q) => $q->where('phone', $data['login'])
             )
             ->first();
 

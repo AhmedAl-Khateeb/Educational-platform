@@ -62,6 +62,6 @@ class ParentController extends Controller
     {
         $request->validated();
         $this->parentService->update($request, $id);
-        return redirect()->route('parents.index')->with('edit', 'تم تعديل بيانات الطالب بنجاح');
+        return redirect()->route('parents.index')->with('edit', 'تم تعديل بيانات الاب بنجاح');
     }
 }

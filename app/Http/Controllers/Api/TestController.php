@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Enums\AuthTypeEnum;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\StudentTestAnswerRequest;
 use App\Http\Resources\Api\StudentTestAnswerResource;
@@ -22,7 +23,8 @@ class TestController extends Controller
 
     public function submitAnswer(StudentTestAnswerRequest $request, $testId)
     {
-        $userId = Auth::id();
+        $user = Auth::user();
+        $userId = $user->id;
         $data = $request->validated();
 
         try {
@@ -98,12 +100,36 @@ class TestController extends Controller
 
 
 
-
     public function studentAnswers(Request $request)
     {
-        $userId = $request->user()->id;
-        $answers = $this->testService->studentAnswers($userId);
-        return response()->json(['data' => $answers]);
+        $userId = $request->user();
+        $testId = $request->query('test_id');
+        $response = $this->testService->studentAnswers($userId, $testId, true);
+
+        if (!$response['success']) {
+            return response()->json([
+                'message' => $response['message'],
+                'code'    => 404,
+                'type'    => 'error'
+            ], 404);
+        }
+
+        if (empty($response['data'])) {
+            return response()->json([
+                'message' => $testId
+                    ? "لا توجد إجابات للواجب رقم {$testId}"
+                    : "لا توجد إجابات لهذا الطالب",
+                'code'    => 404,
+                'type'    => 'error'
+            ], 404);
+        }
+
+        return response()->json([
+            'data' => $response['data'],
+            'message' => $response['message'],
+            'code' => 200,
+            'type' => 'success'
+        ]);
     }
 
 

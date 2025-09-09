@@ -2,9 +2,9 @@
 
 namespace App\Services\Api;
 
+use App\Enums\AuthTypeEnum;
 use App\Enums\FormatQuestionEnum;
 use App\Models\Admin;
-use App\Models\Answer;
 use App\Models\Homework;
 use App\Models\Question;
 use App\Models\StudentHomeworkAnswer;
@@ -109,45 +109,87 @@ class StudentAnswerService
             $admin->notify(new DashboardNotification("الطالب {$user->name} حل واجب: {$homework->name}."));
         }
 
-        return response()->json(['message' => 'تم حفظ الإجابات بنجاح']);
+        return true;
     }
 
 
-
-
-
-    public function studentAnswers($userId)
+    public function studentAnswers($user, $homeworkId = null, $withSummary = false)
     {
-        $answers = StudentHomeworkAnswer::where('user_id', $userId)
-            ->with('question')
+        $student = User::where('child_code', $user->child_code)
+            ->where('type', AuthTypeEnum::STUDENT)
+            ->orderBy('id', 'asc')
+            ->first();
+
+        $targetUserId = $student ? $student->id : $user->id;
+
+        $answers = StudentHomeworkAnswer::where('user_id', $targetUserId)
+            ->when($homeworkId, fn($q) => $q->where('homework_id', $homeworkId))
+            ->with(['question', 'answer'])
             ->get()
             ->groupBy('homework_id');
 
         $result = collect();
-        foreach ($answers as $testId => $testAnswers) {
-            $questionsGrouped = $testAnswers->groupBy('question_id');
-            $questionsResult = collect();
 
-            foreach ($questionsGrouped as $questionId => $studentAnswers) {
-                $first = $studentAnswers->first();
+        foreach ($answers as $hwId => $studentAnswers) {
+            $questionsGrouped = $studentAnswers->groupBy('question_id');
+            $questionsResult  = collect();
+
+            $totalQuestions = 0;
+            $correctAnswers = 0;
+            $wrongAnswers   = 0;
+
+            foreach ($questionsGrouped as $questionId => $answersGroup) {
+                $first = $answersGroup->first();
+                $totalQuestions++;
+                if ($first->degree > 0) {
+                    $correctAnswers++;
+                } else {
+                    $wrongAnswers++;
+                }
+
                 $questionsResult->push([
-                    'question_id' => $first->question->id,
-                    'text' => $first->question->question,
-                    'type' => FormatQuestionEnum::getLabel($first->question->format),
-                    'answers' => $studentAnswers->map(fn($ans) => [
-                        'option_id' => $ans->answer_id,
-                        'answer' => $ans->answer ? $ans->answer->answer : null,
+                    'question_id' => $first->question->id ?? null,
+                    'text'        => $first->question->question ?? null,
+                    'type'        => FormatQuestionEnum::getLabel($first->question->format ?? null),
+                    'answers'     => $answersGroup->map(fn($ans) => [
+                        'option_id'  => $ans->answer_id,
+                        'answer'     => $ans->answer?->answer,
                         'is_correct' => $ans->is_correct_id,
-                        // 'correct_answer_text' => $ans->isCorrect ? $ans->isCorrect->answer : null,
                     ])->values(),
                 ]);
             }
 
-            $result->push([
-                'homework_id' => $testId,
-                'questions' => $questionsResult,
-            ]);
+            $homeworkData = [
+                'homework_id' => $hwId,
+                'questions'   => $questionsResult,
+            ];
+
+            if ($withSummary) {
+                $homeworkData['summary'] = [
+                    'total_questions' => $totalQuestions,
+                    'correct_answers' => $correctAnswers,
+                    'wrong_answers'   => $wrongAnswers,
+                    'percentage'      => $totalQuestions > 0 ? round(($correctAnswers / $totalQuestions) * 100, 2) : 0,
+                ];
+            }
+
+            $result->push($homeworkData);
         }
-        return $result;
+
+        if ($result->isEmpty()) {
+            return [
+                'success' => false,
+                'message' => $homeworkId
+                    ? "لا توجد إجابات للواجب رقم {$homeworkId}"
+                    : "لا توجد إجابات لهذا الطالب",
+                'data'    => [],
+            ];
+        }
+
+        return [
+            'success' => true,
+            'message' => 'تم جلب بيانات الإجابات بنجاح',
+            'data'    => $result,
+        ];
     }
 }

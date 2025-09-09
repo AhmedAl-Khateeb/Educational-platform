@@ -56,7 +56,7 @@ class RegisterController extends Controller
         return response()->json([
             'message' => 'Student registered successfully',
             'user' => new StudentResource($user),
-            'otp' => $otp->code ?? null, // لو عايز تبعث الكود في الرد
+            'otp' => $otp->code ?? null,
         ], 201);
     }
 

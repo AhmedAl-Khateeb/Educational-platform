@@ -35,10 +35,11 @@ enum AuthTypeEnum
     }
     public static function textTypes($type)
     {
-        $s = collect([
-            'student' => 1,
+        $map = [
+            'student'  => 1,
             'guardian' => 2,
-        ]);
-        return  $s->only($type)->first();
+        ];
+
+        return $map[$type] ?? null;
     }
 }

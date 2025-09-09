@@ -71,7 +71,7 @@ class ParentService
     {
         $request->validated();
         $student = User::findOrFail($id);
-        $student->update($request->all());
+        $student->update($request->validated());
         return redirect()->route('students.index')->with('edit', 'تم تعديل بيانات الطالب بنجاح');
     }
 }

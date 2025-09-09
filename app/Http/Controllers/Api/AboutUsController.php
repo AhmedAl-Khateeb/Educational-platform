@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Enums\AuthTypeEnum;
 use App\Enums\SubScriptionEnum;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Api\AboutUsResource;
@@ -91,14 +92,41 @@ class AboutUsController extends Controller
     public function mySubscription()
     {
         $user = auth()->user();
-        $subscriptions = $user->subscriptions()->with([
-            'course.grade',
-            'course.section',
-            'package'
-        ])->where('status', SubScriptionEnum::ACTIVE)->paginate(10);
+
+        if ($user->type === AuthTypeEnum::GUARDIAN) {
+            $student = $user->studentChild;
+            if (!$student) {
+                return response()->json([
+                    'message' => 'لا يوجد طالب مرتبط بهذا الحساب',
+                    'code'    => 404,
+                    'type'    => 'error'
+                ], 404);
+            }
+
+            $subscriptions = $student->subscriptions()
+                ->with([
+                    'course.grade',
+                    'course.section',
+                    'package',
+                    'lesson'
+                ])
+                ->where('status', SubScriptionEnum::ACTIVE)
+                ->paginate(10);
+        } else {
+            $subscriptions = $user->subscriptions()
+                ->with([
+                    'course.grade',
+                    'course.section',
+                    'package',
+                    'lesson'
+                ])
+                ->where('status', SubScriptionEnum::ACTIVE)
+                ->paginate(10);
+        }
 
         return $this->paginatedResponse($subscriptions, SubscriptionResource::class);
     }
+
 
 
     public function grade()
@@ -125,5 +153,27 @@ class AboutUsController extends Controller
     {
         $introductions = Introduction::all();
         return $this->okResponse(IntroductionResource::collection($introductions));
+    }
+
+
+    public function myChildSubscriptions()
+    {
+        $user = auth()->user();
+
+        if ($user->type !== AuthTypeEnum::GUARDIAN) {
+            return response()->json(['message' => 'Only guardians can access this'], 403);
+        }
+
+        $student = $user->studentChild;
+        if (!$student) {
+            return response()->json(['message' => 'No student found for this guardian'], 404);
+        }
+
+        $subscriptions = $student->subscriptions()
+            ->with(['course.grade', 'course.section', 'package'])
+            ->where('status', SubScriptionEnum::ACTIVE)
+            ->paginate(10);
+
+        return $this->paginatedResponse($subscriptions, SubscriptionResource::class);
     }
 }
