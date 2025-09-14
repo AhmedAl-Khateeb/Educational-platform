@@ -13,7 +13,7 @@ class TestRequest extends FormRequest
 
     public function rules(): array
     {
-        return [
+        $rules = [
             'name' => 'required|string|max:255',
             'lesson_id' => 'required|exists:lessons,id',
             'degree' => 'required|integer|min:0',
@@ -21,7 +21,9 @@ class TestRequest extends FormRequest
             'end_time' => 'required|date|after:start_time',
             'description' => 'nullable|string',
         ];
+        return $rules;
     }
+
 
     public function messages(): array
     {

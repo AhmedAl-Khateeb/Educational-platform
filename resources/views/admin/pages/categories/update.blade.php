@@ -1,4 +1,5 @@
-@extends('Admin.layouts.app')
+@extends('admin.layouts.app')
+@section('category_active', 'active')
 
 @section('title', __('dashboard.Category'))
 @section('content')

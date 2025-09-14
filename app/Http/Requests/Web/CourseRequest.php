@@ -32,7 +32,7 @@ class CourseRequest extends FormRequest
             'description.ar' => ValidationRuleHelper::longTextRules(),
             'description.en' => ValidationRuleHelper::longTextRules(),
 
-            'price' => 'nullable|numeric',
+            // 'price' => 'nullable|numeric',
             'category_id' => 'required|exists:categories,id',
             'grade_id' => 'required|exists:grades,id',
             'section_id' => 'required|exists:sections,id',

@@ -48,7 +48,7 @@ class StudentController extends Controller
     public function destroy($id)
     {
         $this->studentService->destroy($id);
-        return redirect()->route('students.index')->with('success', 'Student deleted successfully');
+        return redirect()->route('students.index')->with('delete', 'تم مسح الطالب بنجاح');
     }
 
 

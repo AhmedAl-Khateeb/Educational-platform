@@ -68,8 +68,9 @@
                                         <td>{{ $notification->title }}</td>
                                         <td>{{ $notification->body }}</td>
                                         <td>
-                                            <form action="{{ route('Admin.send_notifications.delete', $notification->id) }}" method="POST"
-                                                class="d-inline-block">
+                                            <form
+                                                action="{{ route('Admin.send_notifications.delete', $notification->id) }}"
+                                                method="POST" class="d-inline-block">
                                                 @csrf @method('DELETE')
                                                 <button onclick="return confirm('{{ __('dashboard.confirm_delete') }}')"
                                                     class="btn btn-sm btn-danger">
@@ -85,8 +86,16 @@
                                 @endforelse
                             </tbody>
                         </table>
-                        <div style="padding:5px;direction: ltr;">
-                            {!! $data->withQueryString()->links('pagination::bootstrap-5') !!}
+
+                        <div class="d-flex justify-content-between align-items-center mt-3">
+                            <div>
+                                {!! $data->withQueryString()->links('pagination::bootstrap-5') !!}
+                            </div>
+                            <div>
+                                <a href="{{ route('admin.home.index') }}" class="btn btn-secondary">
+                                    {{ __('dashboard.Back') }}
+                                </a>
+                            </div>
                         </div>
                     </div>
                 </div>

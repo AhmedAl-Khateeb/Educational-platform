@@ -1,6 +1,18 @@
 @extends('admin.layouts.app')
 @section('profile_active', 'active')
 @section('content')
+ {{-- Edit (Update) Message --}}
+    @if (session()->has('edit'))
+        <div class="alert alert-success alert-dismissible fade show text-center" role="alert">
+            <strong> {{ session()->get('edit') }} </strong>
+        </div>
+    @endif
+
+     <script>
+        setTimeout(function() {
+            $('.alert').fadeOut('slow');
+        }, 3000);
+    </script>
     <style>
         .center-wrapper {
             display: flex;

@@ -1,4 +1,4 @@
-@extends('Admin.layouts.app')
+@extends('admin.layouts.app')
 @section('permission_active', 'active')
 @section('title', __('Roles'))
 <style>
@@ -88,17 +88,17 @@
                                         <td>{{ $role->admins_count }}</td>
                                         <td>
                                             {{-- @if (strtolower($role->name) !== 'admin') --}}
-                                                <button type="button" class="btn btn-danger btn-sm delete-country-btn"
-                                                    data-id="{{ $role->id }}">
-                                                    <i class="fas fa-trash-alt"></i>
-                                                </button>
+                                            <button type="button" class="btn btn-danger btn-sm delete-country-btn"
+                                                data-id="{{ $role->id }}">
+                                                <i class="fas fa-trash-alt"></i>
+                                            </button>
                                             {{-- @endif --}}
 
                                             {{-- @if (strtolower($role->name) != 'admin') --}}
-                                                <a href="{{ route('admin.pages.roles.edit', $role->id) }}"
-                                                    class="btn btn-info btn-sm">
-                                                    <i class="fas fa-edit"></i>
-                                                </a>
+                                            <a href="{{ route('admin.pages.roles.edit', $role->id) }}"
+                                                class="btn btn-info btn-sm">
+                                                <i class="fas fa-edit"></i>
+                                            </a>
                                             {{-- @endif --}}
                                         </td>
                                     </tr>
@@ -109,8 +109,15 @@
                                 @endforelse
                             </tbody>
                         </table>
-                        <div style="padding:5px;direction: ltr;">
-                            {!! $roles->withQueryString()->links('pagination::bootstrap-5') !!}
+                        <div class="d-flex justify-content-between align-items-center mt-3">
+                            <div>
+                                {!! $roles->withQueryString()->links('pagination::bootstrap-5') !!}
+                            </div>
+                            <div>
+                                <a href="{{ route('admin.home.index') }}" class="btn btn-secondary">
+                                    {{ __('dashboard.Back') }}
+                                </a>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -131,8 +138,8 @@
                     let id = this.getAttribute('data-id');
 
                     Swal.fire({
-                        title: '{{ __('Are you sure?') }}',
-                        text: "{{ __('Do you want to delete this item') }}",
+                        title: '{{ __('dashboard.Are you sure?') }}',
+                        text: "{{ __('dashboard.Do you want to delete this item') }}",
                         icon: 'warning',
                         showCancelButton: true,
                         confirmButtonColor: '#DC143C',

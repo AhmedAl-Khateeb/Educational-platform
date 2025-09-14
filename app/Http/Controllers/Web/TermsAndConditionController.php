@@ -15,13 +15,13 @@ class TermsAndConditionController extends Controller
         if (!$term) {
             $term = TermsAndCondition::create(['content' => ['en' => '', 'ar' => '']]);
         }
-        return view('Admin.pages.termsAndCondition.index', compact('term'));
+        return view('admin.pages.termsAndCondition.update', compact('term'));
     }
 
     public function edit()
     {
         $term = TermsAndCondition::first();
-        return view('Admin.pages.termsAndCondition.update', compact('term'));
+        return view('admin.pages.termsAndCondition.update', compact('term'));
     }
 
     public function update(TermsAndConditionRequest $request)
@@ -35,6 +35,6 @@ class TermsAndConditionController extends Controller
             return redirect()->route('terms_and_conditions.update')->with('Error', 'Terms And Condition not found.');
         }
         $term->save();
-        return redirect()->back();
+        return redirect()->route('terms_and_conditions.index')->with('success', 'تم التحديث بنجاح');
     }
 }

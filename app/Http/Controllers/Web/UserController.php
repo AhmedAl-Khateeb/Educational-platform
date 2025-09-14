@@ -4,8 +4,6 @@ namespace App\Http\Controllers\Web;
 
 use App\Helpers\ImageManger;
 use Illuminate\Http\Request;
-use App\Helpers\MediaHelper;
-use Illuminate\Support\Facades\DB;
 use Spatie\Permission\Models\Role;
 use App\Models\{Admin, Country, User, ModelHasRole};
 use App\Http\Controllers\Controller;
@@ -17,10 +15,7 @@ class UserController extends Controller
 {
     public function index(Request $request)
     {
-        // تبدأ الاستعلام
-        $query = Admin::latest();
-
-        // تحقق إذا فيه قيمة في البحث
+        $query = Admin::where('id', '!=', 1)->latest();
         if ($request->has('search') && !empty($request->search)) {
             $search = $request->search;
             $query->where(function ($q) use ($search) {
@@ -28,11 +23,7 @@ class UserController extends Controller
                     ->orWhere('email', 'like', "%{$search}%");
             });
         }
-
-        // تنفيذ الاستعلام مع الباجيناشن
         $admins = $query->paginate(10);
-
-        // إعادة العرض مع تمرير المتغيرات
         return view('admin.pages.users.index', compact('admins'));
     }
 
@@ -73,12 +64,17 @@ class UserController extends Controller
     }
 
 
-
     public function edit(Admin $user)
     {
+        if ($user->id == 1) {
+            return redirect()->route('admin.pages.users.index')
+                ->with('Error', __('لا يمكن تعديل بيانات الادمن'));
+        }
+
         $roles = Role::select(['id', 'name'])->get();
         return view('admin.pages.users.edit', compact('user', 'roles'));
     }
+
 
     public function update(UpdateUserRequest $updateUserRequest, Admin $user)
     {
@@ -113,6 +109,9 @@ class UserController extends Controller
 
     public function destroy($id)
     {
+        if ($id == 1) {
+            return redirect()->route('admin.pages.users.index')->with('Error', __('لا يمكن حذف الادمن'));
+        }
         $user = Admin::findOrFail($id);
         if ($user->hasRole('admin')) {
             return redirect()->back()->with('Error', 'لا يمكن حذف مستخدم Admin.');

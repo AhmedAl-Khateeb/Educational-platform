@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Enums\AuthTypeEnum;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\StudentAnswerRequest;
+use App\Models\Question;
 use App\Models\StudentHomeworkAnswer;
 use App\Services\Api\StudentAnswerService;
 use Illuminate\Http\Request;
@@ -48,39 +49,43 @@ class StudentAnswerController extends Controller
                 ], 400);
             }
 
-            // حساب الدرجة لكل إجابة
+            // استرجاع كل إجابات الطالب
             $studentAnswers = StudentHomeworkAnswer::where('homework_id', $homeworkId)
                 ->where('user_id', $userId)
                 ->get();
 
-            $totalQuestions = $studentAnswers->count();
+            // تجميع الإجابات على مستوى السؤال
+            $groupedAnswers = $studentAnswers->groupBy('question_id');
+            $totalQuestions = $groupedAnswers->count();
             $correctCount = 0;
 
-            foreach ($studentAnswers as $answer) {
-                $correctAnswerIds = $answer->question->answers()->where('is_correct', 1)->pluck('id')->toArray();
+            foreach ($groupedAnswers as $questionId => $answers) {
+                $correctAnswerIds = Question::find($questionId)
+                    ->answers()
+                    ->where('is_correct', 1)
+                    ->pluck('id')
+                    ->toArray();
 
-                $isCorrect = false;
+                $isCorrect = true;
 
-                if (is_array($answer->answer_id)) {
-                    if (array_intersect($answer->answer_id, $correctAnswerIds)) {
-                        $isCorrect = true;
-                    }
-                } else {
-                    if (in_array($answer->answer_id, $correctAnswerIds)) {
-                        $isCorrect = true;
+                foreach ($answers as $answer) {
+                    if (! in_array($answer->answer_id, $correctAnswerIds)) {
+                        $isCorrect = false;
+                        break;
                     }
                 }
 
-                // تحديث درجة الإجابة لكل سؤال
-                $answer->update(['degree' => $isCorrect ? 1 : 0]);
-
+                // تحديث الدرجات
                 if ($isCorrect) {
                     $correctCount++;
+                    $answers->each->update(['degree' => 1]);
+                } else {
+                    $answers->each->update(['degree' => 0]);
                 }
             }
 
-            $percentage = $totalQuestions > 0 ? round(($correctCount / $totalQuestions) * 100, 2) : 0;
             $wrongCount = $totalQuestions - $correctCount;
+            $percentage = $totalQuestions > 0 ? round(($correctCount / $totalQuestions) * 100, 2) : 0;
 
             DB::commit();
 
@@ -98,6 +103,7 @@ class StudentAnswerController extends Controller
             ], 400);
         }
     }
+
 
 
 

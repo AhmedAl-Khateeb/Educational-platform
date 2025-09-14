@@ -3,17 +3,13 @@
 namespace App\Notifications;
 
 use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
-use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
 class DBFireBaseNotification extends Notification
 {
     use Queueable;
 
-    /**
-     * Create a new notification instance.
-     */
+
     public $title_ar;
     public $title_en;
     public $body_ar;
@@ -37,11 +33,6 @@ class DBFireBaseNotification extends Notification
         $this->type = $type;
     }
 
-    /**
-     * Get the notification's delivery channels.
-     *
-     * @return array<int, string>
-     */
     public function via(object $notifiable): array
     {
         return ['database', 'mail'];
@@ -60,22 +51,14 @@ class DBFireBaseNotification extends Notification
         ];
     }
 
-    /**
-     * Get the mail representation of the notification.
-     */
-    public function toMail(object $notifiable): MailMessage
+
+    public function toMail($notifiable)
     {
-        return (new MailMessage)
-            ->line('The introduction to the notification.')
-            ->action('Notification Action', url('/'))
-            ->line('Thank you for using our application!');
+        return (new \Illuminate\Notifications\Messages\MailMessage)
+            ->subject($this->title_en ?? $this->title_ar ?? 'Notification')
+            ->line($this->body_en ?? $this->body_ar ?? '');
     }
 
-    /**
-     * Get the array representation of the notification.
-     *
-     * @return array<string, mixed>
-     */
     public function toArray(object $notifiable): array
     {
         return [

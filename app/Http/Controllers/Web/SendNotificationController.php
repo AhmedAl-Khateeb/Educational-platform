@@ -9,6 +9,7 @@ use App\Helpers\SendNotificationHelper;
 use App\Http\Requests\Web\SendNotificationRequest;
 use Illuminate\Support\Facades\Notification;
 use App\Notifications\DBFireBaseNotification;
+use Illuminate\Http\Request;
 
 class SendNotificationController extends Controller
 {
@@ -24,14 +25,57 @@ class SendNotificationController extends Controller
     }
 
 
-    public function create()
+    public function create(Request $request)
     {
-        $users = User::where('section_id', 1)->where('grade_id', 1)->paginate(5, ['*'], 'users_page');
-        $usersSecond = User::where('section_id', 2)->where('grade_id', 1)->paginate(5, ['*'], 'users_second_page');
-        $usersThird = User::where('section_id', 3)->where('grade_id', 1)->paginate(5, ['*'], 'users_third_page');
-        $usersFirstsecondary = User::where('section_id', 4)->where('grade_id', 2)->paginate(5, ['*'], 'users_firstsecondary_page');
-        $usersSecondsecondary = User::where('section_id', 5)->where('grade_id', 2)->paginate(5, ['*'], 'users_secondsecondary_page');
-        $usersThirdsecondary = User::where('section_id', 6)->where('grade_id', 2)->paginate(5, ['*'], 'users_thirdsecondary_page');
+        $search = $request->input('search');
+
+        $users = User::where('section_id', 1)->where('grade_id', 1)
+            ->when($search, function ($query, $search) {
+                $query->where('name', 'like', "%{$search}%")
+                    ->orWhere('email', 'like', "%{$search}%")
+                    ->orWhere('phone', 'like', "%{$search}%");
+            })
+            ->paginate(5, ['*'], 'users_page');
+
+        $usersSecond = User::where('section_id', 2)->where('grade_id', 1)
+            ->when($search, function ($query, $search) {
+                $query->where('name', 'like', "%{$search}%")
+                    ->orWhere('email', 'like', "%{$search}%")
+                    ->orWhere('phone', 'like', "%{$search}%");
+            })
+            ->paginate(5, ['*'], 'users_second_page');
+
+        $usersThird = User::where('section_id', 3)->where('grade_id', 1)
+            ->when($search, function ($query, $search) {
+                $query->where('name', 'like', "%{$search}%")
+                    ->orWhere('email', 'like', "%{$search}%")
+                    ->orWhere('phone', 'like', "%{$search}%");
+            })
+            ->paginate(5, ['*'], 'users_third_page');
+
+        $usersFirstsecondary = User::where('section_id', 4)->where('grade_id', 2)
+            ->when($search, function ($query, $search) {
+                $query->where('name', 'like', "%{$search}%")
+                    ->orWhere('email', 'like', "%{$search}%")
+                    ->orWhere('phone', 'like', "%{$search}%");
+            })
+            ->paginate(5, ['*'], 'users_firstsecondary_page');
+
+        $usersSecondsecondary = User::where('section_id', 5)->where('grade_id', 2)
+            ->when($search, function ($query, $search) {
+                $query->where('name', 'like', "%{$search}%")
+                    ->orWhere('email', 'like', "%{$search}%")
+                    ->orWhere('phone', 'like', "%{$search}%");
+            })
+            ->paginate(5, ['*'], 'users_secondsecondary_page');
+
+        $usersThirdsecondary = User::where('section_id', 6)->where('grade_id', 2)
+            ->when($search, function ($query, $search) {
+                $query->where('name', 'like', "%{$search}%")
+                    ->orWhere('email', 'like', "%{$search}%")
+                    ->orWhere('phone', 'like', "%{$search}%");
+            })
+            ->paginate(5, ['*'], 'users_thirdsecondary_page');
 
         return view('admin.pages.privateShare.share', compact(
             'users',
@@ -42,6 +86,7 @@ class SendNotificationController extends Controller
             'usersThirdsecondary'
         ));
     }
+
 
     public function store(SendNotificationRequest $request)
     {
@@ -63,7 +108,7 @@ class SendNotificationController extends Controller
                 $data['body'],
             ));
 
-            return redirect()->route('Admin.send_notifications.create')
+            return redirect()->route('Admin.send_notifications')
                 ->with('Add', __('dashboard.Notification Created Successfully'));
         }
     }

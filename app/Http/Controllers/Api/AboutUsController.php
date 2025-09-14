@@ -82,10 +82,16 @@ class AboutUsController extends Controller
     }
 
 
-    public function package()
+    public function package(Request $request)
     {
-        $package = Package::paginate(10);
-        return $this->paginatedResponse($package, PackageResource::class);
+        $query = Package::query();
+        $user = Auth::guard('sanctum')->user();
+        if ($user) {
+            $query->where('grade_id', $user->grade_id)
+                ->where('section_id', $user->section_id);
+        }
+        $packages = $query->paginate(10);
+        return $this->paginatedResponse($packages, PackageResource::class);
     }
 
 

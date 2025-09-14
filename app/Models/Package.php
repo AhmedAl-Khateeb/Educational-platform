@@ -15,6 +15,8 @@ class Package extends Model
         'name',
         'duration',
         'price',
+        // 'grade_id',
+        // 'section_id'
     ];
 
     public $translatable = ['name'];
@@ -23,5 +25,15 @@ class Package extends Model
     public function subscriptions()
     {
         return $this->hasMany(SubScription::class);
+    }
+
+    public function grade()
+    {
+        return $this->belongsTo(Grade::class);
+    }
+
+    public function section()
+    {
+        return $this->belongsTo(Section::class);
     }
 }

@@ -226,13 +226,17 @@ class TestService
     public function show($testId, $userId)
     {
         $user = User::findOrFail($userId);
-
+        $test = Test::with('questions.answers')->findOrFail($testId);
         // منع إعادة الحل
         if (StudentTestAnswer::where('test_id', $testId)
             ->where('user_id', $userId)
             ->exists()
         ) {
             throw new \Exception('لقد تم حل هذا الامتحان مسبقًا.');
+        }
+        // علشان لما الوقت يخلص مايدخلش تانى
+        if (now()->greaterThan($test->end_time)) {
+            throw new \Exception('انتهى وقت الامتحان');
         }
 
         $test = Test::with('questions.answers')

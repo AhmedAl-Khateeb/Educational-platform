@@ -108,20 +108,25 @@
                                         <td>{{ $item->name }}</td>
                                         <td>{{ $item->phone }}</td>
                                         <td>{{ $item->email }}</td>
-                                        <td>{{ $item->country->name }}</td>
-                                        <td>{{ $item->governorate->name }}</td>
+                                        <td>{{ $item->country->name ?? '-' }}</td>
+                                        <td>{{ $item->governorate->name ?? '-' }}</td>
                                         <td>{{ $item->grade->name ?? '-' }}</td>
                                         <td>{{ $item->section->name ?? '-' }}</td>
 
-                                        <td>
-                                            <a href="{{ route('students.edit', $item->id) }}"><i
-                                                    class="fas fa-edit text-primary"></i></a>
+                                        <td class="text-center">
+                                            <div class="d-flex justify-content-center gap-2">
+                                                <a href="{{ route('students.edit', $item->id) }}"
+                                                    class="btn btn-outline-primary btn-sm">
+                                                    <i class="fas fa-edit"></i>
+                                                </a>
 
-                                            <a href="javascript:void(0);"
-                                                onclick="confirmDelete('{{ route('students.delete', $item->id) }}')">
-                                                <i class="fas fa-trash text-danger"></i>
-                                            </a>
+                                                <button type="button" onclick="deleteId({{ $item->id }})"
+                                                    class="btn btn-outline-danger btn-sm">
+                                                    <i class="far fa-trash-alt"></i>
+                                                </button>
+                                            </div>
                                         </td>
+
                                     </tr>
 
                                 @empty
@@ -134,22 +139,52 @@
                             </tbody>
                         </table>
                     </div>
-                    <div class="d-flex justify-content-center">
-                        {{ $students->links('pagination::bootstrap-4') }}
-                    </div><br>
                     <a href="{{ route('admin.home.index') }}" class="btn btn-secondary">{{ __('dashboard.Back') }}</a>
                 </div>
+                <div class="d-flex justify-content-center">
+                    {{ $students->links('pagination::bootstrap-4') }}
+                </div><br>
             </div>
         </div>
     </div>
 @endsection
 <script>
-    function confirmDelete(url) {
-        if (confirm('{{ __('menu.Are you sure you want to delete this item?') }}')) {
-            window.location.href = url;
-        }
+    function deleteId(id) {
+        Swal.fire({
+            title: '{{ __('dashboard.Are you sure?') }}',
+            text: "{{ __('dashboard.Do you want to delete this item') }}",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#DC143C',
+            cancelButtonColor: '#696969',
+            cancelButtonText: "{{ __('Cancel') }}",
+            confirmButtonText: '{{ __('Yes, delete it!') }}'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                const form = document.createElement('form');
+                form.action = "{{ route('students.delete', '') }}/" + id;
+                form.method = 'POST';
+
+                const csrfInput = document.createElement('input');
+                csrfInput.type = 'hidden';
+                csrfInput.name = '_token';
+                csrfInput.value = '{{ csrf_token() }}';
+
+                const methodInput = document.createElement('input');
+                methodInput.type = 'hidden';
+                methodInput.name = '_method';
+                methodInput.value = 'DELETE';
+
+                form.appendChild(csrfInput);
+                form.appendChild(methodInput);
+
+                document.body.appendChild(form);
+                form.submit();
+            }
+        });
     }
 </script>
+
 <script>
     $('.modal-effect').on('click', function(e) {
         e.preventDefault();

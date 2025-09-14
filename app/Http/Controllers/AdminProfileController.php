@@ -22,19 +22,15 @@ class AdminProfileController extends Controller
 
         $imageManager = new ImageManger();
 
-        // لو فيه صورة جديدة
         if (!empty($data['image'])) {
-            // احذف الصورة القديمة لو موجودة
             if ($user->image) {
                 $imageManager->deleteImage($user->image, 'public');
             }
 
-            // ارفع الصورة الجديدة وخزن المسار
             $imagePath = $imageManager->uploadImage('admins', $data['image'], 'public');
             $data['image'] = $imagePath;
         }
 
-        // تحديث باقي البيانات
         $user->update($data);
 
         Session::flash('message', [
@@ -42,6 +38,6 @@ class AdminProfileController extends Controller
             'text' => __('User updated successfully')
         ]);
 
-        return redirect()->back();
+        return redirect()->back()->with('edit', 'تم تحديث الملف الشخصي بنجاح');
     }
 }

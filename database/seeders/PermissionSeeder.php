@@ -35,6 +35,13 @@ class PermissionSeeder extends Seeder
             'send_notifications',
             'termsandcondition-update',
             'users',
+            'students',
+            'parents',
+            'contact_us',
+            'permissions',
+            'viewActive',
+            'admin-profile',
+            'home',
         ];
 
         foreach ($permissions as $permission) {

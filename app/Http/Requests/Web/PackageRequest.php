@@ -24,10 +24,14 @@ class PackageRequest extends FormRequest
             'name.en' => ValidationRuleHelper::stringRules([
                 'required' => $inUpdate ? 'sometimes' : 'required'
             ]),
-            'duration' => 'required|in:' . implode(',', array_keys(PackagesTypeEnum::getAvailable())),
-            'price' => ValidationRuleHelper::integerRules([
-                'required' => $inUpdate ? 'sometimes' : 'required'
-            ])
+            'duration' => 'required|in:' . implode(',', PackagesTypeEnum::getAvailable()),
+            'price' => 'required|numeric|min:0',
+            // 'grade_id' => ValidationRuleHelper::foreignKeyRules([
+            //     'required' => $inUpdate ? 'sometimes' : 'required'
+            // ]),
+            // 'section_id' => ValidationRuleHelper::foreignKeyRules([
+            //     'required' => $inUpdate ? 'sometimes' : 'required'
+            // ])
         ];
     }
 }

@@ -19,7 +19,9 @@ class PackageResource extends JsonResource
             'id' => $this->id,
             'name' => $this->getTranslation('name', app()->getLocale()),
             'duration_label' => PackagesTypeEnum::getLabel($this->duration),
-            'price' => $this->price,
+            'price' => (int) $this->price,
+            // 'grade' => $this->grade->name,
+            // 'section' => $this->section->name,
         ];
     }
 }

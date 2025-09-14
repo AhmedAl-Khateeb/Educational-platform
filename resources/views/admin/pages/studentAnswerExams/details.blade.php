@@ -1,5 +1,6 @@
 @extends('admin.layouts.app')
 @section('studentAnswers_active', 'active')
+@section('studentAnswerstest_open','open')
 @section('content')
     <div class="content-wrapper" dir="rtl">
         <div class="container-xxl flex-grow-1 container-p-y">
@@ -107,7 +108,7 @@
                             </table>
                         </div>
                         <div class="d-flex  mt-3">
-                            <a href="{{ route('exam.studentAnswers') }}" class="btn btn-secondary">
+                            <a href="{{ url()->previous() }}" class="btn btn-secondary">
                                 {{ __('dashboard.Back') }}
                             </a>
                         </div>

@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\HomeworkController;
 use App\Http\Controllers\Auth\AdminLoginController;
 use App\Http\Controllers\Web\CourseController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\Web\ContactUsController;
 use App\Http\Controllers\Web\CountryController;
 use App\Http\Controllers\Web\GovernorateController;
 use App\Http\Controllers\Web\GradeController;
@@ -73,7 +74,7 @@ Route::group(
 
         Route::middleware(['auth:admin'])->group(function () {
             // countries
-            Route::prefix('countries')->group(function () {
+            Route::prefix('countries')->middleware('can:countries')->group(function () {
                 Route::get('index', [CountryController::class, 'index'])->name('countries.index');
                 Route::get('/create', [CountryController::class, 'create'])->name('countries.create');
                 Route::post('/store', [CountryController::class, 'store'])->name('countries.store');
@@ -83,7 +84,7 @@ Route::group(
             });
 
             // governorates
-            Route::prefix('governorates')->group(function () {
+            Route::prefix('governorates')->middleware('can:governorates')->group(function () {
                 Route::get('index', [GovernorateController::class, 'index'])->name('governorates.index');
                 Route::get('/create', [GovernorateController::class, 'create'])->name('governorates.create');
                 Route::post('/store', [GovernorateController::class, 'store'])->name('governorates.store');
@@ -93,20 +94,20 @@ Route::group(
             });
 
             // students
-            Route::prefix('students')->group(function () {
+            Route::prefix('students')->middleware('can:students')->group(function () {
                 Route::get('index', [StudentController::class, 'index'])->name('students.index');
                 Route::get('/create', [StudentController::class, 'create'])->name('students.create');
                 Route::post('/store', [StudentController::class, 'store'])->name('students.store');
                 Route::get('/edit/{id}', [StudentController::class, 'edit'])->name('students.edit');
                 Route::put('/students/update/{id}', [StudentController::class, 'update'])->name('students.update');
-                Route::get('/students/{id}', [StudentController::class, 'destroy'])->name('students.delete');
+                Route::delete('/students/{id}', [StudentController::class, 'destroy'])->name('students.delete');
                 Route::get('waiting', [StudentController::class, 'waiting'])->name('students.waiting');
                 Route::get('rejected', [StudentController::class, 'rejected'])->name('students.rejected');
                 Route::put('change-status/{id}', [StudentController::class, 'changeStatus'])->name('students.changeStatus');
             });
 
             // parents
-            Route::prefix('parents')->group(function () {
+            Route::prefix('parents')->middleware('can:parents')->group(function () {
                 Route::get('index', [ParentController::class, 'index'])->name('parents.index');
                 Route::get('/create', [ParentController::class, 'create'])->name('parents.create');
                 Route::post('/store', [ParentController::class, 'store'])->name('parents.store');
@@ -119,7 +120,7 @@ Route::group(
             });
 
             // SubScription
-            Route::prefix('subscriptions')->group(function () {
+            Route::prefix('subscriptions')->middleware('can:subscriptions')->group(function () {
                 Route::get('index', [SubscriptionController::class, 'showSection'])->name('subscriptions.section');
                 Route::get('monthly', [SubscriptionController::class, 'monthly'])->name('subscriptions.monthly');
                 Route::get('term', [SubscriptionController::class, 'term'])->name('subscriptions.term');
@@ -131,21 +132,22 @@ Route::group(
 
 
             // Privacy Policy
-            Route::prefix('privacy_policies')->group(function () {
+            Route::prefix('privacy_policies')->middleware('can:privacy_policies')->group(function () {
                 Route::get('/', [PrivacyPolicyController::class, 'show'])->name('privacy_policies.show');
                 Route::get('edit', [PrivacyPolicyController::class, 'edit'])->name('privacy_policies.edit');
                 Route::post('update', [PrivacyPolicyController::class, 'update'])->name('privacy_policies.update');
             });
 
             // About Us
-            Route::prefix('about_us')->group(function () {
+            Route::prefix('about_us')->middleware('can:aboutUs')->group(function () {
                 Route::get('/', [WebAboutUsController::class, 'show'])->name('about_us.show');
-                Route::get('edit', [WebAboutUsController::class, 'edit'])->name('about_us.edit');
-                Route::post('update', [WebAboutUsController::class, 'update'])->name('about_us.update');
+                Route::get('edit', [WebAboutUsController::class, 'edit'])->name('about_us.edit');   // GET
+                Route::post('update', [WebAboutUsController::class, 'update'])->name('about_us.update'); // POST
             });
 
+
             // TermsAndConditions
-            Route::prefix('terms_and_conditions')->group(function () {
+            Route::prefix('terms_and_conditions')->middleware('can:termsandcondition-update')->group(function () {
                 Route::get('/', [TermsAndConditionController::class, 'index'])->name('terms_and_conditions.index');
                 Route::get('edit', [TermsAndConditionController::class, 'edit'])->name('terms_and_conditions.edit');
                 Route::post('update', [TermsAndConditionController::class, 'update'])->name('terms_and_conditions.update');
@@ -160,7 +162,7 @@ Route::group(
                 Route::delete('/', [NotificationController::class, 'delete'])->name('Admin.notifications.deleteAll');
             });
 
-            Route::prefix('categories')->group(function () {
+            Route::prefix('categories')->middleware('can:categories')->group(function () {
                 Route::get('parent-categories', [WebCategoryController::class, 'index'])->name('categories.index');
                 Route::get('categories/create', [WebCategoryController::class, 'create'])->name('categories.create');
                 Route::post('categories', [WebCategoryController::class, 'store'])->name('categories.store');
@@ -169,7 +171,7 @@ Route::group(
                 Route::delete('categories/{id}', [WebCategoryController::class, 'destroy'])->name('categories.destroy');
             });
 
-            Route::prefix('courses')->group(function () {
+            Route::prefix('courses')->middleware('can:courses')->group(function () {
                 Route::get('/', [CourseController::class, 'index'])->name('course.index');
                 Route::get('/create', [CourseController::class, 'create'])->name('course.create');
                 Route::post('course', [CourseController::class, 'store'])->name('course.store');
@@ -182,7 +184,7 @@ Route::group(
                 Route::get('course/subscription/{subscription}/approve', [CourseController::class, 'approveSubscription'])->name('course.subscription.approve');
             });
 
-            Route::prefix('lessons')->group(function () {
+            Route::prefix('lessons')->middleware('can:lessons')->group(function () {
                 Route::get('/', [LessonController::class, 'index'])->name('lesson.index');
                 Route::get('/create', [LessonController::class, 'create'])->name('lesson.create');
                 Route::post('/store', [LessonController::class, 'store'])->name('lesson.store');
@@ -194,7 +196,7 @@ Route::group(
             });
 
 
-            Route::prefix('lesson_files')->group(function () {
+            Route::prefix('lesson_files')->middleware('can:lesson_files')->group(function () {
                 Route::get('/', [LessonFileController::class, 'index'])->name('lesson_file.index');
                 Route::get('/create', [LessonFileController::class, 'create'])->name('lesson_file.create');
                 Route::post('/store', [LessonFileController::class, 'store'])->name('lesson_file.store');
@@ -204,7 +206,7 @@ Route::group(
                 Route::post('lesson/{lesson}/toggle-status', [LessonFileController::class, 'toggleStatus'])->name('lesson_file.toggleStatus');
             });
 
-            Route::prefix('questions')->group(function () {
+            Route::prefix('questions')->middleware('can:questions')->group(function () {
                 Route::get('/', [QuestionController::class, 'index'])->name('question.index');
                 Route::get('/create', [QuestionController::class, 'create'])->name('question.create');
                 Route::post('/', [QuestionController::class, 'store'])->name('question.store');
@@ -216,7 +218,7 @@ Route::group(
             });
 
 
-            Route::prefix('packages')->group(function () {
+            Route::prefix('packages')->middleware('can:packages')->group(function () {
                 Route::get('/', [PackageController::class, 'index'])->name('package.index');
                 Route::get('/create', [PackageController::class, 'create'])->name('package.create');
                 Route::post('/store', [PackageController::class, 'store'])->name('package.store');
@@ -225,7 +227,7 @@ Route::group(
                 Route::get('package/{id}', [PackageController::class, 'destroy'])->name('package.delete');
             });
 
-            Route::prefix('grader')->group(function () {
+            Route::prefix('grader')->middleware('can:grades')->group(function () {
                 Route::get('/', [GradeController::class, 'index'])->name('grade.index');
                 Route::get('/create', [GradeController::class, 'create'])->name('grade.create');
                 Route::post('/store', [GradeController::class, 'store'])->name('grade.store');
@@ -234,7 +236,7 @@ Route::group(
                 Route::delete('grade/{id}', [GradeController::class, 'destroy'])->name('grade.delete');
             });
 
-            Route::prefix('sections')->group(function () {
+            Route::prefix('sections')->middleware('can:sections')->group(function () {
                 Route::get('/', [SectionController::class, 'index'])->name('section.index');
                 Route::get('/create', [SectionController::class, 'create'])->name('section.create');
                 Route::post('/store', [SectionController::class, 'store'])->name('section.store');
@@ -243,7 +245,7 @@ Route::group(
                 Route::delete('section/{id}', [SectionController::class, 'destroy'])->name('section.delete');
             });
 
-            Route::prefix('homeworks')->group(function () {
+            Route::prefix('homeworks')->middleware('can:homeworks')->group(function () {
                 Route::get('/', [WebHomeworkController::class, 'index'])->name('homeworks.index');
                 Route::get('/create', [WebHomeworkController::class, 'create'])->name('homeworks.create');
                 Route::post('/store', [WebHomeworkController::class, 'store'])->name('homeworks.store');
@@ -253,7 +255,19 @@ Route::group(
                 Route::delete('homeworks/{id}', [WebHomeworkController::class, 'destroy'])->name('homeworks.delete');
                 Route::post('/{homework}/toggle-status', [WebHomeworkController::class, 'toggleStatus'])->name('homework.toggleStatus');
 
-                Route::get('student', [WebHomeworkController::class, 'homeworkAnswers'])->name('homework.studentAnswers');
+                // Route::get('student', [WebHomeworkController::class, 'homeworkAnswers'])->name('homework.studentAnswers');
+
+                Route::get('middle/first', [WebHomeworkController::class, 'firstYearOfMiddleSchool'])->name('homeworkAnswers.middle.first');
+                Route::get('middle/second', [WebHomeworkController::class, 'secondYearOfMiddleSchool'])->name('homeworkAnswers.middle.second');
+                Route::get('middle/third', [WebHomeworkController::class, 'thirdYearOfMiddleSchool'])->name('homeworkAnswers.middle.third');
+
+                // secondary school
+                Route::get('secondary/first', [WebHomeworkController::class, 'firstSecondaryGradeSchedule'])->name('homeworkAnswers.secondary.first');
+                Route::get('secondary/second', [WebHomeworkController::class, 'secondSecondaryGradeSchedule'])->name('homeworkAnswers.secondary.second');
+                Route::get('secondary/third', [WebHomeworkController::class, 'thirdSecondaryGradeSchedule'])->name('homeworkAnswers.secondary.third');
+
+
+
                 Route::get('show/{id}', [WebHomeworkController::class, 'showstudentAnswer'])->name('homework.studentAnswers.show');
                 Route::delete('delete-student-answers/{user}', [WebHomeworkController::class, 'deleteAllStudentAnswers'])
                     ->name('homework.studentAnswers.deleteAll');
@@ -278,7 +292,7 @@ Route::group(
             });
 
 
-            Route::prefix('exams')->group(function () {
+            Route::prefix('exams')->middleware('can:tests')->group(function () {
                 Route::get('/', [LessonExamController::class, 'index'])->name('exam.index');
                 Route::get('/create', [LessonExamController::class, 'create'])->name('exam.create');
                 Route::post('/store', [LessonExamController::class, 'store'])->name('exam.store');
@@ -295,6 +309,16 @@ Route::group(
 
                 Route::delete('student-answers/{user}/exam/{exam}', [LessonExamController::class, 'deleteexamCard'])
                     ->name('exam.studentAnswers.deleteexamCard');
+
+
+                Route::get('middle/first', [LessonExamController::class, 'firstYearOfMiddleSchool'])->name('examAnswers.middle.first');
+                Route::get('middle/second', [LessonExamController::class, 'secondYearOfMiddleSchool'])->name('examAnswers.middle.second');
+                Route::get('middle/third', [LessonExamController::class, 'thirdYearOfMiddleSchool'])->name('examAnswers.middle.third');
+
+                // secondary school
+                Route::get('secondary/first', [LessonExamController::class, 'firstSecondaryGradeSchedul'])->name('examAnswers.secondary.first');
+                Route::get('secondary/second', [LessonExamController::class, 'secondSecondaryGradeSchedul'])->name('examAnswers.secondary.second');
+                Route::get('secondary/third', [LessonExamController::class, 'thirdSecondaryGradeSchedul'])->name('examAnswers.secondary.third');
             });
 
             Route::prefix('views')->group(function () {
@@ -306,12 +330,18 @@ Route::group(
                 Route::delete('view/{id}', [ViewController::class, 'destroy'])->name('view.delete');
             });
 
-            Route::prefix('admins')->group(function () {
+            Route::prefix('admins')->middleware('can:admin-profile')->group(function () {
                 Route::get('profile', [AdminProfileController::class, 'profile'])->name('admin.profile');
                 Route::post('/updateProfile', [AdminProfileController::class, 'updateProfile'])->name('admin.updateProfile');
             });
 
-            Route::prefix('send_notifications')->group(function () {
+            Route::prefix('contact_us')->middleware('can:contact_us')->group(function () {
+                Route::get('/', [ContactUsController::class, 'index'])->name('Admin.contact_us');
+                Route::get('show/{id}', [ContactUsController::class, 'show'])->name('Admin.contact_us.show');
+                Route::delete('delete/{id}', [ContactUsController::class, 'destroy'])->name('Admin.contact_us.delete');
+            });
+
+            Route::prefix('send_notifications')->middleware('can:send_notifications')->group(function () {
                 Route::get('/', [SendNotificationController::class, 'index'])->name('Admin.send_notifications');
                 Route::get('create', [SendNotificationController::class, 'create'])->name('Admin.send_notifications.create');
                 Route::post('store', [SendNotificationController::class, 'store'])->name('Admin.send_notifications.store');
@@ -321,7 +351,7 @@ Route::group(
             });
 
             // Roles
-            Route::prefix('roles')->group(function () {
+            Route::prefix('roles')->middleware('can:roles')->group(function () {
                 Route::get('/', [RoleController::class, 'index'])->name('admin.pages.roles.index');
                 Route::get('create', [RoleController::class, 'create'])->name('admin.pages.roles.create');
                 Route::post('store', [RoleController::class, 'store'])->name('admin.pages.roles.store');
@@ -330,7 +360,7 @@ Route::group(
                 Route::delete('delete/{id}', [RoleController::class, 'destroy'])->name('admin.pages.roles.delete');
             });
 
-            Route::prefix('users')->group(function () {
+            Route::prefix('users')->middleware('can:users')->group(function () {
                 Route::get('index', [UserController::class, 'index'])->name('admin.pages.users.index');
                 Route::get('create', [UserController::class, 'create'])->name('admin.pages.users.create');
                 Route::post('store', [UserController::class, 'store'])->name('admin.pages.users.store');

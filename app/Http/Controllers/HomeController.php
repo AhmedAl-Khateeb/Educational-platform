@@ -7,11 +7,11 @@ use App\Enums\PackagesTypeEnum;
 use App\Enums\SubScriptionEnum;
 use App\Enums\UserStatusEnum;
 use App\Http\Controllers\Controller;
-use App\Models\Admin;
 use App\Models\Country;
 use App\Models\Course;
 use App\Models\Governorate;
 use App\Models\Lesson;
+use App\Models\StudentHomeworkAnswer;
 use App\Models\SubScription;
 use App\Models\User;
 
@@ -42,16 +42,34 @@ class HomeController extends Controller
 
 
         // بيانات الطلاب لكل فئة دراسية
-        $preparatoryCount = User::where('type', AuthTypeEnum::STUDENT)
-            ->whereHas('section', fn($q) => $q->where('grade_id', 1))->count();
-
-        $secondaryCount = User::where('type', AuthTypeEnum::STUDENT)
-            ->whereHas('section', fn($q) => $q->where('grade_id', 2))->count();
-
-        $studentsPerGrade = [
-            'Preparatory' => $preparatoryCount,
-            'Secondary' => $secondaryCount,
+        $sectionsPreparatory = [
+            1 => 'الصف الأول الإعدادي',
+            2 => 'الصف الثاني الإعدادي',
+            3 => 'الصف الثالث الإعدادي',
         ];
+
+        $studentsPerSectionPreparatory = [];
+        foreach ($sectionsPreparatory as $sectionId => $sectionName) {
+            $studentsPerSectionPreparatory[$sectionName] = User::where('type', AuthTypeEnum::STUDENT)
+                ->where('grade_id', 1)
+                ->where('section_id', $sectionId)
+                ->count();
+        }
+
+        $sectionsSecondary = [
+            4 => 'الصف الأول الثانوي',
+            5 => 'الصف الثاني الثانوي',
+            6 => 'الصف الثالث الثانوي',
+        ];
+
+        $studentsPerSectionSecondary = [];
+        foreach ($sectionsSecondary as $sectionId => $sectionName) {
+            $studentsPerSectionSecondary[$sectionName] = User::where('type', AuthTypeEnum::STUDENT)
+                ->where('grade_id', 2)
+                ->where('section_id', $sectionId)
+                ->count();
+        }
+
 
         // بيانات الاشتراكات لكل باقة
         $subscriptionsCount = [
@@ -77,11 +95,9 @@ class HomeController extends Controller
             'subscription_term',
             'subscriptionWaitingCount',
             'subscriptionRejectedCount',
-            'studentsPerGrade',
             'subscriptionsCount',
-            'preparatoryCount',
-            'secondaryCount',
-
+            'studentsPerSectionPreparatory',
+            'studentsPerSectionSecondary',
         ));
     }
 }

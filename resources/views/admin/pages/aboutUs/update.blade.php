@@ -7,15 +7,17 @@
         <!-- Content -->
         <div class="container-xxl flex-grow-1 container-p-y">
 
-
             <h2 class="fs-3 mb-4 text-center">{{ __('dashboard.About Us') }}</h2>
 
             @if (session('success'))
-                <div class="alert alert-success">{{ session('success') }}</div>
+                <div class="alert alert-success text-center">{{ session('success') }}</div>
             @endif
 
-
-
+            <script>
+                setTimeout(function() {
+                    $('.alert').fadeOut('slow');
+                }, 3000);
+            </script>
 
             <form action="{{ route('about_us.update') }}" method="POST" enctype="multipart/form-data">
                 @csrf

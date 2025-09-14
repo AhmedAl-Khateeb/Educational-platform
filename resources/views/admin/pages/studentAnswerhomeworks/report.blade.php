@@ -200,9 +200,10 @@
                     </form>
                 @endif
 
-                <a href="{{ route('homework.studentAnswers') }}" class="btn btn-secondary btn-sm">
+                <a href="{{ url()->previous() }}" class="btn btn-secondary">
                     {{ __('dashboard.Back') }}
                 </a>
+
             </div>
 
         </div>

@@ -64,10 +64,10 @@
                             </div>
 
                             {{-- السعر --}}
-                            <div class="mb-3">
+                            {{-- <div class="mb-3">
                                 <label>{{ __('dashboard.Price') }}</label>
                                 <input type="number" name="price" class="form-control">
-                            </div>
+                            </div> --}}
 
                             {{-- الفيديو --}}
                             <div class="mb-3">

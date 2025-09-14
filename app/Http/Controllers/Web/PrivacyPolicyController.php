@@ -14,13 +14,13 @@ class PrivacyPolicyController extends Controller
         if (!$policy) {
             $policy = PrivacyPolicy::create(['content' => ['en' => '', 'ar' => '']]);
         }
-        return view('Admin.pages.privacypolicy.update', compact('policy'));
+        return view('admin.pages.privacypolicy.update', compact('policy'));
     }
 
     public function edit()
     {
         $policy = PrivacyPolicy::first();
-        return view('Admin.pages.privacypolicy.update', compact('policy'));
+        return view('admin.pages.privacypolicy.update', compact('policy'));
     }
 
     public function update(PrivacyPolicyRequest $request)
@@ -34,6 +34,6 @@ class PrivacyPolicyController extends Controller
             return redirect()->route('admin.pages.privacypolicy.update')->with('Error', 'Privacy Policy not found.');
         }
         $policy->save();
-        return redirect()->back();
+        return redirect()->route('privacy_policies.edit')->with('success', 'تم التحديث بنجاح');
     }
 }

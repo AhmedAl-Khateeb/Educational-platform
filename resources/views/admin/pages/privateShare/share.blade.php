@@ -17,8 +17,12 @@
             <!-- Page Header -->
             <div class="d-flex justify-content-between align-items-center mb-4 text-white">
                 <h2>{{ __('dashboard.Add Send Notification') }}</h2>
-                <input type="text" id="UserSearch" class="form-control bg-dark text-white"
-                    placeholder="🔍 {{ __('dashboard.Search by name') }}" style="width: 250px;">
+                <form method="GET" action="{{ route('Admin.send_notifications.create') }}" id="searchForm"
+                    class="d-flex mb-3">
+                    <input type="text" name="search" value="{{ request('search') }}" id="searchInput"
+                        class="form-control bg-dark text-white me-2"
+                        placeholder="🔍 {{ __('dashboard.Search by name, email or phone') }}" style="width: 300px;">
+                </form>
             </div>
 
             <!-- Notification Form -->
@@ -88,7 +92,7 @@
                                     </tr>
                                 @empty
                                     <tr>
-                                        <td colspan="8">{{ __('menu.There are no users') }}</td>
+                                        <td colspan="8">{{ __('لايوجد طلاب') }}</td>
                                     </tr>
                                 @endforelse
                             </tbody>
@@ -371,55 +375,21 @@
         </div>
     </main>
 
-    <!-- Scripts -->
-    <script>
-        // بحث مباشر
-        document.getElementById("UserSearch").addEventListener("keyup", function() {
-            const searchTerm = this.value.toLowerCase();
-            const tableRows = document.querySelectorAll("table tbody tr");
-            tableRows.forEach(function(row) {
-                const nameCell = row.querySelectorAll("td")[2]; // العمود رقم 2 هو الاسم
-                const text = nameCell.textContent.toLowerCase();
-                row.style.display = text.includes(searchTerm) ? "" : "none";
-            });
-        });
+    @push('scripts')
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const input = document.getElementById('searchInput');
+        const form = document.getElementById('searchForm');
+        let timer = null;
 
-        // Select All لكل جدول بشكل منفصل
-        const tables = [{
-                checkboxId: 'select_all_table1',
-                userClass: 'user-checkbox-1'
-            },
-            {
-                checkboxId: 'select_all_table2',
-                userClass: 'user-checkbox-2'
-            },
-            {
-                checkboxId: 'select_all_table3',
-                userClass: 'user-checkbox-3'
-            },
-            {
-                checkboxId: 'select_all_table4',
-                userClass: 'user-checkbox-4'
-            },
-            {
-                checkboxId: 'select_all_table5',
-                userClass: 'user-checkbox-5'
-            },
-            {
-                checkboxId: 'select_all_table6',
-                userClass: 'user-checkbox-6'
-            }
-        ];
-
-        tables.forEach(table => {
-            const checkbox = document.getElementById(table.checkboxId);
-            if (checkbox) {
-                checkbox.addEventListener('change', function() {
-                    const isChecked = this.checked;
-                    document.querySelectorAll(`.${table.userClass}`).forEach(cb => cb.checked = isChecked);
-                });
-            }
+        input.addEventListener('input', function() {
+            clearTimeout(timer);
+            timer = setTimeout(() => {
+                form.submit();
+            }, 500); // نصف ثانية بعد آخر كتابة
         });
-    </script>
+    });
+</script>
+@endpush
 
 @endsection

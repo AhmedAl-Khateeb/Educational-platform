@@ -259,30 +259,32 @@
 
         // 🟣 إضافة Option أو Pair
         document.addEventListener('click', function(e) {
-            if (e.target.classList.contains('add-mcq-option')) {
-                const container = e.target.closest('.question-content').querySelector(
-                    '.mcq-options-container');
-                const idx = e.target.closest('[data-index]').dataset.index;
-                const optionCount = container.children.length;
-                const div = document.createElement('div');
-                div.className = 'd-flex mb-2';
-                div.innerHTML = `<input type="text" name="new_questions[${idx}][options][]" class="form-control me-2" required>
-                             <input type="checkbox" name="new_questions[${idx}][correct][]" value="${optionCount}">
-                             <span class="ms-1">Correct</span>`;
-                container.appendChild(div);
-            }
+    if (e.target.classList.contains('add-mcq-option')) {
+        const container = e.target.closest('.question-content').querySelector('.mcq-options-container');
+        const idx = e.target.closest('[data-index]').dataset.index;
+        const isOld = e.target.closest('.old-question-item') !== null;
+        const optionCount = container.children.length;
+        const namePrefix = isOld ? `old_questions[${idx}]` : `new_questions[${idx}]`;
+        const div = document.createElement('div');
+        div.className = 'd-flex mb-2';
+        div.innerHTML = `<input type="text" name="${namePrefix}[options][]" class="form-control me-2" required>
+                         <input type="checkbox" name="${namePrefix}[correct][]" value="${optionCount}">
+                         <span class="ms-1">Correct</span>`;
+        container.appendChild(div);
+    }
 
-            if (e.target.classList.contains('add-matching-pair')) {
-                const container = e.target.closest('.question-content').querySelector(
-                    '.matching-pairs-container');
-                const idx = e.target.closest('[data-index]').dataset.index;
-                const div = document.createElement('div');
-                div.className = 'd-flex gap-2 mb-2';
-                div.innerHTML =
-                    `<input type="text" name="new_questions[${idx}][pairs_left][]" placeholder="Left" class="form-control" required>
-                             <input type="text" name="new_questions[${idx}][pairs_right][]" placeholder="Right" class="form-control" required>`;
-                container.appendChild(div);
-            }
-        });
+    if (e.target.classList.contains('add-matching-pair')) {
+        const container = e.target.closest('.question-content').querySelector('.matching-pairs-container');
+        const idx = e.target.closest('[data-index]').dataset.index;
+        const isOld = e.target.closest('.old-question-item') !== null;
+        const namePrefix = isOld ? `old_questions[${idx}]` : `new_questions[${idx}]`;
+        const div = document.createElement('div');
+        div.className = 'd-flex gap-2 mb-2';
+        div.innerHTML = `<input type="text" name="${namePrefix}[pairs_left][]" placeholder="Left" class="form-control" required>
+                         <input type="text" name="${namePrefix}[pairs_right][]" placeholder="Right" class="form-control" required>`;
+        container.appendChild(div);
+    }
+});
+
     });
 </script>

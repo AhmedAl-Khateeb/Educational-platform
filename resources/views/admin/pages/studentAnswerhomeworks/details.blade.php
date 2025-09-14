@@ -98,9 +98,10 @@
                             </table>
                         </div>
                         <div class="d-flex  mt-3">
-                            <a href="{{ route('homework.studentAnswers') }}" class="btn btn-secondary">
+                            <a href="{{ url()->previous() }}" class="btn btn-secondary">
                                 {{ __('dashboard.Back') }}
                             </a>
+
                         </div>
                     </div>
                 </div>

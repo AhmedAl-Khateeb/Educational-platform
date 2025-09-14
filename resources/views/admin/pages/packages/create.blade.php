@@ -64,6 +64,24 @@
                                 @enderror
                             </div>
 
+                            {{-- الصف والقسم --}}
+                            {{-- <div class="mb-3">
+                                <label>{{ __('dashboard.Grade') }}</label>
+                                <select name="grade_id" class="form-control" required>
+                                    @foreach ($grades as $grade)
+                                        <option value="{{ $grade->id }}">{{ $grade->name }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label>{{ __('dashboard.Section') }}</label>
+                                <select name="section_id" class="form-control" required>
+                                    @foreach ($sections as $section)
+                                        <option value="{{ $section->id }}">{{ $section->name }}</option>
+                                    @endforeach
+                                </select>
+                            </div> --}}
+
                             <div class="d-flex gap-2 mt-3">
                                 <button type="submit" class="btn btn-success">{{ __('dashboard.Save') }}</button>
                                 <a href="{{ route('package.index') }}"

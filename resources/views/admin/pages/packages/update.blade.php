@@ -39,7 +39,7 @@
                         <label for="price" class="form-label">{{ __('dashboard.Price') }}</label>
                         <input type="number" name="price" id="price"
                             class="form-control @error('price') is-invalid @enderror"
-                            value="{{ old('price', $package->price) }}">
+                            value="{{ old('price', (int) $package->price) }}" min="0" step="1">
                         @error('price')
                             <span class="text-danger">{{ $message }}</span>
                         @enderror
@@ -49,17 +49,47 @@
                     <div class="mb-3">
                         <label for="duration" class="form-label">{{ __('dashboard.Duration') }}</label>
                         <select name="duration" id="duration" class="form-select @error('duration') is-invalid @enderror">
-                            @foreach (\App\Enums\PackagesTypeEnum::getAvailable() as $type)
-                                <option value="{{ $type }}"
-                                    {{ old('duration', $package->duration) == $type ? 'selected' : '' }}>
-                                    {{ \App\Enums\PackagesTypeEnum::getLabel($type) }}
-                                </option>
-                            @endforeach
+                            <option value="1" {{ old('duration', $package->duration) == 1 ? 'selected' : '' }}>
+                                {{ __('dashboard.Section') }}
+                            </option>
+                            <option value="2" {{ old('duration', $package->duration) == 2 ? 'selected' : '' }}>
+                                {{ __('dashboard.Monthly') }}
+                            </option>
+                            <option value="3" {{ old('duration', $package->duration) == 3 ? 'selected' : '' }}>
+                                {{ __('dashboard.Term') }}
+                            </option>
                         </select>
                         @error('duration')
                             <span class="text-danger">{{ $message }}</span>
                         @enderror
                     </div>
+
+                    {{-- الصف --}}
+                    {{-- <div class="mb-3">
+                        <label>{{ __('dashboard.Grade') }}</label>
+                        <select name="grade_id" class="form-control" required>
+                            @foreach ($grades as $grade)
+                                <option value="{{ $grade->id }}"
+                                    {{ old('grade_id', $package->grade_id) == $grade->id ? 'selected' : '' }}>
+                                    {{ $grade->name }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
+
+                    {{-- القسم --}}
+                    {{-- <div class="mb-3">
+                        <label>{{ __('dashboard.Section') }}</label>
+                        <select name="section_id" class="form-control" required>
+                            @foreach ($sections as $section)
+                                <option value="{{ $section->id }}"
+                                    {{ old('section_id', $package->section_id) == $section->id ? 'selected' : '' }}>
+                                    {{ $section->name }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>  --}}
+
 
                     <div class="d-flex gap-2 mt-3">
                         <button type="submit" class="btn btn-success">{{ __('dashboard.Update') }}</button>

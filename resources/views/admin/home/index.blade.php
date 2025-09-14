@@ -2,6 +2,9 @@
 @section('dashboard_active', 'active')
 
 @section('content')
+@can('home')
+    
+
     <div class="analytics">
         <div class="row text-center">
 
@@ -119,9 +122,6 @@
                     </div>
                 </div>
             </div>
-
-
-
 
             <div class="col-lg-4 col-md-6 col-sm-12 mb-4">
                 <div class="card rounded-4 custom-card bg-light text-dark">
@@ -307,61 +307,99 @@
     </div>
 
     <div class="row mt-5">
-    <div class="col-md-6">
-        <div class="card p-3">
-            <h5 class="text-center mb-3">عدد الطلاب لكل فئة دراسية</h5>
-            <canvas id="studentsChart"></canvas>
+        <div class="col-md-6 mb-4">
+            <div class="card p-3">
+                <h5 class="text-center mb-3">نسبة الطلاب في الصفوف الإعدادية</h5>
+                <canvas id="preparatoryChart"></canvas>
+            </div>
+        </div>
+
+        <div class="col-md-6 mb-4">
+            <div class="card p-3">
+                <h5 class="text-center mb-3">نسبة الطلاب في الصفوف الثانوية</h5>
+                <canvas id="secondaryChart"></canvas>
+            </div>
+        </div>
+
+        <div class="col-md-6 mb-4">
+            <div class="card p-3">
+                <h5 class="text-center mb-3">عدد الاشتراكات لكل باقة</h5>
+                <div class="chart-wrapper" style="position: relative; width: 100%; aspect-ratio: 1/1;">
+                    <canvas id="subscriptionsChart"></canvas>
+                </div>
+            </div>
         </div>
     </div>
 
-    <div class="col-md-6">
-        <div class="card p-3">
-            <h5 class="text-center mb-3">عدد الاشتراكات لكل باقة</h5>
-            <canvas id="subscriptionsChart"></canvas>
-        </div>
-    </div>
-</div>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        // بيانات الطلاب
+        const preparatoryLabels = @json(array_keys($studentsPerSectionPreparatory));
+        const preparatoryData = @json(array_values($studentsPerSectionPreparatory));
 
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-<script>
-    // بيانات الطلاب
-    const studentsLabels = @json(array_keys($studentsPerGrade));
-    const studentsData = @json(array_values($studentsPerGrade));
+        const secondaryLabels = @json(array_keys($studentsPerSectionSecondary));
+        const secondaryData = @json(array_values($studentsPerSectionSecondary));
 
-    const ctxStudents = document.getElementById('studentsChart').getContext('2d');
-    new Chart(ctxStudents, {
-        type: 'bar',
-        data: {
-            labels: studentsLabels,
-            datasets: [{
-                label: 'عدد الطلاب',
-                data: studentsData,
-                backgroundColor: ['#28a745', '#007bff']
-            }]
-        },
-        options: {
-            responsive: true,
-            plugins: { legend: { display: false } }
-        }
-    });
+        // رسم بياني للصفوف الإعدادية
+        new Chart(document.getElementById('preparatoryChart').getContext('2d'), {
+            type: 'bar',
+            data: {
+                labels: preparatoryLabels,
+                datasets: [{
+                    data: preparatoryData,
+                    backgroundColor: ['#007bff', '#28a745', '#ffc107']
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        position: 'bottom'
+                    }
+                }
+            }
+        });
 
-    // بيانات الاشتراكات
-    const subscriptionsLabels = @json(array_keys($subscriptionsCount));
-    const subscriptionsData = @json(array_values($subscriptionsCount));
+        // رسم بياني للصفوف الثانوية
+        new Chart(document.getElementById('secondaryChart').getContext('2d'), {
+            type: 'bar',
+            data: {
+                labels: secondaryLabels,
+                datasets: [{
+                    data: secondaryData,
+                    backgroundColor: ['#dc3545', '#17a2b8', '#6f42c1']
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        position: 'bottom'
+                    }
+                }
+            }
+        });
 
-    const ctxSubscriptions = document.getElementById('subscriptionsChart').getContext('2d');
-    new Chart(ctxSubscriptions, {
-        type: 'pie',
-        data: {
-            labels: subscriptionsLabels,
-            datasets: [{
-                label: 'عدد الاشتراكات',
-                data: subscriptionsData,
-                backgroundColor: ['#ffc107', '#17a2b8', '#6f42c1']
-            }]
-        },
-        options: { responsive: true }
-    });
-</script>
+        // بيانات الاشتراكات
+        const subscriptionsLabels = @json(array_keys($subscriptionsCount));
+        const subscriptionsData = @json(array_values($subscriptionsCount));
 
+        const ctxSubscriptions = document.getElementById('subscriptionsChart').getContext('2d');
+        new Chart(ctxSubscriptions, {
+            type: 'bar',
+            data: {
+                labels: subscriptionsLabels,
+                datasets: [{
+                    label: 'عدد الاشتراكات',
+                    data: subscriptionsData,
+                    backgroundColor: ['#ffc107', '#17a2b8', '#6f42c1']
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true
+            }
+        });
+    </script>
+@endcan
 @endsection

@@ -67,9 +67,17 @@
                     </table>
 
                 </div>
-                <div class="d-flex justify-content-center mt-3">
-                    {{ $notifications->links('pagination::bootstrap-4') }}
+                <div class="d-flex justify-content-between align-items-center mt-3">
+                    <div>
+                        {{ $notifications->links('pagination::bootstrap-4') }}
+                    </div>
+                    <div>
+                        <a href="{{ route('admin.home.index') }}" class="btn btn-secondary">
+                            {{ __('dashboard.Back') }}
+                        </a>
+                    </div>
                 </div>
+
             </div>
         </div>
     </div>

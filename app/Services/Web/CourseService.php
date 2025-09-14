@@ -16,7 +16,7 @@ class CourseService
             $course = Course::create([
                 'name' => $data['name'],
                 'description' => $data['description'],
-                'price' => $data['price'] ?? 0,
+                // 'price' => $data['price'] ?? 0,
                 'category_id' => $data['category_id'],
                 'grade_id' => $data['grade_id'] ?? null,
                 'section_id' => $data['section_id'] ?? null,
@@ -46,7 +46,7 @@ class CourseService
             $course->update([
                 'name' => $data['name'],
                 'description' => $data['description'],
-                'price' => $data['price'] ?? 0,
+                // 'price' => $data['price'] ?? 0,
                 'category_id' => $data['category_id'],
                 'grade_id' => $data['grade_id'] ?? null,
                 'section_id' => $data['section_id'] ?? null,

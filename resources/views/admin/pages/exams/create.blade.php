@@ -93,7 +93,7 @@
     </div>
 @endsection
 
-<script>
+{{-- <script>
     document.addEventListener('DOMContentLoaded', function() {
         const questionBankInput = document.getElementById('question-bank');
         const selectedContainer = document.getElementById('selected-questions-container');
@@ -216,4 +216,113 @@
             }
         });
     });
+</script> --}}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const newQuestionsContainer = document.getElementById('new-questions-container');
+    const addQuestionBtn = document.getElementById('add-question-btn');
+
+    // إضافة سؤال جديد
+    addQuestionBtn.addEventListener('click', function() {
+        const index = newQuestionsContainer.children.length;
+        const div = document.createElement('div');
+        div.classList.add('mb-3', 'border', 'p-3', 'new-question-item');
+        div.dataset.index = index;
+
+        div.innerHTML = `
+            <label class="form-label">Question Text</label>
+            <input type="text" name="new_questions[${index}][question]" class="form-control mb-2" required>
+
+            <label class="form-label">Question Type</label>
+            <select name="new_questions[${index}][format]" class="form-select mb-2 question-type-select" required>
+                <option value="1">MCQ</option>
+                <option value="2">TRUE/FALSE</option>
+                <option value="3">MATCHING</option>
+            </select>
+
+            <div class="question-content"></div>
+        `;
+
+        newQuestionsContainer.appendChild(div);
+    });
+
+    // التعامل مع تغيير نوع السؤال
+    document.addEventListener('change', function(e) {
+        if (!e.target.classList.contains('question-type-select')) return;
+
+        const container = e.target.closest('.new-question-item').querySelector('.question-content');
+        const type = parseInt(e.target.value);
+        const idx = e.target.closest('.new-question-item').dataset.index;
+        let html = '';
+
+        switch(type) {
+            case 1: // MCQ
+                html = `
+                    <label>Options</label>
+                    <div class="mcq-options-container mb-2">
+                        <div class="d-flex mb-2">
+                            <input type="text" name="new_questions[${idx}][options][]" class="form-control me-2" placeholder="Option" required>
+                            <input type="checkbox" name="new_questions[${idx}][correct][]" value="0">
+                            <span class="ms-1">Correct</span>
+                        </div>
+                    </div>
+                    <button type="button" class="btn btn-sm btn-secondary mt-1 add-mcq-option">Add Option</button>
+                `;
+                break;
+            case 2: // TRUE/FALSE
+                html = `
+                    <label>Answer</label>
+                    <select name="new_questions[${idx}][answer]" class="form-select mb-2">
+                        <option value="true">True</option>
+                        <option value="false">False</option>
+                    </select>
+                `;
+                break;
+            case 3: // MATCHING
+                html = `
+                    <label>Pairs</label>
+                    <div class="matching-pairs-container mb-2">
+                        <div class="d-flex gap-2 mb-2">
+                            <input type="text" name="new_questions[${idx}][pairs_left][]" placeholder="Left" class="form-control" required>
+                            <input type="text" name="new_questions[${idx}][pairs_right][]" placeholder="Right" class="form-control" required>
+                        </div>
+                    </div>
+                    <button type="button" class="btn btn-sm btn-secondary mt-1 add-matching-pair">Add Pair</button>
+                `;
+                break;
+        }
+
+        container.innerHTML = html;
+
+        // إضافة خيار MCQ جديد
+        if (type === 1) {
+            const addOptionBtn = container.querySelector('.add-mcq-option');
+            addOptionBtn.addEventListener('click', function() {
+                const optionIndex = container.querySelectorAll('.mcq-options-container > div').length;
+                const div = document.createElement('div');
+                div.className = 'd-flex mb-2';
+                div.innerHTML = `
+                    <input type="text" name="new_questions[${idx}][options][]" class="form-control me-2" placeholder="Option" required>
+                    <input type="checkbox" name="new_questions[${idx}][correct][]" value="${optionIndex}">
+                    <span class="ms-1">Correct</span>
+                `;
+                container.querySelector('.mcq-options-container').appendChild(div);
+            });
+        }
+
+        // إضافة زوج جديد للسؤال MATCHING
+        if (type === 3) {
+            const addPairBtn = container.querySelector('.add-matching-pair');
+            addPairBtn.addEventListener('click', function() {
+                const div = document.createElement('div');
+                div.className = 'd-flex gap-2 mb-2';
+                div.innerHTML = `
+                    <input type="text" name="new_questions[${idx}][pairs_left][]" placeholder="Left" class="form-control" required>
+                    <input type="text" name="new_questions[${idx}][pairs_right][]" placeholder="Right" class="form-control" required>
+                `;
+                container.querySelector('.matching-pairs-container').appendChild(div);
+            });
+        }
+    });
+});
 </script>

@@ -108,8 +108,8 @@
         <script>
             function deleteId(id) {
                 Swal.fire({
-                    title: '{{ __('Are you sure?') }}',
-                    text: "{{ __('Do you want to delete this item') }}",
+                    title: '{{ __('dashboard.Are you sure?') }}',
+                    text: "{{ __('dashboard.Do you want to delete this item') }}",
                     icon: 'warning',
                     showCancelButton: true,
                     confirmButtonColor: '#DC143C',

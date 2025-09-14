@@ -11,7 +11,7 @@
             <div class="col">
                 <div class="card">
                     <div class="card-header d-flex align-items-center justify-content-between">
-                        {{ __('dashboard.Edit Course') }}
+                        {{-- {{ __('dashboard.Edit Course') }} --}}
                     </div>
 
                     <div class="card-body">
@@ -70,10 +70,10 @@
                             </div>
 
                             {{-- السعر --}}
-                            <div class="mb-3">
+                            {{-- <div class="mb-3">
                                 <label>{{ __('dashboard.Price') }}</label>
                                 <input type="number" name="price" class="form-control" value="{{ $course->price }}">
-                            </div>
+                            </div> --}}
 
                             {{-- الفيديو --}}
                             <div class="mb-3">

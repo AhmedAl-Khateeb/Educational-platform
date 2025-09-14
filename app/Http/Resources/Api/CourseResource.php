@@ -14,7 +14,7 @@ class CourseResource extends JsonResource
             'id' => $this->id,
             'name' => $this->getTranslation('name', app()->getLocale()),
             'description' => $this->getTranslation('description', app()->getLocale()),
-            'price' => $this->price,
+            'price' => null,
             'image' => $this->image ? asset('storage/' . $this->image) : asset('storage/default.png'),
             'teacher_image' => $this->admin && $this->admin->image
                 ? asset('storage/' . $this->admin->image)

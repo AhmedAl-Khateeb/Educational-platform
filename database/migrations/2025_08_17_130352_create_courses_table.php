@@ -16,7 +16,7 @@ return new class extends Migration
             $table->id();
             $table->json('name');
             $table->json('description');
-            $table->decimal('price', 10, 2);
+            // $table->decimal('price', 10, 2);
             $table->string('image');
             $table->string('video_url');
             $table->foreignId('category_id')->constrained('categories')->cascadeOnDelete();

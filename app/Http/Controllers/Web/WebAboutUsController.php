@@ -43,6 +43,6 @@ class WebAboutUsController extends Controller
 
       $about->update($data);
 
-      return redirect()->route('about_us.update')->with('success', 'تم التعديل بنجاح');
+      return redirect()->route('about_us.edit')->with('success', 'تم التعديل بنجاح');
    }
 }

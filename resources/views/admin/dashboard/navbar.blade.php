@@ -56,66 +56,68 @@
 
             {{-- الإشعارات --}}
             <li class="nav-item dropdown me-4">
-    @if(Auth::check()) {{-- تأكد أن المستخدم مسجل الدخول --}}
-        <a href="javascript:;"
-            class="dropdown-toggle position-relative d-flex align-items-center notificationsIcon"
-            data-bs-toggle="dropdown" aria-expanded="false">
-            <i class="fas fa-bell fs-5"></i>
-            @if (Auth::user()->unreadNotifications()->count())
-                <span class="badge rounded-pill bg-danger position-absolute top-0 start-100 translate-middle"
-                    id="notificationsIconCounter">
-                    {{ Auth::user()->unreadNotifications()->count() }}
-                </span>
-            @endif
-        </a>
-        <div class="dropdown-menu dropdown-menu-{{ in_array(App::getLocale(), ['en', 'ar']) ? 'end' : 'start' }} shadow-lg"
-            style="width: 380px; max-height: 450px; overflow-y: auto; border-radius: 8px;">
-            <div class="dropdown-header bg-primary text-white text-center py-2">
-                <strong>{{ __('Notifications') }}</strong>
-            </div>
-            <div class="list-group" id="notificationsModal">
-                @forelse(auth()->user()->notifications()->orderBy('created_at', 'desc')->take(5)->get() as $notification)
-                    @php
-                        $url = $notification->data['url'] ?? '#';
-                        $message = $notification->data['message'] ?? 'رسالة غير متوفرة';
-                    @endphp
-                    <a href="{{ $url . '?notification_id=' . $notification->id }}"
-                        class="list-group-item list-group-item-action d-flex gap-3 align-items-start mark-as-read"
-                        data-id="{{ $notification->id }}">
-                        <i class="fas fa-user-circle text-primary fs-4"></i>
-                        <div class="w-100">
-                            <div class="d-flex justify-content-between">
-                                <p class="mb-1 {{ !$notification->read_at ? 'text-dark fw-bold' : 'text-muted' }}">
-                                    {{ $message }}
-                                </p>
-                                <small class="text-muted">
-                                    {{ $notification->created_at->diffForHumans() }}
-                                </small>
-                            </div>
-                        </div>
+                @if (Auth::check()) {{-- تأكد أن المستخدم مسجل الدخول --}}
+                    <a href="javascript:;"
+                        class="dropdown-toggle position-relative d-flex align-items-center notificationsIcon"
+                        data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="fas fa-bell fs-5"></i>
+                        @if (Auth::user()->unreadNotifications()->count())
+                            <span
+                                class="badge rounded-pill bg-danger position-absolute top-0 start-100 translate-middle"
+                                id="notificationsIconCounter">
+                                {{ Auth::user()->unreadNotifications()->count() }}
+                            </span>
+                        @endif
                     </a>
-                @empty
-                    <div class="text-center text-muted py-3">
-                        {{ __('No new notifications') }}
+                    <div class="dropdown-menu dropdown-menu-{{ in_array(App::getLocale(), ['en', 'ar']) ? 'end' : 'start' }} shadow-lg"
+                        style="width: 380px; max-height: 450px; overflow-y: auto; border-radius: 8px;">
+                        <div class="dropdown-header bg-primary text-white text-center py-2">
+                            <strong>{{ __('Notifications') }}</strong>
+                        </div>
+                        <div class="list-group" id="notificationsModal">
+                            @forelse(auth()->user()->notifications()->orderBy('created_at', 'desc')->take(5)->get() as $notification)
+                                @php
+                                    $url = $notification->data['url'] ?? '#';
+                                    $message = $notification->data['message'] ?? 'رسالة غير متوفرة';
+                                @endphp
+                                <a href="{{ $url . '?notification_id=' . $notification->id }}"
+                                    class="list-group-item list-group-item-action d-flex gap-3 align-items-start mark-as-read"
+                                    data-id="{{ $notification->id }}">
+                                    <i class="fas fa-user-circle text-primary fs-4"></i>
+                                    <div class="w-100">
+                                        <div class="d-flex justify-content-between">
+                                            <p
+                                                class="mb-1 {{ !$notification->read_at ? 'text-dark fw-bold' : 'text-muted' }}">
+                                                {{ $message }}
+                                            </p>
+                                            <small class="text-muted">
+                                                {{ $notification->created_at->diffForHumans() }}
+                                            </small>
+                                        </div>
+                                    </div>
+                                </a>
+                            @empty
+                                <div class="text-center text-muted py-3">
+                                    {{ __('No new notifications') }}
+                                </div>
+                            @endforelse
+                        </div>
+
+                        @php
+                            $notificationsCount = auth()->user()->notifications()->count();
+                        @endphp
+
+                        @if ($notificationsCount)
+                            <div class="text-center p-2 border-top">
+                                <a href="{{ route('Admin.notifications.markAllRead') }}"
+                                    class="btn btn-sm btn-outline-primary me-2">{{ __('Read All') }}</a>
+                                <a href="{{ route('Admin.notifications') }}"
+                                    class="btn btn-sm btn-primary">{{ __('Index All') }}</a>
+                            </div>
+                        @endif
                     </div>
-                @endforelse
-            </div>
-
-            @php
-                $notificationsCount = auth()->user()->notifications()->count();
-            @endphp
-
-            @if ($notificationsCount)
-                <div class="text-center p-2 border-top">
-                    <a href="{{ route('Admin.notifications.markAllRead') }}"
-                        class="btn btn-sm btn-outline-primary me-2">{{ __('Read All') }}</a>
-                    <a href="{{ route('Admin.notifications') }}"
-                        class="btn btn-sm btn-primary">{{ __('Index All') }}</a>
-                </div>
-            @endif
-        </div>
-    @endif
-</li>
+                @endif
+            </li>
 
 
 
@@ -129,9 +131,9 @@
             <li class="nav-item navbar-dropdown dropdown-user dropdown">
                 <a class="nav-link dropdown-toggle hide-arrow" href="javascript:void(0);" data-bs-toggle="dropdown">
                     <div class="avatar avatar-online">
-                        @if (Auth::check())
-                            {{-- استخدم أيقونة بدل الصورة --}}
-                            <i class="bx bx-user-circle fs-3"></i>
+                        @if (Auth::check() && Auth::user()->image)
+                            <img src="{{ asset('storage/' . Auth::user()->image) }}" alt="Admin"
+                                class="rounded-circle" width="40" height="40">
                         @else
                             <i class="bx bx-user-circle fs-3"></i>
                         @endif
@@ -139,17 +141,23 @@
                 </a>
                 <ul class="dropdown-menu dropdown-menu-end">
                     <li>
-                        <a class="dropdown-item" href="#">
+                        <!-- رابط الصفحة الآن -->
+                        <a class="dropdown-item" href="{{ route('admin.profile') }}">
                             <div class="d-flex">
                                 <div class="flex-shrink-0 me-3">
                                     <div class="avatar avatar-online">
-                                        <i class="bx bx-user-circle fs-3"></i>
+                                        @if (Auth::check() && Auth::user()->image)
+                                            <img src="{{ asset('storage/' . Auth::user()->image) }}" alt="Admin"
+                                                class="rounded-circle" width="40" height="40">
+                                        @else
+                                            <i class="bx bx-user-circle fs-3"></i>
+                                        @endif
                                     </div>
                                 </div>
                                 <div class="flex-grow-1">
                                     @if (Auth::check())
                                         <span class="fw-semibold d-block">{{ Auth::user()->name }}</span>
-                                        <small class="text-muted">{{ Auth::user()->email }}</small><br>
+                                        <small class="text-muted">{{ Auth::user()->email }}</small>
                                     @else
                                         <span class="fw-semibold d-block">Guest</span>
                                     @endif

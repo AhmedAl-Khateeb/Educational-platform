@@ -81,17 +81,13 @@
                                         <td>{{ $item->grade->name }}</td>
                                         <td>
                                             <a href="{{ route('section.edit', $item->id) }}"
-                                                class="btn btn-sm btn-primary">
-                                                <i class="fa-regular fa-pen-to-square"></i>
+                                                class="btn btn-outline-primary btn-sm rounded-pill px-3">
+                                                <i class="far fa-edit me-1"></i> {{ __('dashboard.Edit') }}
                                             </a>
-                                            <form action="{{ route('section.delete', $item->id) }}" method="POST"
-                                                class="d-inline-block">
-                                                @csrf @method('DELETE')
-                                                <button onclick="return confirm('{{ __('dashboard.confirm_delete') }}')"
-                                                    class="btn btn-sm btn-danger">
-                                                    <i class="fa-solid fa-trash"></i>
-                                                </button>
-                                            </form>
+                                            <button type="button" onclick="deleteId({{ $item->id }})"
+                                                class="btn btn-outline-danger btn-sm rounded-pill px-3">
+                                                <i class="far fa-trash-alt me-1"></i> {{ __('dashboard.Delete') }}
+                                            </button>
                                         </td>
                                     </tr>
                                 @empty
@@ -113,3 +109,43 @@
         </div>
     </div>
 @endsection
+
+
+@push('scripts')
+    <script>
+        function deleteId(id) {
+            Swal.fire({
+                title: '{{ __('dashboard.Are you sure?') }}',
+                text: "{{ __('dashboard.Do you want to delete this item') }}",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#DC143C',
+                cancelButtonColor: '#696969',
+                cancelButtonText: "{{ __('Cancel') }}",
+                confirmButtonText: '{{ __('Yes, delete it!') }}'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    const form = document.createElement('form');
+                    form.action = "{{ route('section.delete', '') }}/" + id;
+                    form.method = 'POST';
+
+                    const csrfInput = document.createElement('input');
+                    csrfInput.type = 'hidden';
+                    csrfInput.name = '_token';
+                    csrfInput.value = '{{ csrf_token() }}';
+
+                    const methodInput = document.createElement('input');
+                    methodInput.type = 'hidden';
+                    methodInput.name = '_method';
+                    methodInput.value = 'DELETE';
+
+                    form.appendChild(csrfInput);
+                    form.appendChild(methodInput);
+
+                    document.body.appendChild(form);
+                    form.submit();
+                }
+            });
+        }
+    </script>
+@endpush

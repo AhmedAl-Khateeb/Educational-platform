@@ -1,4 +1,4 @@
-@extends('Admin.layouts.app')
+@extends('admin.layouts.app')
 @section('title', __('Edit User'))
 @section('users_active', 'active')
 

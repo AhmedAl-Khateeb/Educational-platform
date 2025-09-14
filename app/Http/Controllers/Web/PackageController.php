@@ -4,7 +4,9 @@ namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Web\PackageRequest;
+use App\Models\Grade;
 use App\Models\Package;
+use App\Models\Section;
 
 class PackageController extends Controller
 {
@@ -16,7 +18,9 @@ class PackageController extends Controller
 
     public function create()
     {
-        return view('admin.pages.packages.create');
+        $grades = Grade::all();
+        $sections = Section::all();
+        return view('admin.pages.packages.create', compact('sections', 'grades'));
     }
 
     public function store(PackageRequest $request)
@@ -27,11 +31,13 @@ class PackageController extends Controller
 
     public function edit($id)
     {
+        $grades = Grade::all();
+        $sections = Section::all();
         $package = Package::find($id);
-        return view('admin.pages.packages.update', compact('package'));
+        return view('admin.pages.packages.update', compact('package', 'sections', 'grades'));
     }
 
-    public function update(PackageRequest $request,$id)
+    public function update(PackageRequest $request, $id)
     {
         $package = Package::find($id);
         $package->update($request->validated());

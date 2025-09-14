@@ -17,6 +17,8 @@ return new class extends Migration
             $table->json('name');
             $table->tinyInteger('duration')->default(PackagesTypeEnum::SECTION);
             $table->decimal('price', 10, 2);
+            // $table->foreignId('grade_id')->constrained('grades')->cascadeOnDelete();
+            // $table->foreignId('section_id')->constrained('sections')->cascadeOnDelete();
             $table->timestamps();
         });
     }

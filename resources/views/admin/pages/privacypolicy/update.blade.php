@@ -8,8 +8,15 @@
             <h2 class="fs-3 mb-4 text-center">{{ __('dashboard.Privacy Policy') }}</h2>
 
             @if (session('success'))
-                <div class="alert alert-success">{{ session('success') }}</div>
+                <div class="alert alert-success text-center">{{ session('success') }}</div>
             @endif
+
+            <script>
+                setTimeout(function() {
+                    $('.alert').fadeOut('slow');
+                }, 3000);
+            </script>
+
             {{-- General Error Message --}}
             @if (session()->has('Error'))
                 <div class="alert alert-danger alert-dismissible fade show text-center" role="alert">

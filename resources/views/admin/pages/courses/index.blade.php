@@ -87,7 +87,7 @@
                                 <tr>
                                     <th>#</th>
                                     <th>{{ __('dashboard.Name') }}</th>
-                                    <th>{{ __('dashboard.Price') }}</th>
+                                    {{-- <th>{{ __('dashboard.Price') }}</th> --}}
                                     <th>{{ __('dashboard.Category') }}</th>
                                     <th> {{ __('dashboard.Lessons Count') }}</th>
                                     <th>{{ __('dashboard.Grade') }}</th>
@@ -101,7 +101,7 @@
                                     <tr>
                                         <td>{{ $loop->iteration }}</td>
                                         <td>{{ $course->name }}</td>
-                                        <td>{{ $course->price }}</td>
+                                        {{-- <td>{{ $course->price }}</td> --}}
                                         <td>{{ $course->category->name ?? '-' }}</td>
                                         <td>{{ $course->lessons->count() }}</td>
                                         <td>{{ $course->grade->name ?? '' }}</td>
