@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Web;
 
+use App\Enums\AuthTypeEnum;
+use App\Enums\UserStatusEnum;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Web\StudentRequest;
 use App\Models\Country;
@@ -22,6 +24,73 @@ class StudentController extends Controller
         $students = $this->studentService->index($request);
         return view('admin.pages.students.index', compact('students'));
     }
+
+    public function firstYearOfMiddleSchool()
+    {
+        $firstmiddle = User::where('type', AuthTypeEnum::STUDENT)
+            ->where('is_active', UserStatusEnum::APPROVED)
+            ->where('grade_id', 1)
+            ->where('section_id', 1)
+            ->paginate(10);
+
+        return view('admin.pages.students.firstmiddle', compact('firstmiddle'));
+    }
+
+    public function secondYearOfMiddleSchool()
+    {
+        $scondeMiddle = User::where('type', AuthTypeEnum::STUDENT)
+            ->where('is_active', UserStatusEnum::APPROVED)
+            ->where('grade_id', 1)
+            ->where('section_id', 2)
+            ->paginate(10);
+
+        return view('admin.pages.students.scondMiddle', compact('scondeMiddle'));
+    }
+
+    public function thirdYearOfMiddleSchool()
+    {
+        $thirdmiddle = User::where('type', AuthTypeEnum::STUDENT)
+            ->where('is_active', UserStatusEnum::APPROVED)
+            ->where('grade_id', 1)
+            ->where('section_id', 3)
+            ->paginate(10);
+
+        return view('admin.pages.students.thirdMiddle', compact('thirdmiddle'));
+    }
+
+    public function firstYearOfScondarySchool()
+    {
+        $firstscondary = User::where('type', AuthTypeEnum::STUDENT)
+            ->where('is_active', UserStatusEnum::APPROVED)
+            ->where('grade_id', 2)
+            ->where('section_id', 4)
+            ->paginate(10);
+
+        return view('admin.pages.students.firstYearOfScondarySchool', compact('firstscondary'));
+    }
+
+    public function secondYearOfScondarySchool()
+    {
+        $scondescondary = User::where('type', AuthTypeEnum::STUDENT)
+            ->where('is_active', UserStatusEnum::APPROVED)
+            ->where('grade_id', 2)
+            ->where('section_id', 5)
+            ->paginate(10);
+
+        return view('admin.pages.students.secondYearOfScondarySchool', compact('scondescondary'));
+    }
+
+    public function thirdYearOfScondarySchool()
+    {
+        $thirdscondary = User::where('type', AuthTypeEnum::STUDENT)
+            ->where('is_active', UserStatusEnum::APPROVED)
+            ->where('grade_id', 2)
+            ->where('section_id', 6)
+            ->paginate(10);
+
+        return view('admin.pages.students.thirdYearOfScondarySchool', compact('thirdscondary'));
+    }
+
 
     public function edit($id)
     {

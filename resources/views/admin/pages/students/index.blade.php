@@ -1,6 +1,7 @@
 @extends('admin.layouts.app')
 
 @section('student_active', 'active')
+@section('student_open', 'open')
 
 @section('content')
     <!-- Create Post Form -->
@@ -40,7 +41,6 @@
 
 
     <script>
-        // الانتظار لمدة 3 ثواني (3000 مللي ثانية) قبل إخفاء الرسالة
         setTimeout(function() {
             $('.alert').fadeOut('slow');
         }, 3000);

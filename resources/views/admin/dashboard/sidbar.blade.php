@@ -2,7 +2,7 @@
     <!-- شعار التطبيق -->
     <div class="app-brand demo">
         <a href="{{ route('admin.home.index') }}" class="app-brand-link">
-            <i class="fas fa-graduation-cap fa-2x text-primary"></i> 
+            <i class="fas fa-graduation-cap fa-2x text-primary"></i>
             <span class="app-brand-text demo menu-text fw-bolder ms-2">{{ __('dashboard.StudyLMS') }}</span>
         </a>
         <a href="javascript:void(0);" class="layout-menu-toggle menu-link text-large ms-auto d-block d-xl-none">
@@ -43,11 +43,50 @@
 
         {{-- Students --}}
         @can('students')
-            <li class="menu-item @yield('student_active')">
-                <a href="{{ route('students.index') }}" class="menu-link">
-                    <i class="fa-solid fa-user-graduate me-2"></i>
+            <li class="menu-item @yield('student_open')">
+                <a href="javascript:void(0);" class="menu-link menu-toggle">
+                    <i class="menu-icon tf-icons bx bx-dock-top"></i>
                     <div>{{ __('dashboard.Students') }}</div>
                 </a>
+                <ul class="menu-sub">
+                    <li class="menu-item @yield('student_active')">
+                        <a href="{{ route('students.index') }}" class="menu-link">
+                            <div data-i18n="Account">{{ __('dashboard.Students All') }}</div>
+                        </a>
+                    </li>
+                    <li class="menu-item @yield('student_firstmiddle_active')">
+                        <a href="{{ route('students.firstMiddle') }}" class="menu-link">
+                            <div data-i18n="Account">{{ __('dashboard.First Year Of Middle School') }}</div>
+                        </a>
+                    </li>
+                    <li class="menu-item @yield('student_scondMiddle_active')">
+                        <a href="{{ route('students.secondMiddle') }}" class="menu-link">
+                            <div data-i18n="Notifications">{{ __('dashboard.Second Year Of Middle School') }}</div>
+                        </a>
+                    </li>
+                    <li class="menu-item @yield('student_thirdMiddle_active')">
+                        <a href="{{ route('students.thirdMiddle') }}" class="menu-link">
+                            <div data-i18n="Connections">{{ __('dashboard.Third Year Of Middle School') }}</div>
+                        </a>
+                    </li>
+
+                    <li class="menu-item @yield('student_firstscondary_active')">
+                        <a href="{{ route('students.firstScondary') }}" class="menu-link">
+                            <div data-i18n="Connections">{{ __('dashboard.First Secondary School') }}</div>
+                        </a>
+                    </li>
+                    <li class="menu-item @yield('student_scondscondary_active')">
+                        <a href="{{ route('students.secondscondary') }}" class="menu-link">
+                            <div data-i18n="Connections">{{ __('dashboard.Second Secondary School') }}</div>
+                        </a>
+                    </li>
+                    <li class="menu-item @yield('student_thirdscondary_active')">
+                        <a href="{{ route('students.thirdscondary') }}" class="menu-link">
+                            <div data-i18n="Connections">{{ __('dashboard.Third Secondary School') }}</div>
+                        </a>
+                    </li>
+
+                </ul>
             </li>
         @endcan
 

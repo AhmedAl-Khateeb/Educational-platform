@@ -104,6 +104,14 @@ Route::group(
                 Route::get('waiting', [StudentController::class, 'waiting'])->name('students.waiting');
                 Route::get('rejected', [StudentController::class, 'rejected'])->name('students.rejected');
                 Route::put('change-status/{id}', [StudentController::class, 'changeStatus'])->name('students.changeStatus');
+
+                Route::get('first-middle', [StudentController::class, 'firstYearOfMiddleSchool'])->name('students.firstMiddle');
+                Route::get('second-middle', [StudentController::class, 'secondYearOfMiddleSchool'])->name('students.secondMiddle');
+                Route::get('third-middle', [StudentController::class, 'thirdYearOfMiddleSchool'])->name('students.thirdMiddle');
+
+                Route::get('first-scondary', [StudentController::class, 'firstYearOfScondarySchool'])->name('students.firstScondary');
+                Route::get('second-scondary', [StudentController::class, 'secondYearOfScondarySchool'])->name('students.secondscondary');
+                Route::get('third-scondary', [StudentController::class, 'thirdYearOfScondarySchool'])->name('students.thirdscondary');
             });
 
             // parents

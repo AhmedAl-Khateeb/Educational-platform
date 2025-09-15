@@ -11,7 +11,6 @@ use App\Models\Country;
 use App\Models\Course;
 use App\Models\Governorate;
 use App\Models\Lesson;
-use App\Models\StudentHomeworkAnswer;
 use App\Models\SubScription;
 use App\Models\User;
 
@@ -25,6 +24,16 @@ class HomeController extends Controller
         $studentApprovedCount = User::where('type', AuthTypeEnum::STUDENT)->where('is_active', UserStatusEnum::APPROVED)->count();
         $studentWaitingCount = User::where('type', AuthTypeEnum::STUDENT)->where('is_active', UserStatusEnum::WAITING)->count();
         $studentRejectedCount = User::where('type', AuthTypeEnum::STUDENT)->where('is_active', UserStatusEnum::REJECTED)->count();
+
+        // اولى اعدادى
+        $firstMiddel = User::where('grade_id', 1)->where('section_id', 1)->where('type', AuthTypeEnum::STUDENT)->count();
+        $secodeMiddel = User::where('grade_id', 1)->where('section_id', 2)->where('type', AuthTypeEnum::STUDENT)->count();
+        $thirdMiddel = User::where('grade_id', 1)->where('section_id', 3)->where('type', AuthTypeEnum::STUDENT)->count();
+
+        //الثانويه
+        $firstHigh = User::where('grade_id', 2)->where('section_id', 4)->where('type', AuthTypeEnum::STUDENT)->count();
+        $secodeHigh = User::where('grade_id', 2)->where('section_id', 5)->where('type', AuthTypeEnum::STUDENT)->count();
+        $thirdHigh = User::where('grade_id', 2)->where('section_id', 6)->where('type', AuthTypeEnum::STUDENT)->count();
 
         $guardianApprovedCount = User::where('type', AuthTypeEnum::GUARDIAN)->where('is_active', UserStatusEnum::APPROVED)->count();
         $guardianWaitingCount = User::where('type', AuthTypeEnum::GUARDIAN)->where('is_active', UserStatusEnum::WAITING)->count();
@@ -98,6 +107,12 @@ class HomeController extends Controller
             'subscriptionsCount',
             'studentsPerSectionPreparatory',
             'studentsPerSectionSecondary',
+            'firstMiddel',
+            'secodeMiddel',
+            'thirdMiddel',
+            'firstHigh',
+            'secodeHigh',
+            'thirdHigh',
         ));
     }
 }
