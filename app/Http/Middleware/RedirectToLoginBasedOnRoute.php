@@ -8,14 +8,11 @@ use Illuminate\Support\Facades\Auth;
 
 class RedirectToLoginBasedOnRoute
 {
+
     public function handle(Request $request, Closure $next)
     {
         if (!Auth::check()) {
-            if (str_contains($request->path(), 'dashboard') || str_contains($request->path(), 'admin')) {
-                return redirect()->route('admin.login');
-            } else {
-                return redirect()->route('login');
-            }
+            return redirect()->route('admin.login');
         }
         return $next($request);
     }
